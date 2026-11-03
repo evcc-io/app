@@ -4159,169 +4159,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the {{- appName}} instance."
+            "value": "Could not load the evcc instance."
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije moguće učitati {{- appName}} instancu."
+            "value": "Nije moguće učitati evcc instancu."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instanci {{- appName}} se nepodařilo načíst."
+            "value": "Instanci evcc se nepodařilo načíst."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke indlæse {{- appName}}-instansen."
+            "value": "Kunne ikke indlæse evcc-instansen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}-Instanz konnte nicht geladen werden."
+            "value": "evcc-Instanz konnte nicht geladen werden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Δεν ήταν δυνατή η φόρτωση της εγκατάστασης {{- appName}}."
+            "value": "Δεν ήταν δυνατή η φόρτωση της εγκατάστασης evcc."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the {{- appName}} instance."
+            "value": "Could not load the evcc instance."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} serveri laadimine ei õnnestunud."
+            "value": "evcc serveri laadimine ei õnnestunud."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}-palvelua ei voitu ladata."
+            "value": "evcc-palvelua ei voitu ladata."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger l’instance d’{{- appName}}."
+            "value": "Impossible de charger l’instance d’evcc."
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije moguće učitati {{- appName}} instancu."
+            "value": "Nije moguće učitati evcc instancu."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az {{- appName}} példány nem tölthető be."
+            "value": "Az evcc példány nem tölthető be."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare l'istanza {{- appName}}."
+            "value": "Impossibile caricare l'istanza evcc."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}インスタンスを読み込めませんでした。"
+            "value": "evccインスタンスを読み込めませんでした。"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Et war net méiglech, d'{{- appName}}-Instanz ze lueden."
+            "value": "Et war net méiglech, d'evcc-Instanz ze lueden."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko įkelti {{- appName}}."
+            "value": "Nepavyko įkelti evcc."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neizdevās ielādēt {{- appName}} instanci."
+            "value": "Neizdevās ielādēt evcc instanci."
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the {{- appName}} instance."
+            "value": "Could not load the evcc instance."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan de {{- appName}} instantie niet laden."
+            "value": "Kan de evcc instantie niet laden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się wczytać instancji {{- appName}}."
+            "value": "Nie udało się wczytać instancji evcc."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível encontrar a instância {{- appName}}."
+            "value": "Não foi possível encontrar a instância evcc."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nemohol načítať {{- appName}} inštanciu."
+            "value": "Nemohol načítať evcc inštanciu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instance {{- appName}} ni bilo mogoče naložiti."
+            "value": "Instance evcc ni bilo mogoče naložiti."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunde inte ladda {{- appName}}-instansen."
+            "value": "Kunde inte ladda evcc-instansen."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} நிகழ்வை ஏற்ற முடியவில்லை."
+            "value": "evcc நிகழ்வை ஏற்ற முடியவில்லை."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} örneği yüklenemedi."
+            "value": "evcc örneği yüklenemedi."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося завантажити екземпляр {{- appName}}."
+            "value": "Не вдалося завантажити екземпляр evcc."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法加载 {{- appName}} 实例。"
+            "value": "无法加载 evcc 实例。"
           }
         }
       }
@@ -4332,169 +4332,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up {{- appName}}"
+            "value": "Set up evcc"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Postavi {{- appName}}"
+            "value": "Postavi evcc"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastavit {{- appName}}"
+            "value": "Nastavit evcc"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opsæt {{- appName}}"
+            "value": "Opsæt evcc"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} einrichten"
+            "value": "evcc einrichten"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ρύθμιση {{- appName}}"
+            "value": "Ρύθμιση evcc"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up {{- appName}}"
+            "value": "Set up evcc"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seadista {{- appName}}-ühendus"
+            "value": "Seadista evcc-ühendus"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Määritä {{- appName}}"
+            "value": "Määritä evcc"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuration {{- appName}}"
+            "value": "Configuration evcc"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Postavi {{- appName}}"
+            "value": "Postavi evcc"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} beállítása"
+            "value": "evcc beállítása"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configura {{- appName}}"
+            "value": "Configura evcc"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}を設定"
+            "value": "evccを設定"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} astellen"
+            "value": "evcc astellen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nustatyti {{- appName}}"
+            "value": "Nustatyti evcc"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iestatīt {{- appName}}"
+            "value": "Iestatīt evcc"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up {{- appName}}"
+            "value": "Set up evcc"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configureer {{- appName}}"
+            "value": "Configureer evcc"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skonfiguruj {{- appName}}"
+            "value": "Skonfiguruj evcc"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup {{- appName}}"
+            "value": "Setup evcc"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastaviť {{- appName}}"
+            "value": "Nastaviť evcc"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastavite {{- appName}}"
+            "value": "Nastavite evcc"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfigurera {{- appName}}"
+            "value": "Konfigurera evcc"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} ஐ அமைக்கவும்"
+            "value": "evcc ஐ அமைக்கவும்"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}'yi kur"
+            "value": "evcc'yi kur"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Налаштувати {{- appName}}"
+            "value": "Налаштувати evcc"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设置 {{- appName}}"
+            "value": "设置 evcc"
           }
         }
       }
@@ -4678,169 +4678,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Forecast"
+            "value": "evcc Forecast"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} prognoza"
+            "value": "evcc prognoza"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} předpověď"
+            "value": "evcc předpověď"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}-prognose"
+            "value": "evcc-prognose"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Vorhersage"
+            "value": "evcc Vorhersage"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Πρόγνωση {{- appName}}"
+            "value": "Πρόγνωση evcc"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Forecast"
+            "value": "evcc Forecast"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} ennustus"
+            "value": "evcc ennustus"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}-ennuste"
+            "value": "evcc-ennuste"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prévisions {{- appName}}"
+            "value": "Prévisions evcc"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} prognoza"
+            "value": "evcc prognoza"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} előrejelzés"
+            "value": "evcc előrejelzés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previsioni {{- appName}}"
+            "value": "Previsioni evcc"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}予測"
+            "value": "evcc予測"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Viraussoen"
+            "value": "evcc Viraussoen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Prognozė"
+            "value": "evcc Prognozė"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Prognoze"
+            "value": "evcc Prognoze"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Forecast"
+            "value": "evcc Forecast"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} verwachting"
+            "value": "evcc verwachting"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prognoza {{- appName}}"
+            "value": "Prognoza evcc"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previsões do {{- appName}}"
+            "value": "Previsões do evcc"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "predpoveď {{- appName}}"
+            "value": "predpoveď evcc"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Napoved {{- appName}}"
+            "value": "Napoved evcc"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}}-prognos"
+            "value": "evcc-prognos"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} முன்னறிவிப்பு"
+            "value": "evcc முன்னறிவிப்பு"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} Tahmini"
+            "value": "evcc Tahmini"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прогноз {{- appName}}"
+            "value": "Прогноз evcc"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} 预测"
+            "value": "evcc 预测"
           }
         }
       }
@@ -7090,6 +7090,1736 @@
           "stringUnit": {
             "state": "translated",
             "value": "预测电网售电价格。"
+          }
+        }
+      }
+    },
+    "watch.flow.pv": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proizvodnja"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výroba"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produktion"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erzeugung"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παραγωγή"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuotanto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proizvodnja"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Napelem termelés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発電"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produktioun"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamyba"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ražošana"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Production"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Productie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produkcja"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produção Solar"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výroba"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proizvodnja"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produktion"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விளைவாக்கம்"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üretim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виробництво"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "太阳能发电"
+          }
+        }
+      }
+    },
+    "watch.flow.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumption"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrošnja"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotřeba domu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forbrug"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbrauch"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κατανάλωση"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumption"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumption"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodin sähkönkulutus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consommation"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrošnja"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fogyasztás"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "消費電力"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbrauch"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namo suvartojimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patēriņš"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumption"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumptie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konsumpcja"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consumo"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotreba"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poraba objekta"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konsumtion"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நுகர்வு"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüketim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Споживання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "住宅耗电"
+          }
+        }
+      }
+    },
+    "watch.flow.gridImport": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvoz iz mreže"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odběr ze sítě"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import fra elnet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzbezug"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απορρόφηση από το δίκτυο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulutus sähköverkosta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import du réseau"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korištenje mreže"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hálózatból import"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso della rete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買電"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import vum Netz"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iš tinklo"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tīkla patēriņš"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netafname"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z sieci"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importação da rede"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import zo siete"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvoz iz omrežja"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import från elnät"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கட்டம் இறக்குமதி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şebekeden alım"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використання мережі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电网用电"
+          }
+        }
+      }
+    },
+    "watch.flow.gridExport": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvoz u mrežu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export do sítě"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksport til elnet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzexport"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έγχυση στο δίκτυο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sähköverkkoon vienti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export du surplus"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvoz u mrežu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hálózatba export"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immissione in rete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "売電"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export an d'Stroumnetz"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinklo eksportas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atdeve tīklā"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netinjectie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksport do sieci"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injeção na Rede"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export do siete"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvoz v omrežje"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export till elnät"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கட்ட ஏற்றுமதி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şebekeye ihracat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експорт мережі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出到电网"
+          }
+        }
+      }
+    },
+    "watch.flow.battery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterija"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterie domu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteri"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μπαταρία"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterija"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッテリー"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaupiklis"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akumulators"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accu"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akumulator"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bateria"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batéria"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baterija"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteri"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மின்கலம்"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batarya"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Батарея"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池"
+          }
+        }
+      }
+    },
+    "watch.flow.batteryCharge": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery charging"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punjenje baterije"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabíjení baterie"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteriet oplades"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie laden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Φόρτιση μπαταρίας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery charging"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery charging"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akunlataus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie en charge"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punjenje baterije"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energiatároló töltés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carica della batteria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓄電池充電中"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie oplueden"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaupiklis įkraunamas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akumulatora uzlāde"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery charging"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accu opladen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ładowanie magazynu energii"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga de Bateria"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nabíjanie batérie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polnjenje baterije"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteri laddas"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மின்கலம் மின்சேர்வி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batarya doldurma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зарядження батареї"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池充电中"
+          }
+        }
+      }
+    },
+    "watch.flow.batteryDischarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery discharging"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pražnjenje baterije"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybíjení baterie"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteriet aflades"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie entladen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποφόρτιση μπαταρίας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery discharging"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery discharging"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akku purkautuu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décharge de la batterie"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pražnjenje baterije"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energiatároló kisütés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarico della batteria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓄電池放電中"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batterie entlueden"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaupiklis iškraunamas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akumulatora izlāde"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery discharging"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accu ontladen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozładowywanie magazynu energii"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga de Bateria"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybíjanie batérie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praznjenje baterije"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batteri laddas ur"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மின்கலம் மின்நீக்கி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batarya boşaltma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розрядження батареї"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池放电中"
+          }
+        }
+      }
+    },
+    "watch.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Server"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No server"
+          }
+        }
+      }
+    },
+    "watch.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge in der evcc-App auf deinem iPhone einen Server hinzu."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a server in the evcc app on your iPhone."
+          }
+        }
+      }
+    },
+    "watch.modeFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modus konnte nicht geändert werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't change the mode."
           }
         }
       }
