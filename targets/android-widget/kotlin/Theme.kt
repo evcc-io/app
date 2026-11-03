@@ -8,7 +8,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 
-// evcc brand + energy tokens, mirror targets/widget/Colors.swift (and evcc's
+// evcc brand + energy tokens, mirror targets/_shared/Colors.swift (and evcc's
 // web tokens, assets/css/app.css). Day/night pairs below mirror the `scheme ==
 // .dark` branches in LoadpointViews.swift/Views.swift/Theme.swift.
 private val evccDarkGreen = Color(0xFF0FDE41)
