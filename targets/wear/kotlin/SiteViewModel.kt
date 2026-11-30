@@ -69,6 +69,9 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
     private val _pendingModes = MutableStateFlow<Map<Int, String>>(emptyMap())
     val pendingModes: StateFlow<Map<Int, String>> = _pendingModes
 
+    private val _pendingAlwaysCharge = MutableStateFlow<Map<Int, Boolean>>(emptyMap())
+    val pendingAlwaysCharge: StateFlow<Map<Int, Boolean>> = _pendingAlwaysCharge
+
     private val _modeFailed = MutableStateFlow(false)
     val modeFailed: StateFlow<Boolean> = _modeFailed
     fun modeFailedAcknowledged() { _modeFailed.value = false }
@@ -140,7 +143,7 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
                     SiteCache.set(getApplication(), server.id, outcome.json)
                     if (!reloadedTile) {
                         reloadedTile = true
-                        TileService.getUpdater(getApplication()).requestUpdate(LoadpointTileService::class.java)
+                        TileService.getUpdater(getApplication()).requestUpdate(ForecastTileService::class.java)
                     }
                 } else {
                     _unreachable.value = true
@@ -158,11 +161,27 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
         vibrate(success = ok)
         if (ok) {
             refresh(server)
-            TileService.getUpdater(getApplication()).requestUpdate(LoadpointTileService::class.java)
+            TileService.getUpdater(getApplication()).requestUpdate(ForecastTileService::class.java)
         } else {
             _modeFailed.value = true
         }
         _pendingModes.value = _pendingModes.value - index
+    }
+
+    /** Tapping the already-selected Smart mode again toggles always charge
+     *  (docs/watch.md decision 13). Optimistic, same pattern as [setMode]. */
+    suspend fun toggleAlwaysCharge(index: Int, active: Boolean) {
+        val server = serverState.value.selected ?: return
+        val next = !active
+        _pendingAlwaysCharge.value = _pendingAlwaysCharge.value + (index to next)
+        val ok = withContext(Dispatchers.IO) { ApiClient.setAlwaysCharge(server, index, if (next) "on" else "off") }
+        vibrate(success = ok)
+        if (ok) {
+            refresh(server)
+        } else {
+            _modeFailed.value = true
+        }
+        _pendingAlwaysCharge.value = _pendingAlwaysCharge.value - index
     }
 
     private fun vibrate(success: Boolean) {

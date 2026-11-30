@@ -1,22 +1,30 @@
 package io.evcc.wear
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Chip
@@ -27,26 +35,60 @@ import androidx.wear.compose.material.Text
 import java.text.DateFormat
 import java.util.Date
 
-/** One energy-flow row on the overview page: icon, label, value, optional detail. */
+/**
+ * One energy-flow row on the overview page: icon, name, power - power
+ * right-aligned, name truncates first (docs/watch.md decision 11/16). A row
+ * at ~0 W greys out entirely (decision 11). [detail] (the battery charge
+ * level) renders before the power value when [detailBeforeValue] is set,
+ * after it otherwise. [arrow] (a "↓"/"↑" glyph, docs/watch.md decision 15)
+ * marks a row whose direction can flip - battery charge/discharge, grid
+ * import/export - right before the value, same convention as the grid/
+ * battery complications; the row's own icon stays fixed either way.
+ */
 @Composable
-fun FlowRow(symbol: ImageVector, color: Color, label: String, watts: Double, detail: String? = null) {
+fun FlowRow(
+    symbol: ImageVector,
+    color: Color,
+    label: String,
+    watts: Double,
+    detail: String? = null,
+    detailBeforeValue: Boolean = false,
+    arrow: String? = null,
+) {
+    val active = watts > 0.5
+    val rowColor = if (active) color else MaterialTheme.colors.onSurfaceVariant
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(symbol, contentDescription = null, tint = color, modifier = Modifier.padding(end = 8.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.caption2, color = MaterialTheme.colors.onSurfaceVariant)
-            Row {
-                Text(Format.fmtW(watts), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.body2)
-                if (detail != null) {
-                    Text(
-                        " $detail",
-                        style = MaterialTheme.typography.caption2,
-                        color = MaterialTheme.colors.onSurfaceVariant,
-                    )
-                }
-            }
+        Icon(symbol, contentDescription = null, tint = rowColor, modifier = Modifier.size(16.dp).padding(end = 6.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.caption2,
+            color = rowColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (detail != null && detailBeforeValue) {
+            Text(
+                "$detail ",
+                style = MaterialTheme.typography.caption2,
+                color = MaterialTheme.colors.onSurfaceVariant,
+            )
+        }
+        Text(
+            (if (arrow != null) "$arrow " else "") + Format.fmtW(watts),
+            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.body2,
+            color = if (active) MaterialTheme.colors.onSurface else MaterialTheme.colors.onSurfaceVariant,
+        )
+        if (detail != null && !detailBeforeValue) {
+            Text(
+                " $detail",
+                style = MaterialTheme.typography.caption2,
+                color = MaterialTheme.colors.onSurfaceVariant,
+            )
         }
     }
 }
@@ -65,6 +107,47 @@ fun ModeChip(label: String, selected: Boolean, accent: Color, enabled: Boolean, 
             ChipDefaults.chipColors(backgroundColor = Color(0xFF2A2A2C), contentColor = Color(0xFF9A9A9A))
         },
         modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/** Charge/heat progress strip on the loadpoint screen (docs/watch.md decision
+ *  13): [fill] fraction when known (soc or heating temp range), a full bar
+ *  while charging without one (kWh-only metric), nothing at all when idle and
+ *  unknown. Colored via [Theme.barFill], same rule as the widget's
+ *  ProgressBarRenderer - just without its diagonal charging stripe, not worth
+ *  the extra draw code at this size. */
+@Composable
+fun LoadpointProgressBar(connected: Boolean, heating: Boolean, active: Boolean, fill: Double?) {
+    val fraction = (fill ?: (if (active) 1.0 else return)).coerceIn(0.0, 1.0).toFloat()
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp, bottom = 2.dp)
+            .height(5.dp)
+            .clip(RoundedCornerShape(2.5.dp))
+            .background(Color(Theme.track(dark = true))),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(fraction)
+                .fillMaxHeight()
+                .background(Color(Theme.barFill(connected, heating, dark = true))),
+        )
+    }
+}
+
+/** Thin separator between the "in" flows (production/battery/grid) and the
+ *  "out" flows (consumption/chargers/heaters) on the overview page - same
+ *  distinction as Energyflow/Visualization.vue's "In"/"Out" labels, without
+ *  repeating the text since the icons already read top-to-bottom as a flow. */
+@Composable
+fun FlowDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colors.onSurfaceVariant.copy(alpha = 0.3f)),
     )
 }
 
