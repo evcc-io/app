@@ -1,7 +1,9 @@
 package io.evcc.wear
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,92 +13,121 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.ScalingLazyListState
-import androidx.wear.compose.foundation.lazy.items
-import androidx.wear.compose.material.CircularProgressIndicator
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 
-/** One loadpoint: vehicle, charge progress/power, status, mode switch. Mirrors
- *  LoadpointPage (Swift) in the iOS watch app (evcc-io/app#349). */
+/**
+ * One loadpoint: status/charge level on the left, mode switch on the right,
+ * both on one screen with no scrolling (docs/watch.md decision 13). Mirrors
+ * LoadpointPage (Swift) in the iOS watch app (evcc-io/app#349), adapted from
+ * the iOS left/right split rather than this app's previous scrolling list.
+ *
+ * Tapping the already-selected Smart mode again toggles always charge (shown
+ * as the chip label "<mode> ∞"); devices without always charge (no
+ * `alwaysCharge` field) ignore the second tap, same as decision 13.
+ */
 @Composable
 fun LoadpointScreen(
     loadpoint: Loadpoint,
     index: Int,
     pendingMode: String?,
+    pendingAlwaysCharge: Boolean?,
     unreachable: Boolean,
     lastUpdateMillis: Long?,
-    listState: ScalingLazyListState,
     onSetMode: (Int, String) -> Unit,
+    onToggleAlwaysCharge: (Int, Boolean) -> Unit,
 ) {
     val m = metric(loadpoint)
     val st = status(loadpoint)
     val heating = loadpoint.chargerFeatureHeating
     val accent = accentColor(heating)
     val currentMode = pendingMode ?: loadpoint.mode
+    val alwaysChargeOn = pendingAlwaysCharge ?: alwaysChargeActive(loadpoint)
     val title = headline(loadpoint, stringResource(R.string.widget_loadpoint_name))
     val vehicle = loadpoint.vehicleTitle?.trim()?.takeIf { it.isNotEmpty() && it != title }
 
-    ScalingLazyColumn(
-        modifier = Modifier.fillMaxSize().alpha(if (unreachable) 0.5f else 1f),
-        state = listState,
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .alpha(if (unreachable) 0.5f else 1f)
+            .padding(top = 16.dp, bottom = 2.dp),
     ) {
-        item {
-            Text(title, style = MaterialTheme.typography.title3, fontWeight = FontWeight.SemiBold)
-        }
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 6.dp)) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.caption1,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     statusLabel(st, heating),
-                    style = MaterialTheme.typography.caption1,
+                    style = MaterialTheme.typography.caption2,
                     color = if (st.active) accent else MaterialTheme.colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-            }
-        }
-        item {
-            Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(m.value, style = MaterialTheme.typography.display2, fontWeight = FontWeight.SemiBold)
-                    Text(" ${m.unit}", style = MaterialTheme.typography.caption1, color = MaterialTheme.colors.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(m.value, style = MaterialTheme.typography.title2, fontWeight = FontWeight.SemiBold)
+                    Text(" ${m.unit}", style = MaterialTheme.typography.caption2, color = MaterialTheme.colors.onSurfaceVariant)
                 }
-                if (m.fill != null) {
-                    CircularProgressIndicator(
-                        progress = m.fill.toFloat(),
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    )
-                }
+                LoadpointProgressBar(
+                    connected = loadpoint.connected,
+                    heating = heating,
+                    active = st.active,
+                    fill = m.fill,
+                )
                 if (st.active) {
                     Text(
                         Format.fmtW(loadpoint.chargePower ?: 0.0),
-                        style = MaterialTheme.typography.caption1,
+                        style = MaterialTheme.typography.caption2,
                         fontWeight = FontWeight.SemiBold,
                         color = accent,
                     )
                 }
                 if (vehicle != null) {
-                    Text(vehicle, style = MaterialTheme.typography.caption2, color = MaterialTheme.colors.onSurfaceVariant)
+                    Text(
+                        vehicle,
+                        style = MaterialTheme.typography.caption2,
+                        color = MaterialTheme.colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                modes(loadpoint).forEach { mode ->
+                    val selected = mode == currentMode
+                    val togglesAlwaysCharge = selected && mode == "smart" && smartModeServer(loadpoint)
+                    ModeChip(
+                        label = modeLabel(mode, loadpoint, selected && alwaysChargeOn),
+                        selected = selected,
+                        accent = accent,
+                        enabled = !unreachable,
+                        onClick = {
+                            when {
+                                togglesAlwaysCharge -> onToggleAlwaysCharge(index, alwaysChargeOn)
+                                !selected -> onSetMode(index, mode)
+                            }
+                        },
+                    )
                 }
             }
         }
-        val modeOptions = modes(loadpoint)
-        items(modeOptions.size) { i ->
-            val mode = modeOptions[i]
-            ModeChip(
-                label = modeLabel(mode, loadpoint),
-                selected = mode == currentMode,
-                accent = accent,
-                enabled = !unreachable,
-                onClick = { onSetMode(index, mode) },
-            )
-        }
-        item { StaleFooter(unreachable, lastUpdateMillis) }
+        StaleFooter(unreachable, lastUpdateMillis)
     }
 }
 
 @Composable
-private fun modeLabel(mode: String, lp: Loadpoint): String {
+private fun modeLabel(mode: String, lp: Loadpoint, showAlwaysCharge: Boolean): String {
     val res = when (mode) {
         "off" -> if (lp.chargerFeatureContinuous) R.string.widget_mode_normal else R.string.widget_mode_off
         "now" -> when {
@@ -109,7 +140,8 @@ private fun modeLabel(mode: String, lp: Loadpoint): String {
         "minpv" -> R.string.widget_mode_minpv
         else -> R.string.widget_mode_now
     }
-    return stringResource(res)
+    val label = stringResource(res)
+    return if (showAlwaysCharge) "$label ∞" else label
 }
 
 @Composable
