@@ -12,6 +12,8 @@ object Theme {
     const val EVCC_ORANGE = 0xFFFF9000.toInt()       // heating
     const val EVCC_YELLOW = 0xFFFFCC00.toInt()       // grid export
     const val GRAY_MEDIUM = 0xFF93949E.toInt()       // inactive
+    const val EVCC_PRICE = 0xFFFF912F.toInt()        // price forecast chart
+    const val EVCC_CO2 = 0xFF1BB88F.toInt()          // co2 forecast chart (dark-UI shade)
 
     const val CARD_DARK = 0xFF1C1C1E.toInt()
     const val CARD_LIGHT = 0xFFFFFFFF.toInt()

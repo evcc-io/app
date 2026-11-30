@@ -1,5 +1,6 @@
 import {
   ConfigPlugin,
+  withAppBuildGradle,
   withDangerousMod,
   withSettingsGradle,
 } from "expo/config-plugins";
@@ -23,11 +24,14 @@ import path from "path";
  * `main.energyflow.*`) rather than re-translated here, so they stay in all
  * the locales evcc already supports instead of just en/de.
  *
- * v1 scope: `:wear` is its own installable APK (`./gradlew :wear:assembleRelease`),
- * distributed the same way the phone app's direct APK is (GitHub Releases) -
- * NOT yet embedded into the phone app's AAB for automatic Play Store install
- * onto a paired watch. That embedding is real Gradle + Play Console plumbing
- * that needs on-device verification; see targets/wear/PLAN.md.
+ * v1 scope: `:wear` is still released as its own installable APK
+ * (`./gradlew :wear:assembleRelease`), distributed the same way the phone
+ * app's direct APK is (GitHub Releases). The `wearApp project(":wear")`
+ * dependency below (decision 7) makes AGP fold `:wear` into `:app`'s AAB as
+ * an embedded split, but automatic Play Store install onto a paired watch
+ * also needs release signing shared between the two modules and Play
+ * Console's Wear OS device-targeting configured, neither of which is in
+ * place yet; see targets/wear/PLAN.md.
  */
 
 const KOTLIN_SRC = "targets/wear/kotlin";
@@ -60,6 +64,7 @@ const WEAR = {
   datastore: "1.1.1",
   playServicesWearable: "20.0.1",
   guava: "33.3.1-android",
+  complicationsDataSource: "1.2.1",
 };
 
 /** 1. `include(":wear")` in settings.gradle. */
@@ -127,6 +132,7 @@ android {
 dependencies {
     implementation "androidx.wear.tiles:tiles:${WEAR.tiles}"
     implementation "androidx.wear.protolayout:protolayout:${WEAR.protolayout}"
+    implementation "androidx.wear.watchface:watchface-complications-data-source-ktx:${WEAR.complicationsDataSource}"
 
     implementation "androidx.activity:activity-compose:${WEAR.activityCompose}"
     implementation "androidx.wear.compose:compose-material:${WEAR.composeWear}"
@@ -180,15 +186,110 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
         </activity>
 
         <service
-            android:name=".LoadpointTileService"
+            android:name=".ForecastTileService"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/widget_type_solar"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tile_preview" />
+                android:resource="@drawable/tile_preview_solar" />
+        </service>
+
+        <service
+            android:name=".PriceTileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/widget_type_price"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_price" />
+        </service>
+
+        <service
+            android:name=".Co2TileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/widget_type_co2"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_co2" />
+        </service>
+
+        <activity
+            android:name=".ComplicationConfigActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.evcc.wear.COMPLICATION_CONFIG" />
+                <category android:name="android.support.wearable.complications.category.PROVIDER_CONFIG" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".SolarComplicationService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/wear_flow_pv"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
+        </service>
+
+        <service
+            android:name=".BatteryComplicationService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/wear_flow_battery"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
+        </service>
+
+        <service
+            android:name=".GridComplicationService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/wear_flow_grid"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
+        </service>
+
+        <service
+            android:name=".LoadpointComplicationService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/widget_loadpoint_name"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
         </service>
 
         <service
@@ -259,13 +360,21 @@ function loadTranslations(projectRoot: string): {
     "widget.unreachable.body",
     "widget.config.server",
     "widget.config.loadpoint",
+    "widget.solar.remaining",
+    "widget.solar.tomorrow",
+    "widget.now",
+    "widget.type.solar",
+    "widget.type.price",
+    "widget.type.co2",
     "wear.flow.pv",
     "wear.flow.home",
-    "wear.flow.gridImport",
-    "wear.flow.gridExport",
+    "wear.flow.grid",
+    "wear.flow.chargers",
+    "wear.flow.heaters",
     "wear.flow.battery",
     "wear.flow.batteryCharge",
     "wear.flow.batteryDischarge",
+    "wear.config.automatic",
     "wear.empty.title",
     "wear.empty.body",
     "wear.modeFailed",
@@ -338,11 +447,17 @@ function writeStrings(
   }
 }
 
-const tilePreviewXml = `<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#1C1C1E" />
-</shape>
-`;
+// The Tiles API's PREVIEW meta-data only accepts a static drawable (no
+// per-request rendering), and the add-tile picker shows one generic entry
+// per app regardless (it uses the app's own icon/label there, not each
+// TileService's) - so this is only ever seen once a tile is actually
+// placed. These are pre-rendered PNG mockups (committed, not generated at
+// prebuild - same precedent as the launcher icon in targets/wear/icon/)
+// that reproduce each tile's real layout with sample values: black
+// background, same type sizes/weights as TileCommon.text, so the preview
+// reads as "what this tile looks like" instead of a flat color or a bare
+// icon.
+const TILE_PREVIEW_SRC = "targets/wear/tile-preview"; // tile_preview_{solar,price,co2}.png
 
 /** Scaffold android/wear/: build.gradle, AndroidManifest.xml, copy Kotlin,
  *  generate res/values*\/strings.xml. */
@@ -368,12 +483,14 @@ const withWearProject: ConfigPlugin = (config) =>
       fs.writeFileSync(path.join(wear, "build.gradle"), buildGradle());
       fs.writeFileSync(path.join(main, "AndroidManifest.xml"), manifest);
 
-      const drawableDir = path.join(main, "res/drawable");
+      // nodpi: ship one raster and skip Android's per-density scaling, same
+      // as a single generic preview image would use regardless of qualifier.
+      const drawableDir = path.join(main, "res/drawable-nodpi");
       fs.mkdirSync(drawableDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(drawableDir, "tile_preview.xml"),
-        tilePreviewXml,
-      );
+      const previewSrcDir = path.join(root, TILE_PREVIEW_SRC);
+      for (const f of fs.readdirSync(previewSrcDir).filter((f) => f.endsWith(".png"))) {
+        fs.copyFileSync(path.join(previewSrcDir, f), path.join(drawableDir, f));
+      }
 
       const iconSrcDir = path.join(root, ICON_SRC);
       for (const bucket of fs.readdirSync(iconSrcDir)) {
@@ -394,9 +511,26 @@ const withWearProject: ConfigPlugin = (config) =>
     },
   ]);
 
+/** 3. `wearApp project(":wear")` in :app's dependencies - the AGP mechanism
+ *  that folds the wear APK into :app's AAB as an embedded split (decision 7).
+ *  Release signing between the two modules and Play Console's Wear OS
+ *  device-targeting still need to be set up before this actually delivers
+ *  to a paired watch; see targets/wear/PLAN.md. */
+const withWearAppDependency: ConfigPlugin = (config) =>
+  withAppBuildGradle(config, (config) => {
+    if (!config.modResults.contents.includes('wearApp project(":wear")')) {
+      config.modResults.contents = config.modResults.contents.replace(
+        /dependencies\s*\{/,
+        'dependencies {\n    wearApp project(":wear")',
+      );
+    }
+    return config;
+  });
+
 const withWearModule: ConfigPlugin = (config) => {
   config = withWearInSettings(config);
   config = withWearProject(config);
+  config = withWearAppDependency(config);
   return config;
 };
 

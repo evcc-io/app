@@ -34,7 +34,7 @@ class WatchSyncListenerService : WearableListenerService() {
                 runBlocking { ServerStore.applySync(applicationContext, serversJson, activeServerId) }
             }
         }
-        TileService.getUpdater(applicationContext).requestUpdate(LoadpointTileService::class.java)
+        TileService.getUpdater(applicationContext).requestUpdate(ForecastTileService::class.java)
     }
 
     companion object {
