@@ -1869,7 +1869,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odklopljen."
+            "value": "Odklopljeno."
           }
         },
         "sv": {
@@ -2042,7 +2042,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povezan."
+            "value": "Priključeno."
           }
         },
         "sv": {
@@ -2215,7 +2215,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripravljen. Čakam na vozilo…"
+            "value": "Pripravljeno. Čakanje na vozilo…"
           }
         },
         "sv": {
@@ -3080,7 +3080,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripravljen. Čakam na grelnik…"
+            "value": "Pripravljeno za ogrevanje…"
           }
         },
         "sv": {
@@ -7405,7 +7405,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poraba objekta"
+            "value": "Poraba"
           }
         },
         "sv": {
@@ -7440,348 +7440,521 @@
         }
       }
     },
-    "wear.flow.gridImport": {
+    "wear.flow.grid": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid import"
+            "value": "Grid"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uvoz iz mreže"
+            "value": "Mreža"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odběr ze sítě"
+            "value": "Distribuční síť"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import fra elnet"
+            "value": "Elnet"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netzbezug"
+            "value": "Netz"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Απορρόφηση από το δίκτυο"
+            "value": "Δίκτυο"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid import"
+            "value": "Grid"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid import"
+            "value": "Grid"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kulutus sähköverkosta"
+            "value": "Sähköverkko"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import du réseau"
+            "value": "Réseau"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korištenje mreže"
+            "value": "Mreža"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hálózatból import"
+            "value": "Hálózat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uso della rete"
+            "value": "Rete"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "買電"
+            "value": "系統"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import vum Netz"
+            "value": "Netz"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iš tinklo"
+            "value": "Tinklas"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tīkla patēriņš"
+            "value": "Tīkls"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid import"
+            "value": "Grid"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netafname"
+            "value": "Net"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z sieci"
+            "value": "Sieć"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importação da rede"
+            "value": "Rede"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import zo siete"
+            "value": "Sieť"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odjem iz omrežja"
+            "value": "Omrežje"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import från elnätet"
+            "value": "Elnät"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "கட்டம் இறக்குமதி"
+            "value": "வலைவாய்"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şebekeden alım"
+            "value": "Şebeke"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Використання мережі"
+            "value": "Мережа"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "电网用电"
+            "value": "电网"
           }
         }
       }
     },
-    "wear.flow.gridExport": {
+    "wear.flow.chargers": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid export"
+            "value": "Chargers"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izvoz u mrežu"
+            "value": "Punjač"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export do sítě"
+            "value": "Nabíječka"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eksport til elnet"
+            "value": "Opladere"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einspeisung"
+            "value": "Ladepunkte"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Έγχυση στο δίκτυο"
+            "value": "Φορτιστής"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid export"
+            "value": "Chargers"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid export"
+            "value": "Chargers"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sähköverkkoon vienti"
+            "value": "Latauslaitteet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export du surplus"
+            "value": "Chargeurs"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izvoz u mrežu"
+            "value": "Punjač"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hálózatba export"
+            "value": "Töltő"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Immissione in rete"
+            "value": "Caricabatterie"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "売電"
+            "value": "充電器"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export an d'Stroumnetz"
+            "value": "Wallbox"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinklo eksportas"
+            "value": "Įkrovikliai"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atdeve tīklā"
+            "value": "Lādētāji"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grid export"
+            "value": "Chargers"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netinjectie"
+            "value": "Laders"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eksport do sieci"
+            "value": "Odbiornik energii"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Injeção na Rede"
+            "value": "Carregador"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export do siete"
+            "value": "Nabíjačka"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izvoz v omrežje"
+            "value": "Polnilnice"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export till elnätet"
+            "value": "flera laddare"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "கட்ட ஏற்றுமதி"
+            "value": "மின்னூட்டி"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şebekeye ihracat"
+            "value": "Doldurma cihazı"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Експорт мережі"
+            "value": "Зарядний пристрій"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "输出到电网"
+            "value": "个充电点"
+          }
+        }
+      }
+    },
+    "wear.flow.heaters": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varmere"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heizungen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lämmittimet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiateurs"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riscaldatori"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šildytuvai"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sildītāji"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwarmers"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogrevanje"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flera värmare"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isıtıcılar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaters"
           }
         }
       }
@@ -8301,6 +8474,179 @@
           "stringUnit": {
             "state": "translated",
             "value": "电池放电中"
+          }
+        }
+      }
+    },
+    "wear.config.automatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatski"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automaticky"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisk"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτόματο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vakio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatski"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatikus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatico"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動的"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatesch"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatiškai"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automātiskais režīms"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatyczny"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automático"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatické"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samodejno"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisk"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தானியங்கி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматично"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动"
           }
         }
       }
