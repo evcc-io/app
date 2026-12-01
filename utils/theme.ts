@@ -21,7 +21,7 @@ export const radius = {
   pill: 999,
 } as const;
 
-function primaryColor(value: unknown, fallback: string): string {
+function hexColor(value: unknown, fallback: string): string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
     ? value.toUpperCase()
     : fallback;
@@ -39,8 +39,8 @@ function mix(hex: string, target: number, amounts: [number, number, number]): st
 }
 
 const extra = Constants.expoConfig?.extra;
-const lightPrimary = primaryColor(extra?.["themePrimaryLight"], "#0BA631");
-const darkPrimary = primaryColor(extra?.["themePrimaryDark"], "#0FDE41");
+const lightPrimary = hexColor(extra?.["themePrimaryLight"], "#0BA631");
+const darkPrimary = hexColor(extra?.["themePrimaryDark"], "#0FDE41");
 
 // RGB mix fractions calibrated to reproduce the original evcc Light colors
 const circleMix: [number, number, number] = [175 / 244, 1, 77 / 103];
@@ -51,7 +51,7 @@ const palette: Record<"light" | "dark", ThemeColors> = {
   light: {
     text: "#222B45",
     textHint: "#8F9BB3",
-    background: "#FFFFFF",
+    background: hexColor(extra?.["themeBackgroundLight"], "#FFFFFF"),
     surface: "#F7F9FC",
     border: "#C5CEE0",
     primary: lightPrimary,
@@ -63,7 +63,7 @@ const palette: Record<"light" | "dark", ThemeColors> = {
   dark: {
     text: "#FFFFFF",
     textHint: "#8F9BB3",
-    background: "#28293E",
+    background: hexColor(extra?.["themeBackgroundDark"], "#28293E"),
     surface: "#33344E",
     border: "#8F9BB3",
     primary: darkPrimary,
