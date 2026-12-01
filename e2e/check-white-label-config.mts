@@ -66,14 +66,6 @@ const checks = {
     config.extra?.["themePrimaryDark"],
     undefined,
   ],
-  EVCC_APP_CUSTOM_THEME_BACKGROUND_LIGHT: [
-    config.extra?.["themeBackgroundLight"],
-    undefined,
-  ],
-  EVCC_APP_CUSTOM_THEME_BACKGROUND_DARK: [
-    config.extra?.["themeBackgroundDark"],
-    undefined,
-  ],
   EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT: [
     splash.image,
     "./assets/splash-icon-light.png",

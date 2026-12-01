@@ -162,8 +162,6 @@ export default ({ config, projectRoot }: ConfigContext) => {
         fontFamilies: { bold: parse(fontBold).name, medium: parse(fontMedium).name },
         themePrimaryLight: getEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT),
         themePrimaryDark: getEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK),
-        themeBackgroundLight: getEnv(Envs.EVCC_APP_CUSTOM_THEME_BACKGROUND_LIGHT),
-        themeBackgroundDark: getEnv(Envs.EVCC_APP_CUSTOM_THEME_BACKGROUND_DARK),
         ...(onboardingIcon && {
           onboardingIconSvg: readFileSync(resolve(projectRoot, onboardingIcon), "utf8"),
         }),
