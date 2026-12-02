@@ -439,7 +439,10 @@ const withWidgetFiles: ConfigPlugin = (config) =>
         const source = fs.readFileSync(path.join(srcDir, f), "utf8");
         fs.writeFileSync(
           path.join(dest, f),
-          source.replaceAll("__ANDROID_PACKAGE__", packageName),
+          source.replaceAll(
+            "__ANDROID_PACKAGE__",
+            AndroidConfig.Package.kotlinSanitized(packageName),
+          ),
         );
       }
 
