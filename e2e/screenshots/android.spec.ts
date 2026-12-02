@@ -34,9 +34,12 @@ it("captures the evcc onboarding screen for Google Play", async () => {
   await saveScreenshot("onboarding");
 });
 
+const screenshotServer = process.env["SCREENSHOT_SERVER_URL"];
+
 async function openDemo(theme: "light" | "dark", route = "/") {
   // Keep the trailing slash in the fragment so the add-server form leaves the query intact
-  const url = `https://demo.evcc.io/?theme=${theme}&lang=de#${route}`;
+  const server = screenshotServer ?? "https://demo.evcc.io/";
+  const url = `${server}?theme=${theme}&lang=de#${route}`;
   await device.launchApp({
     url: `evcc://server?url=${encodeURIComponent(url)}&title=Demo`,
     resetAppState: true,

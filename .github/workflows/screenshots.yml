@@ -58,6 +58,20 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Start publisher evcc instance
+        if: hashFiles('.publisher/custom-assets/evcc/start-evcc.sh') != ''
+        shell: bash
+        run: |
+          curl -1sLf 'https://dl.evcc.io/public/evcc/stable/setup.deb.sh' | sudo -E bash
+          sudo apt update
+          sudo apt install -y evcc
+          sudo systemctl stop evcc
+
+          source .publisher/custom-assets/evcc/start-evcc.sh
+          mkdir -p e2e/artifacts
+          evcc --disable-auth --demo &
+          printf '%s\n' 'SCREENSHOT_SERVER_URL=http://10.0.2.2:7070/' >> "$GITHUB_ENV"
+
       - name: Capture screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
@@ -92,10 +106,35 @@ jobs:
             orientation=(--landscape)
           fi
 
+          # Override the evcc screenshot colors with the publisher's branding when configured
+          light_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT
+          dark_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_DARK
+          dark_background=$EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK
+
           for scene in onboarding demo-loadpoints demo-plan demo-sessions demo-battery demo-forecast demo-energy; do
+            colors=()
+            case "$scene" in
+              demo-loadpoints|demo-sessions|demo-forecast)
+                if [[ -n "$dark_primary" ]]; then
+                  colors=(--title-color "$dark_primary")
+                  if [[ -n "$dark_background" ]]; then
+                    colors+=(--background "$dark_background")
+                  fi
+                fi
+                ;;
+              *)
+                if [[ -n "$light_primary" ]]; then
+                  colors=(
+                    --background "$light_primary"
+                    --title-color '#171917'
+                    --subtitle-color '#171917'
+                  )
+                fi
+                ;;
+            esac
             node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$scene.png" \
               --config "e2e/screenshots/$scene.appshots.json" \
-              --device "$APPSHOTS_DEVICE" "${orientation[@]}"
+              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}"
             test -s "e2e/artifacts/screenshots/play/$scene-$APPSHOTS_DEVICE.png"
           done
 
