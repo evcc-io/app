@@ -25,7 +25,7 @@ export enum Envs {
 export function getEnv(key: Envs, fallback: string): string;
 export function getEnv(key: Envs): string | undefined;
 export function getEnv(key: Envs, fallback?: string): string | undefined {
-  return process.env[key] ?? fallback;
+  return process.env[key] || fallback;
 }
 
 export function getColorEnv(key: Envs, fallback: string): string;
