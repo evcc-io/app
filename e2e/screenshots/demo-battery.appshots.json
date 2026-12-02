@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "textPosition": "bottom",
+    "background": "#13DC42",
+    "titleColor": "#000322",
+    "subtitleColor": "#000322"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-battery",
+        "path": "/#/battery",
+        "title": "Hausbatterie",
+        "subtitle": "intelligent steuern"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}

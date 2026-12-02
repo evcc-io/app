@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "textPosition": "bottom",
+    "background": "#13DC42",
+    "titleColor": "#000322",
+    "subtitleColor": "#000322"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-loadpoints",
+        "path": "/",
+        "title": "Auswertung",
+        "subtitle": "deiner Ladevorgänge"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}

@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "textPosition": "top",
+    "background": "#000322",
+    "titleColor": "#13DC42",
+    "subtitleColor": "#FFFFFF"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-forecast",
+        "path": "/#/forecast",
+        "title": "Vorhersage",
+        "subtitle": "PV, Preise & CO₂"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}

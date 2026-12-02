@@ -32,7 +32,7 @@ it("captures the evcc onboarding screen for Google Play", async () => {
   await saveScreenshot("onboarding");
 });
 
-async function openDemoLoadpoint(theme: "light" | "dark", loadpoint: number) {
+async function openDemo(theme: "light" | "dark") {
   // End in #/ so the add-server form doesn't append a slash to the lang parameter
   const demoUrl = encodeURIComponent(
     `https://demo.evcc.io/?theme=${theme}&lang=de#/`,
@@ -41,18 +41,21 @@ async function openDemoLoadpoint(theme: "light" | "dark", loadpoint: number) {
   await useTabletOrientation();
   await tapAfterWaitFor(element(by.id("serverFormCheckAndSave")));
   await waitForWebview();
+}
 
+async function openDemoLoadpoint(theme: "light" | "dark", loadpoint: number) {
+  await openDemo(theme);
   await device.openURL({ url: `evcc://loadpoint?lp=${loadpoint}` });
   await waitForWebview();
 }
 
 it("captures the demo dashboard for Google Play", async () => {
-  await openDemoLoadpoint("dark", 2);
+  await openDemoLoadpoint("light", 2);
   await saveScreenshot("demo-solar");
 });
 
 it("captures the demo charging plan for Google Play", async () => {
-  await openDemoLoadpoint("light", 1);
+  await openDemoLoadpoint("dark", 1);
   await tapWebAfterWaitFor(
     byWebCss(
       ".loadpoint:not(.loadpoint-unselected) [data-testid=charging-plan-button]",
@@ -66,4 +69,35 @@ it("captures the demo charging plan for Google Play", async () => {
   );
 
   await saveScreenshot("demo-plan");
+});
+
+it("captures the demo forecast page for Google Play", async () => {
+  await openDemo("dark");
+  await tapWebAfterWaitFor(byWebCss("[data-testid=tab-vorhersage]"));
+  await waitForWebview("main .chart-edge svg");
+
+  await saveScreenshot("demo-forecast");
+});
+
+it("captures the demo energy page for Google Play", async () => {
+  await openDemo("dark");
+  await tapWebAfterWaitFor(byWebCss("[data-testid=tab-energie]"));
+  await waitForWebview("[data-testid=energy-ring-production]");
+
+  await saveScreenshot("demo-energy");
+});
+
+it("captures the demo battery page for Google Play", async () => {
+  await openDemo("light");
+  await tapWebAfterWaitFor(byWebCss("[data-testid=tab-batterie]"));
+  await waitForWebview("[data-testid=battery-status-card]");
+
+  await saveScreenshot("demo-battery");
+});
+
+it("captures the demo loadpoints page for Google Play", async () => {
+  await openDemo("light");
+  await waitForWebview("[data-testid=loadpoints]");
+
+  await saveScreenshot("demo-loadpoints");
 });

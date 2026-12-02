@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "textPosition": "top",
+    "background": "#000322",
+    "titleColor": "#13DC42",
+    "subtitleColor": "#FFFFFF"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-energy",
+        "path": "/#/energy",
+        "title": "Energie",
+        "subtitle": "Erzeugung & Verbrauch im Blick"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}
