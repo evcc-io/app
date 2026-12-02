@@ -18,12 +18,15 @@ jobs:
         include:
           - profile: medium_phone
             device: android-phone
+            landscape: false
             artifact: android-store-screenshot-phone-5
           - profile: medium_tablet
             device: android-tablet-7
+            landscape: true
             artifact: android-store-screenshot-tablet-7
           - profile: Nexus 10
             device: android-tablet-10
+            landscape: true
             artifact: android-store-screenshot-tablet-10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,8 +46,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Capture onboarding and demo dashboard
+      - name: Capture screenshots
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          SCREENSHOT_LANDSCAPE: ${{ matrix.landscape }}
         with:
           api-level: 35
           target: google_apis
@@ -54,18 +59,42 @@ jobs:
             adb shell cmd statusbar send-disable-flag clock system-icons notification-icons
             npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
 
+      - name: Check out Appshots for tablets
+        if: matrix.landscape
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Maschga/appshots
+          ref: 61c1b7c55429cc23d14680a2ecb29815e0a96edc
+          path: .appshots
+          persist-credentials: false
+
+      - name: Build Appshots for tablets
+        if: matrix.landscape
+        working-directory: .appshots
+        run: npm ci
+
       - name: Render the Google Play images
         env:
           APPSHOTS_DEVICE: ${{ matrix.device }}
         run: |
-          # Appshots 1.2.1 reads titles from capture.screens but defaults to iPhone and bottom text
-          for scene in onboarding demo-solar; do
-            npx --yes appshots@1.2.1 frame "e2e/artifacts/screenshots/raw/$scene.png" \
+          appshots=(npx --yes appshots@1.2.1)
+          orientation=()
+          if [ "${{ matrix.landscape }}" = true ]; then
+            appshots=(node .appshots/dist/cli.js)
+            orientation=(--landscape)
+          fi
+
+          for scene in onboarding demo-solar demo-plan; do
+            text_position=top
+            if [ "$scene" = demo-plan ]; then text_position=bottom; fi
+
+            "${appshots[@]}" frame "e2e/artifacts/screenshots/raw/$scene.png" \
               --config "e2e/screenshots/$scene.appshots.json" \
-              --device "$APPSHOTS_DEVICE" --text-position top
+              --device "$APPSHOTS_DEVICE" --text-position "$text_position" "${orientation[@]}"
             test -s "e2e/artifacts/screenshots/play/$scene-$APPSHOTS_DEVICE.png"
           done
-          npx --yes appshots@1.2.1 validate e2e/artifacts/screenshots/play
+
+          "${appshots[@]}" validate e2e/artifacts/screenshots/play
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,0 +1,19 @@
+{
+  "frame": {
+    "background": "#13DC42",
+    "titleColor": "#000322",
+    "subtitleColor": "#000322"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-plan",
+        "path": "/",
+        "title": "Ladeplan",
+        "subtitle": "nutze günstigste Stunden"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}
