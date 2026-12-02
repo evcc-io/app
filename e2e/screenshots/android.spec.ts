@@ -1,4 +1,4 @@
-import { expect } from "detox";
+import "detox";
 import { copyFile, mkdir } from "node:fs/promises";
 import {
   byWebCss,
@@ -59,19 +59,9 @@ it("captures the demo charging plan for Google Play", async () => {
     ),
   );
 
-  const activeSlot = byWebCss(
+  await waitForWebview(
     "[data-testid=charging-plan-modal].show [data-testid=tariff-slot].active",
   );
-  const deadline = Date.now() + 20000;
-  for (;;) {
-    try {
-      await expect(activeSlot).toExist();
-      break;
-    } catch (error) {
-      if (Date.now() >= deadline) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-  }
 
   await saveScreenshot("demo-plan");
 });
