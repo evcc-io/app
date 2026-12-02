@@ -17,8 +17,10 @@ jobs:
       matrix:
         include:
           - profile: pixel_2
+            device: android-phone
             artifact: android-store-screenshot
           - profile: Nexus 7
+            device: android-tablet-7
             artifact: android-store-screenshot-tablet-7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,22 +50,22 @@ jobs:
           script: npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
 
       - name: Render the Google Play images
+        env:
+          APPSHOTS_DEVICE: ${{ matrix.device }}
         run: |
           # Appshots 1.2.1 reads titles from capture.screens but defaults to iPhone and bottom text
-          npx --yes appshots@1.2.1 frame e2e/artifacts/screenshots/raw/onboarding.png \
-            --config e2e/screenshots/onboarding.appshots.json \
-            --device android-phone --text-position top
-          npx --yes appshots@1.2.1 frame e2e/artifacts/screenshots/raw/demo-solar.png \
-            --config e2e/screenshots/demo-solar.appshots.json \
-            --device android-phone --text-position top
-          test -s e2e/artifacts/screenshots/play/onboarding-android-phone.png
-          test -s e2e/artifacts/screenshots/play/demo-solar-android-phone.png
+          for scene in onboarding demo-solar; do
+            npx --yes appshots@1.2.1 frame "e2e/artifacts/screenshots/raw/$scene.png" \
+              --config "e2e/screenshots/$scene.appshots.json" \
+              --device "$APPSHOTS_DEVICE" --text-position top
+            test -s "e2e/artifacts/screenshots/play/$scene-$APPSHOTS_DEVICE.png"
+          done
           npx --yes appshots@1.2.1 validate e2e/artifacts/screenshots/play
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: e2e/artifacts/screenshots/play/*-android-phone.png
+          path: e2e/artifacts/screenshots/play/*-${{ matrix.device }}.png
           if-no-files-found: error
 
       - name: Upload artifacts on failure
