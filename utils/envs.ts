@@ -27,3 +27,15 @@ export function getEnv(key: Envs): string | undefined;
 export function getEnv(key: Envs, fallback?: string): string | undefined {
   return process.env[key] ?? fallback;
 }
+
+export function getColorEnv(key: Envs, fallback: string): string;
+export function getColorEnv(key: Envs): string | undefined;
+export function getColorEnv(key: Envs, fallback?: string): string | undefined {
+  const value = fallback === undefined ? getEnv(key) : getEnv(key, fallback);
+
+  if (value && !/^#[0-9a-f]{6}$/i.test(value)) {
+    throw new Error(`${key} must be a #RRGGBB color, got "${value}"`);
+  }
+
+  return value;
+}

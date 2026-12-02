@@ -3,10 +3,9 @@ import { readFileSync } from "node:fs";
 import { parse, resolve } from "node:path";
 import { AppJSONConfig, ConfigContext } from "expo/config";
 import { SCHEME } from "utils/constants";
-import { Envs, getEnv } from "utils/envs";
+import { Envs, getColorEnv, getEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
-  const name = getEnv(Envs.EVCC_APP_CUSTOM_NAME, "evcc");
   const onboardingIcon = getEnv(Envs.EVCC_APP_CUSTOM_ONBOARDING_ICON);
   const fontBold = getEnv(
     Envs.EVCC_APP_CUSTOM_FONT_BOLD,
@@ -20,8 +19,8 @@ export default ({ config, projectRoot }: ConfigContext) => {
   return {
     ...config,
     expo: {
-      name,
-      slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG, name),
+      name: getEnv(Envs.EVCC_APP_CUSTOM_NAME, "evcc"),
+      slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG, "evcc"),
       scheme: SCHEME,
       description: "smart charging",
       version: "1.7.1",
@@ -135,7 +134,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
               Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT,
               "./assets/splash-icon-light.png",
             ),
-            backgroundColor: getEnv(
+            backgroundColor: getColorEnv(
               Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT,
               "#0FDE41",
             ),
@@ -145,7 +144,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
                 Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK,
                 "./assets/splash-icon-dark.png",
               ),
-              backgroundColor: getEnv(
+              backgroundColor: getColorEnv(
                 Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK,
                 "#010322",
               ),
@@ -160,8 +159,10 @@ export default ({ config, projectRoot }: ConfigContext) => {
       ],
       extra: {
         fontFamilies: { bold: parse(fontBold).name, medium: parse(fontMedium).name },
-        themePrimaryLight: getEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT),
-        themePrimaryDark: getEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK),
+        themePrimaryLight: getColorEnv(
+          Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT,
+        ),
+        themePrimaryDark: getColorEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK),
         ...(onboardingIcon && {
           onboardingIconSvg: readFileSync(resolve(projectRoot, onboardingIcon), "utf8"),
         }),
