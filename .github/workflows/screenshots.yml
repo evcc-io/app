@@ -132,9 +132,15 @@ jobs:
                 fi
                 ;;
             esac
+
+            title=()
+            if [[ "$scene" == onboarding && -n "$EVCC_APP_CUSTOM_NAME" ]]; then
+              title=(--title "$EVCC_APP_CUSTOM_NAME")
+            fi
+
             node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$scene.png" \
               --config "e2e/screenshots/$scene.appshots.json" \
-              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}"
+              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
             test -s "e2e/artifacts/screenshots/play/$scene-$APPSHOTS_DEVICE.png"
           done
 
