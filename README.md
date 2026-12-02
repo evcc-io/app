@@ -246,6 +246,16 @@ touch android-detox-build
    npm run test:ios
    ```
 
+## Troubleshooting
+
+If the Android emulator misbehaves (e.g. builds install but the app won't launch), its state may be corrupted. Wipe it and start fresh (`-list-avds` shows your device names):
+
+```bash
+$ANDROID_HOME/emulator/emulator -avd test -wipe-data
+```
+
+If that doesn't help, delete the virtual device and recreate it (see above).
+
 ## White-label builds
 
 The app reads `EVCC_APP_CUSTOM_*` variables when Expo resolves its build configuration. Unset variables use the evcc defaults. The overrides affect the native app, not the evcc web UI served by your instance.
@@ -276,16 +286,6 @@ npx tsx e2e/check-white-label-config.mts defaults
 source e2e/test-assets/white-label.env.sh
 npx tsx e2e/check-white-label-config.mts branded
 ```
-
-## Troubleshooting
-
-If the Android emulator misbehaves (e.g. builds install but the app won't launch), its state may be corrupted. Wipe it and start fresh (`-list-avds` shows your device names):
-
-```bash
-$ANDROID_HOME/emulator/emulator -avd test -wipe-data
-```
-
-If that doesn't help, delete the virtual device and recreate it (see above).
 
 ## Translation
 
