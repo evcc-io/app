@@ -59,8 +59,10 @@ it("captures the demo charging plan for Google Play", async () => {
     ),
   );
 
-  await waitForWebview(
-    "[data-testid=charging-plan-modal].show [data-testid=tariff-slot].active",
+  const modal = "[data-testid=charging-plan-modal].show";
+  await waitForWebview(`${modal} [data-testid=tariff-slot].active`);
+  await byWebCss(modal).runScript(
+    "(el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' })",
   );
 
   await saveScreenshot("demo-plan");
