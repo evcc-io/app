@@ -1,6 +1,7 @@
 import { LinkingOptions, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
+import { Appearance } from "react-native";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { getLocales } from "expo-localization";
@@ -19,6 +20,11 @@ import SwitchServerScreen from "screens/SwitchServerScreen";
 import EditServerScreen from "screens/EditServerScreen";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import QRCodeCameraScreen from "screens/QRCodeCameraScreen";
+import { testDarkMode, testingEnvironment } from "helper/launchArguments";
+
+if (testingEnvironment()) {
+  Appearance.setColorScheme(testDarkMode() ? "dark" : "light");
+}
 
 if (!global.btoa) {
   global.btoa = encode;

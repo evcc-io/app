@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "textPosition": "top",
+    "background": "#000322",
+    "titleColor": "#13DC42",
+    "subtitleColor": "#FFFFFF"
+  },
+  "capture": {
+    "baseUrl": "https://demo.evcc.io",
+    "screens": [
+      {
+        "name": "demo-sessions",
+        "path": "/#/sessions",
+        "title": "Auswertung",
+        "subtitle": "deiner Ladevorgänge"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}

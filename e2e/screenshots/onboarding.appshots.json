@@ -1,9 +1,9 @@
 {
   "frame": {
     "textPosition": "top",
-    "background": "#000322",
-    "titleColor": "#13DC42",
-    "subtitleColor": "#FFFFFF"
+    "background": "#13DC42",
+    "titleColor": "#000322",
+    "subtitleColor": "#000322"
   },
   "capture": {
     "baseUrl": "http://localhost",

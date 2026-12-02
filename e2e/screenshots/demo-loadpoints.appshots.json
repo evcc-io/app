@@ -1,9 +1,9 @@
 {
   "frame": {
-    "textPosition": "bottom",
-    "background": "#13DC42",
-    "titleColor": "#000322",
-    "subtitleColor": "#000322"
+    "textPosition": "top",
+    "background": "#000322",
+    "titleColor": "#13DC42",
+    "subtitleColor": "#FFFFFF"
   },
   "capture": {
     "baseUrl": "http://localhost",
@@ -11,8 +11,8 @@
       {
         "name": "demo-loadpoints",
         "path": "/",
-        "title": "Auswertung",
-        "subtitle": "deiner Ladevorgänge"
+        "title": "Sonne tanken",
+        "subtitle": "mit deiner Hardware"
       }
     ]
   },

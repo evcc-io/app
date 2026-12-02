@@ -80,7 +80,7 @@ jobs:
             orientation=(--landscape)
           fi
 
-          for scene in onboarding demo-solar demo-plan demo-battery demo-energy demo-loadpoints demo-forecast; do
+          for scene in onboarding demo-loadpoints demo-plan demo-sessions demo-battery demo-forecast demo-energy; do
             node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$scene.png" \
               --config "e2e/screenshots/$scene.appshots.json" \
               --device "$APPSHOTS_DEVICE" "${orientation[@]}"
