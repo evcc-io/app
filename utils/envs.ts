@@ -1,4 +1,4 @@
-// environment variables
+// build-time overrides, read only while Expo resolves app.config.ts
 export enum Envs {
   EVCC_APP_CUSTOM_NAME = "EVCC_APP_CUSTOM_NAME",
   EVCC_APP_CUSTOM_EXPO_SLUG = "EVCC_APP_CUSTOM_EXPO_SLUG",
