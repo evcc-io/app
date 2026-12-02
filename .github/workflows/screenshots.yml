@@ -16,10 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: pixel_2
+          - profile: medium_phone
             device: android-phone
-            artifact: android-store-screenshot
-          - profile: Nexus 7
+            artifact: android-store-screenshot-phone-5
+          - profile: medium_tablet
             device: android-tablet-7
             artifact: android-store-screenshot-tablet-7
     steps:
