@@ -22,6 +22,9 @@ jobs:
           - profile: medium_tablet
             device: android-tablet-7
             artifact: android-store-screenshot-tablet-7
+          - profile: Nexus 10
+            device: android-tablet-10
+            artifact: android-store-screenshot-tablet-10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,7 +50,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: ${{ matrix.profile }}
-          script: npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
+          script: |
+            adb shell cmd statusbar send-disable-flag clock system-icons notification-icons
+            npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
 
       - name: Render the Google Play images
         env:
