@@ -35,7 +35,19 @@ jobs:
           ref: ${{ job.workflow_sha }}
           persist-credentials: false
 
-      - name: Build the default app for Detox
+      - name: Check out the publisher
+        if: github.repository != job.workflow_repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .publisher
+          persist-credentials: false
+
+      - name: Load publisher branding for Expo
+        if: github.repository != job.workflow_repository
+        shell: bash
+        run: npm run env -- production .publisher/eas.json
+
+      - name: Build the app for Detox
         uses: ./.github/actions/build-android-detox
         env:
           EXPO_NO_DOTENV: "1"
