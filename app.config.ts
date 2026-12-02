@@ -164,7 +164,10 @@ export default ({ config, projectRoot }: ConfigContext) => {
         ),
         themePrimaryDark: getColorEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK),
         ...(onboardingIcon && {
-          onboardingIconSvg: readFileSync(resolve(projectRoot, onboardingIcon), "utf8"),
+          onboardingIconSvg: readFileSync(
+            resolve(projectRoot ?? __dirname, onboardingIcon),
+            "utf8",
+          ),
         }),
         eas: {
           projectId: getEnv(
