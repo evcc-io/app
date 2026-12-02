@@ -89,7 +89,8 @@ it("captures the demo forecast page for Google Play", async () => {
 it("captures the demo energy page for Google Play", async () => {
   await openDemo("light");
   await tapWebAfterWaitFor(byWebCss("[data-testid=tab-energie]"));
-  await waitForWebview("[data-testid=energy-ring-production]");
+  // Re-enable with demo energy history in a stable evcc release
+  // await waitForWebview("[data-testid=energy-ring-production]");
 
   await saveScreenshot("demo-energy");
 });
