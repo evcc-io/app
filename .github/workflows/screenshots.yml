@@ -1,0 +1,54 @@
+name: Android store screenshot
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Build the default app for Detox
+        uses: ./.github/actions/build-android-detox
+        env:
+          EXPO_NO_DOTENV: "1"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Capture the onboarding screen
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: "Nexus 5X"
+          script: npx detox test --configuration android.emu.release --cleanup --headless -- e2e/androidStoreScreenshot.spec.ts --testMatch '**/androidStoreScreenshot.spec.ts'
+
+      - name: Render the Google Play image
+        run: |
+          # Appshots 1.2.1 reads titles from capture.screens but defaults to iPhone and bottom text
+          npx --yes appshots@1.2.1 frame e2e/artifacts/screenshots/raw/onboarding.png \
+            --config e2e/androidStoreScreenshot.appshots.json \
+            --device android-phone --text-position top
+          test -s e2e/artifacts/screenshots/play/onboarding-android-phone.png
+          npx --yes appshots@1.2.1 validate e2e/artifacts/screenshots/play
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-store-screenshot
+          path: e2e/artifacts/screenshots/play/onboarding-android-phone.png
+          if-no-files-found: error

@@ -1,0 +1,19 @@
+{
+  "frame": {
+    "background": "#13DC42",
+    "titleColor": "#000322",
+    "subtitleColor": "#000322"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "onboarding",
+        "path": "/",
+        "title": "evcc",
+        "subtitle": "smart laden"
+      }
+    ]
+  },
+  "output": "e2e/artifacts/screenshots/play"
+}
