@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: Nexus 5X
+          - profile: pixel_2
             artifact: android-store-screenshot
           - profile: Nexus 7
             artifact: android-store-screenshot-tablet-7
