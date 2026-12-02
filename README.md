@@ -246,7 +246,7 @@ touch android-detox-build
    npm run test:ios
    ```
 
-## Troubleshooting
+### Troubleshooting
 
 If the Android emulator misbehaves (e.g. builds install but the app won't launch), its state may be corrupted. Wipe it and start fresh (`-list-avds` shows your device names):
 
