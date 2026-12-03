@@ -52,9 +52,9 @@ Want to try new features before release? Join the beta:
 
 ![iOS Screenshots](./ressources/evcc_app_ios_v1.png)
 
-### Android store screenshots
+### Store screenshots
 
-Detox captures the app and WebView in German and English, and Appshots adds the frame and localized text. The [screenshot workflow](.github/workflows/screenshots.yml) exports separate sets for phones (portrait), 7-inch tablets, and 10-inch tablets (both landscape).
+The [screenshot workflow](.github/workflows/screenshots.yml) runs Android and iOS jobs together. Detox captures the app and WebView in German and English, and Appshots adds the frame and localized text. The run exports one artifact per device class: Android phone (portrait), Android 7-inch and 10-inch tablets (landscape), iPhone 17 Pro (1206 × 2622), and iPad Pro 13-inch (2752 × 2064).
 
 Upload the screenshots to Google Play in this order for each device type. Follow the numbers below, not alphabetical filename order.
 
@@ -71,7 +71,7 @@ Upload the screenshots to Google Play in this order for each device type. Follow
 - **Light:** light app UI, green background (`#13DC42`), dark title and subtitle (`#000322`)
 - **Dark:** dark app UI, blue-black background (`#000322`), green title (`#13DC42`), white subtitle (`#FFFFFF`)
 
-The individual [Appshots configs](e2e/screenshots) set the colors and text position independently from the [Detox test](e2e/screenshots/android.spec.ts).
+The individual [Appshots configs](e2e/screenshots) set the colors and text position independently from the [Detox test](e2e/screenshots/store.spec.ts).
 
 ## URL Scheme
 

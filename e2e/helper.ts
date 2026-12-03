@@ -83,11 +83,14 @@ export async function tapWebAfterWaitFor(
  * Detox injects launch URLs into the app delegate's launch options, which
  * the UIScene lifecycle ignores.
  */
-export async function launchWithDeepLink(url: string) {
+export async function launchWithDeepLink(
+  url: string,
+  options: Detox.DeviceLaunchAppConfig = {},
+) {
   if (device.getPlatform() === "ios") {
-    await device.launchApp({ resetAppState: true });
+    await device.launchApp({ resetAppState: true, ...options });
     await device.openURL({ url });
   } else {
-    await device.launchApp({ url, resetAppState: true });
+    await device.launchApp({ resetAppState: true, ...options, url });
   }
 }

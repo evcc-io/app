@@ -1,6 +1,13 @@
+const { globSync } = require("node:fs");
+const { basename } = require("node:path");
+
 const basicLaunchArgs = {
   testingEnvironment: true,
 };
+const [IOS_WORKSPACE] = globSync("ios/*.xcworkspace", { cwd: __dirname });
+const IOS_APP_NAME = IOS_WORKSPACE
+  ? basename(IOS_WORKSPACE, ".xcworkspace")
+  : "evcc";
 
 function createDetoxURLBlacklistRegex(patterns) {
   return `\\("${patterns.map((s) => `.*${s}.*`).join('","')}"\\)`;
@@ -44,9 +51,8 @@ module.exports = {
         ]),
       },
       type: "ios.app",
-      binaryPath: "ios/build/Build/Products/Release-iphonesimulator/evcc.app",
-      build:
-        "set -o pipefail; xcodebuild -workspace ios/evcc.xcworkspace -scheme evcc -configuration Release -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath ios/build -quiet | xcbeautify --renderer github-actions",
+      binaryPath: `ios/build/Build/Products/Release-iphonesimulator/${IOS_APP_NAME}.app`,
+      build: `xcodebuild -workspace 'ios/${IOS_APP_NAME}.xcworkspace' -scheme '${IOS_APP_NAME}' -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet`,
     },
     "android.release": {
       launchArgs: {

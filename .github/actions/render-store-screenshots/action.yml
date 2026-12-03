@@ -1,0 +1,81 @@
+name: Render store screenshots
+description: Frame localized Detox captures with Appshots
+inputs:
+  device:
+    description: Appshots device preset
+    required: true
+  landscape:
+    description: Render in landscape orientation
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: Maschga/appshots
+        ref: 34c720027b888bf5ba5d7905adf334df5c8ac814
+        path: .appshots
+        persist-credentials: false
+
+    - name: Build Appshots
+      shell: bash
+      working-directory: .appshots
+      run: npm ci
+
+    - name: Render localized images
+      shell: bash
+      env:
+        APPSHOTS_DEVICE: ${{ inputs.device }}
+        APPSHOTS_LANDSCAPE: ${{ inputs.landscape }}
+        APPSHOTS_OUTPUT: e2e/artifacts/screenshots/rendered
+      run: |
+        orientation=()
+        if [[ "$APPSHOTS_LANDSCAPE" == true ]]; then
+          orientation=(--landscape)
+        fi
+
+        light_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT
+        dark_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_DARK
+        dark_background=$EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK
+
+        for scene in onboarding demo-loadpoints demo-plan demo-sessions demo-battery demo-forecast demo-energy; do
+          colors=()
+          case "$scene" in
+            demo-loadpoints|demo-sessions|demo-forecast)
+              if [[ -n "$dark_primary" ]]; then
+                colors=(--title-color "$dark_primary")
+                if [[ -n "$dark_background" ]]; then
+                  colors+=(--background "$dark_background")
+                fi
+              fi
+              ;;
+            *)
+              if [[ -n "$light_primary" ]]; then
+                colors=(
+                  --background "$light_primary"
+                  --title-color '#171917'
+                  --subtitle-color '#171917'
+                )
+              fi
+              ;;
+          esac
+
+          title=()
+          if [[ "$scene" == onboarding && -n "$EVCC_APP_CUSTOM_NAME" ]]; then
+            title=(--title "$EVCC_APP_CUSTOM_NAME")
+          fi
+
+          for language in de en; do
+            output="$APPSHOTS_OUTPUT/$language"
+            node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
+              --config "e2e/screenshots/$language/$scene.appshots.json" \
+              --output "$output" \
+              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
+            test -s "$output/$scene-$APPSHOTS_DEVICE.png"
+          done
+        done
+
+        for language in de en; do
+          node .appshots/dist/cli.js validate "$APPSHOTS_OUTPUT/$language"
+        done

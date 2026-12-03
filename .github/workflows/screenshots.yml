@@ -1,4 +1,4 @@
-name: Android store screenshot
+name: Store screenshots
 
 on:
   workflow_call:
@@ -85,77 +85,16 @@ jobs:
             adb shell cmd statusbar send-disable-flag clock system-icons notification-icons
             npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
 
-      - name: Check out Appshots
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Render screenshots
+        uses: ./.github/actions/render-store-screenshots
         with:
-          repository: Maschga/appshots
-          ref: 34c720027b888bf5ba5d7905adf334df5c8ac814
-          path: .appshots
-          persist-credentials: false
-
-      - name: Build Appshots
-        working-directory: .appshots
-        run: npm ci
-
-      - name: Render the Google Play images
-        env:
-          APPSHOTS_DEVICE: ${{ matrix.device }}
-        run: |
-          orientation=()
-          if [ "${{ matrix.landscape }}" = true ]; then
-            orientation=(--landscape)
-          fi
-
-          # Override the evcc screenshot colors with the publisher's branding when configured
-          light_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT
-          dark_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_DARK
-          dark_background=$EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK
-
-          for scene in onboarding demo-loadpoints demo-plan demo-sessions demo-battery demo-forecast demo-energy; do
-            colors=()
-            case "$scene" in
-              demo-loadpoints|demo-sessions|demo-forecast)
-                if [[ -n "$dark_primary" ]]; then
-                  colors=(--title-color "$dark_primary")
-                  if [[ -n "$dark_background" ]]; then
-                    colors+=(--background "$dark_background")
-                  fi
-                fi
-                ;;
-              *)
-                if [[ -n "$light_primary" ]]; then
-                  colors=(
-                    --background "$light_primary"
-                    --title-color '#171917'
-                    --subtitle-color '#171917'
-                  )
-                fi
-                ;;
-            esac
-
-            title=()
-            if [[ "$scene" == onboarding && -n "$EVCC_APP_CUSTOM_NAME" ]]; then
-              title=(--title "$EVCC_APP_CUSTOM_NAME")
-            fi
-
-            for language in de en; do
-              output="e2e/artifacts/screenshots/play/$language"
-              node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
-                --config "e2e/screenshots/$language/$scene.appshots.json" \
-                --output "$output" \
-                --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
-              test -s "$output/$scene-$APPSHOTS_DEVICE.png"
-            done
-          done
-
-          for language in de en; do
-            node .appshots/dist/cli.js validate "e2e/artifacts/screenshots/play/$language"
-          done
+          device: ${{ matrix.device }}
+          landscape: ${{ matrix.landscape }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: e2e/artifacts/screenshots/play/*/*-${{ matrix.device }}.png
+          path: e2e/artifacts/screenshots/rendered/*/*-${{ matrix.device }}.png
           if-no-files-found: error
 
       - name: Upload artifacts on failure
@@ -164,4 +103,90 @@ jobs:
         with:
           name: ${{ matrix.artifact }}-detox-artifacts
           path: e2e/artifacts/
+          retention-days: 7
+
+  ios:
+    name: iOS screenshots (${{ matrix.simulator }})
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      EXPO_NO_DOTENV: "1"
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - simulator: iPhone 17 Pro
+            device: iphone-6.3
+            landscape: false
+            artifact: ios-store-screenshots-iphone-6.3
+          - simulator: iPad Pro 13-inch (M5)
+            device: ipad-13
+            landscape: true
+            artifact: ios-store-screenshots-ipad-13
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Check out the publisher
+        if: github.repository != job.workflow_repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .publisher
+          persist-credentials: false
+
+      - name: Load publisher branding for Expo
+        if: github.repository != job.workflow_repository
+        run: npm run env -- production .publisher/eas.json
+
+      - name: Build the app for Detox
+        uses: ./.github/actions/build-ios-detox
+
+      - name: Install applesimutils
+        run: |
+          brew tap wix/brew
+          brew trust wix/brew
+          brew install applesimutils
+
+      - name: Start publisher evcc instance
+        if: hashFiles('.publisher/custom-assets/evcc/start-evcc.sh') != ''
+        run: |
+          brew tap evcc-io/tap
+          brew trust evcc-io/tap
+          brew install evcc
+
+          source .publisher/custom-assets/evcc/start-evcc.sh
+          evcc --disable-auth --demo &
+          printf '%s\n' 'SCREENSHOT_SERVER_URL=http://localhost:7070/' >> "$GITHUB_ENV"
+
+      - name: Capture screenshots
+        env:
+          SCREENSHOT_SIMULATOR: ${{ matrix.simulator }}
+          SCREENSHOT_LANDSCAPE: ${{ matrix.landscape }}
+        run: |
+          npx detox test --configuration ios.sim.release --device-name "$SCREENSHOT_SIMULATOR, 26.5" \
+            --cleanup --headless --config e2e/screenshots/jest.config.ts -- --runInBand
+
+      - name: Render screenshots
+        uses: ./.github/actions/render-store-screenshots
+        with:
+          device: ${{ matrix.device }}
+          landscape: ${{ matrix.landscape }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}
+          path: e2e/artifacts/screenshots/rendered/*/*-${{ matrix.device }}.png
+          if-no-files-found: error
+
+      - name: Upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact }}-detox-artifacts
+          path: e2e/artifacts/
+          if-no-files-found: ignore
           retention-days: 7

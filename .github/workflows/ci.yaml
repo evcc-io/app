@@ -69,30 +69,7 @@ jobs:
             sudo xcodebuild -downloadPlatform iOS
           fi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: ".node-version"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Setup Expo
-        run: npx expo install
-
-      - name: Prebuild iOS
-        # expo prebuild exits 0 even when pod install fails
-        run: npx expo prebuild --platform ios --clean && test -d ios/evcc.xcworkspace
-        env:
-          # repo1.maven.org intermittently 404s the Hermes tarballs; Google's Maven Central mirror has them
-          ENTERPRISE_REPOSITORY: https://maven-central.storage-download.googleapis.com/maven2
-
-      - name: Build Detox framework cache
-        run: npx detox build-framework-cache
-
-      - name: Build
-        run: npx detox build --configuration ios.sim.release
+      - uses: ./.github/actions/build-ios-detox
 
       - name: Upload app artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
