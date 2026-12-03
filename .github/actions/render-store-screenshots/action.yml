@@ -14,7 +14,7 @@ runs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: Maschga/appshots
-        ref: 26f84b89e99e58394221fc33fe6c95010da0f2e8
+        ref: 6ac97c0b0fb1cab32ea54758c1e12ade8cda2073
         path: .appshots
         persist-credentials: false
 

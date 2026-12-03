@@ -198,6 +198,7 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           script: |
+            adb shell cmd statusbar send-disable-flag clock system-icons notification-icons
             npx detox test --configuration android.emu.release --cleanup --headless --config e2e/screenshots/jest.config.ts
 
       - name: Render screenshots
