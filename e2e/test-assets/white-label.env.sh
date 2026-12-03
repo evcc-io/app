@@ -5,6 +5,7 @@ export EVCC_APP_CUSTOM_EXPO_OWNER=example-org
 export EVCC_APP_CUSTOM_EAS_PROJECT_ID=00000000-0000-4000-8000-000000000001
 export EVCC_APP_CUSTOM_LOGO_LIGHT=./e2e/test-assets/icon.png
 export EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER=io.evcc.whitelabel.ios
+export EVCC_APP_CUSTOM_IOS_APP_GROUP=group.io.evcc.whitelabel.shared
 export EVCC_APP_CUSTOM_IOS_APPLE_TEAM_ID=TESTTEAM01
 export EVCC_APP_CUSTOM_ANDROID_PACKAGE=io.evcc.whitelabel.android
 export EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON=./e2e/test-assets/adaptive-icon.png

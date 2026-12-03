@@ -1,8 +1,7 @@
 import { Platform } from "react-native";
+import Constants from "expo-constants";
 import { File, Paths } from "expo-file-system";
 import { Server } from "types";
-
-const APP_GROUP = "group.io.evcc.app";
 
 // Android: the Glance widget runs in the app process, so a plain JSON file in
 // the document directory is enough. Keep the name in sync with SharedStore.kt.
@@ -76,9 +75,10 @@ function syncIosWidgetServers(
   activeServerId?: string,
 ): void {
   const mod = getExtensionStorage();
-  if (!mod) return;
+  const appGroup: unknown = Constants.expoConfig?.extra?.["iosAppGroup"];
+  if (!mod || typeof appGroup !== "string" || !appGroup) return;
   try {
-    const storage = new mod.ExtensionStorage(APP_GROUP);
+    const storage = new mod.ExtensionStorage(appGroup);
     storage.set(
       WidgetStorageKeys.SERVERS,
       JSON.stringify(servers.map(toWidgetServer)),
