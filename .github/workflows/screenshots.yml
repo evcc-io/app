@@ -138,18 +138,24 @@ jobs:
               title=(--title "$EVCC_APP_CUSTOM_NAME")
             fi
 
-            node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$scene.png" \
-              --config "e2e/screenshots/$scene.appshots.json" \
-              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
-            test -s "e2e/artifacts/screenshots/play/$scene-$APPSHOTS_DEVICE.png"
+            for language in de en; do
+              output="e2e/artifacts/screenshots/play/$language"
+              node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
+                --config "e2e/screenshots/$language/$scene.appshots.json" \
+                --output "$output" \
+                --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
+              test -s "$output/$scene-$APPSHOTS_DEVICE.png"
+            done
           done
 
-          node .appshots/dist/cli.js validate e2e/artifacts/screenshots/play
+          for language in de en; do
+            node .appshots/dist/cli.js validate "e2e/artifacts/screenshots/play/$language"
+          done
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
-          path: e2e/artifacts/screenshots/play/*-${{ matrix.device }}.png
+          path: e2e/artifacts/screenshots/play/*/*-${{ matrix.device }}.png
           if-no-files-found: error
 
       - name: Upload artifacts on failure

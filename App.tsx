@@ -20,7 +20,11 @@ import SwitchServerScreen from "screens/SwitchServerScreen";
 import EditServerScreen from "screens/EditServerScreen";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import QRCodeCameraScreen from "screens/QRCodeCameraScreen";
-import { testDarkMode, testingEnvironment } from "helper/launchArguments";
+import {
+  testDarkMode,
+  testLanguage,
+  testingEnvironment,
+} from "helper/launchArguments";
 
 if (testingEnvironment()) {
   Appearance.setColorScheme(testDarkMode() ? "dark" : "light");
@@ -39,11 +43,12 @@ SplashScreen.preventAutoHideAsync();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const SwitchServerStackNav =
   createNativeStackNavigator<SwitchServerStackParamList>();
+const testLanguageTag = testingEnvironment() ? testLanguage() : undefined;
 
 i18n.use(initReactI18next).init({
   resources: translations,
   // full tag so script/region locales (zh-Hans, nb-NO) resolve
-  lng: getLocales()[0].languageTag,
+  lng: testLanguageTag ?? getLocales()[0].languageTag,
   fallbackLng: { zh: ["zh-Hans", "en"], default: ["en"] },
   returnEmptyString: false,
 });

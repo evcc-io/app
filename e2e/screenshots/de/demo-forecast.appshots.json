@@ -9,12 +9,11 @@
     "baseUrl": "http://localhost",
     "screens": [
       {
-        "name": "demo-loadpoints",
-        "path": "/",
-        "title": "Sonne tanken",
-        "subtitle": "mit deiner Hardware"
+        "name": "demo-forecast",
+        "path": "/#/forecast",
+        "title": "Vorhersage",
+        "subtitle": "PV, Preise & CO₂"
       }
     ]
-  },
-  "output": "e2e/artifacts/screenshots/play"
+  }
 }

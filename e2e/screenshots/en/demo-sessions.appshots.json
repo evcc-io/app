@@ -11,10 +11,9 @@
       {
         "name": "demo-sessions",
         "path": "/#/sessions",
-        "title": "Auswertung",
-        "subtitle": "deiner Ladevorgänge"
+        "title": "charts & stats",
+        "subtitle": "all your sessions"
       }
     ]
-  },
-  "output": "e2e/artifacts/screenshots/play"
+  }
 }

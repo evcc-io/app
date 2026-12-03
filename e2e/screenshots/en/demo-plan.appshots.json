@@ -9,12 +9,11 @@
     "baseUrl": "http://localhost",
     "screens": [
       {
-        "name": "demo-battery",
-        "path": "/#/battery",
-        "title": "Hausbatterie",
-        "subtitle": "intelligent steuern"
+        "name": "demo-plan",
+        "path": "/",
+        "title": "charging plan",
+        "subtitle": "use cheap hours"
       }
     ]
-  },
-  "output": "e2e/artifacts/screenshots/play"
+  }
 }

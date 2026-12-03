@@ -54,7 +54,7 @@ Want to try new features before release? Join the beta:
 
 ### Android store screenshots
 
-Detox captures the app on Android, and Appshots adds the frame and text. The [screenshot workflow](.github/workflows/screenshots.yml) exports separate sets for phones (portrait), 7-inch tablets, and 10-inch tablets (both landscape).
+Detox captures the app and WebView in German and English, and Appshots adds the frame and localized text. The [screenshot workflow](.github/workflows/screenshots.yml) exports separate sets for phones (portrait), 7-inch tablets, and 10-inch tablets (both landscape).
 
 Upload the screenshots to Google Play in this order for each device type. Follow the numbers below, not alphabetical filename order.
 
