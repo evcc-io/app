@@ -35,6 +35,7 @@ const checks = {
     "b1b49826-1d85-42bf-997f-653600e16c51",
   ],
   EVCC_APP_CUSTOM_LOGO_LIGHT: [config.icon, "./assets/icon-light.png"],
+  EVCC_APP_CUSTOM_IOS_ICON: [config.ios?.icon, "./assets/icon-liquid.icon"],
   EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER: [
     config.ios?.bundleIdentifier,
     "io.evcc.ios",

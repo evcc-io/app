@@ -34,7 +34,10 @@ export default ({ config, projectRoot }: ConfigContext) => {
       assetBundlePatterns: ["**/*"],
       ios: {
         supportsTablet: true,
-        icon: "./assets/icon-liquid.icon",
+        icon: getEnv(
+          Envs.EVCC_APP_CUSTOM_IOS_ICON,
+          "./assets/icon-liquid.icon",
+        ),
         bundleIdentifier: getEnv(
           Envs.EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER,
           "io.evcc.ios",
