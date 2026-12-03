@@ -14,7 +14,7 @@ runs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: Maschga/appshots
-        ref: 34c720027b888bf5ba5d7905adf334df5c8ac814
+        ref: 26f84b89e99e58394221fc33fe6c95010da0f2e8
         path: .appshots
         persist-credentials: false
 
@@ -22,6 +22,11 @@ runs:
       shell: bash
       working-directory: .appshots
       run: npm ci
+
+    - name: Set up fontconfig on macOS
+      if: runner.os == 'macOS' && hashFiles('.publisher/custom-assets/screenshots/fonts/*.ttf', '.publisher/custom-assets/screenshots/fonts/*.otf') != ''
+      shell: bash
+      run: command -v fc-list || brew install fontconfig
 
     - name: Render localized images
       shell: bash
@@ -33,6 +38,21 @@ runs:
         orientation=()
         if [[ "$APPSHOTS_LANDSCAPE" == true ]]; then
           orientation=(--landscape)
+        fi
+
+        font=()
+        font_dir=.publisher/custom-assets/screenshots/fonts
+        if [[ -d "$font_dir" ]]; then
+          export FONTCONFIG_FILE="$RUNNER_TEMP/appshots-fonts.conf"
+          export PANGOCAIRO_BACKEND=fontconfig
+          printf '%s\n' \
+            '<fontconfig>' \
+            "  <dir prefix=\"cwd\">$font_dir</dir>" \
+            '  <cachedir prefix="xdg">fontconfig</cachedir>' \
+            '</fontconfig>' > "$FONTCONFIG_FILE"
+
+          font_family=$(fc-list --format '%{family[0]}\n' | sort -u)
+          font=(--font-family "$font_family")
         fi
 
         light_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT
@@ -71,7 +91,7 @@ runs:
             node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
               --config "e2e/screenshots/$language/$scene.appshots.json" \
               --output "$output" \
-              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}"
+              --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}" "${font[@]}"
             test -s "$output/$scene-$APPSHOTS_DEVICE.png"
           done
         done
