@@ -1,5 +1,6 @@
 import "detox";
 import { copyFile, mkdir } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   byWebCss,
   launchWithDeepLink,
@@ -10,6 +11,7 @@ import {
 
 const SCREENSHOT_SERVER_URL = process.env["SCREENSHOT_SERVER_URL"];
 const CHARGING_PLAN_MODAL = "[data-testid=charging-plan-modal].show";
+const SCREENSHOT_SETTLE_MS = 1000; // one second
 
 async function useTabletOrientation() {
   if (process.env["SCREENSHOT_LANDSCAPE"] === "true") {
@@ -17,7 +19,13 @@ async function useTabletOrientation() {
   }
 }
 
-async function saveScreenshot(screenshotLanguage: string, name: string) {
+async function takeScreenshot(
+  screenshotLanguage: string,
+  name: string,
+  delayMs = SCREENSHOT_SETTLE_MS,
+) {
+  await delay(delayMs);
+
   const screenshot = await device.takeScreenshot(name);
   const directory = `e2e/artifacts/screenshots/raw/${screenshotLanguage}`;
 
@@ -40,7 +48,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
       .toHaveText(screenshotLanguage === "en" ? "Welcome" : "Willkommen")
       .withTimeout(15000);
 
-    await saveScreenshot(screenshotLanguage, "onboarding");
+    await takeScreenshot(screenshotLanguage, "onboarding");
   });
 
   async function openDemo(theme: "light" | "dark", route = "/") {
@@ -72,7 +80,8 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
 
   it("captures the demo loadpoints", async () => {
     await openDemoLoadpoint("dark", 2);
-    await saveScreenshot(screenshotLanguage, "demo-loadpoints");
+    // Let the loadpoint carousel settle before taking the screenshot
+    await takeScreenshot(screenshotLanguage, "demo-loadpoints");
   });
 
   it("captures the demo charging plan", async () => {
@@ -90,7 +99,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
       "(el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' })",
     );
 
-    await saveScreenshot(screenshotLanguage, "demo-plan");
+    await takeScreenshot(screenshotLanguage, "demo-plan");
   });
 
   it("captures the demo forecast page", async () => {
@@ -98,7 +107,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
     await tapWebAfterWaitFor(byWebCss('a[href="#/forecast"]'));
     await waitForWebview("main .chart-edge svg");
 
-    await saveScreenshot(screenshotLanguage, "demo-forecast");
+    await takeScreenshot(screenshotLanguage, "demo-forecast");
   });
 
   it("captures the demo energy page", async () => {
@@ -107,7 +116,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
     // Re-enable with demo energy history in a stable evcc release
     // await waitForWebview("[data-testid=energy-ring-production]");
 
-    await saveScreenshot(screenshotLanguage, "demo-energy");
+    await takeScreenshot(screenshotLanguage, "demo-energy");
   });
 
   it("captures the demo battery page", async () => {
@@ -115,13 +124,13 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
     await tapWebAfterWaitFor(byWebCss('a[href="#/battery"]'));
     await waitForWebview("[data-testid=battery-status-card]");
 
-    await saveScreenshot(screenshotLanguage, "demo-battery");
+    await takeScreenshot(screenshotLanguage, "demo-battery");
   });
 
   it("captures the charging sessions", async () => {
     await openDemo("dark", "/sessions/");
     await waitForWebview("[data-testid=sessions-chart]");
 
-    await saveScreenshot(screenshotLanguage, "demo-sessions");
+    await takeScreenshot(screenshotLanguage, "demo-sessions");
   });
 });
