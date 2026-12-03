@@ -2,7 +2,22 @@ name: Store screenshots
 
 on:
   workflow_call:
+    inputs:
+      platform:
+        description: Screenshot platform (all = Android and iOS)
+        type: string
+        default: all
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Screenshot platform (all = Android and iOS)
+        type: choice
+        required: true
+        default: all
+        options:
+          - android
+          - ios
+          - all
 
 permissions:
   contents: read
@@ -10,6 +25,7 @@ permissions:
 jobs:
   android-build:
     name: Android screenshots (build)
+    if: inputs.platform == 'android' || inputs.platform == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -53,6 +69,7 @@ jobs:
 
   ios-build:
     name: iOS screenshots (build)
+    if: inputs.platform == 'ios' || inputs.platform == 'all'
     runs-on: macos-26
     timeout-minutes: 45
     env:
