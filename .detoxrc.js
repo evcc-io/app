@@ -8,6 +8,10 @@ const [IOS_WORKSPACE] = globSync("ios/*.xcworkspace", { cwd: __dirname });
 const IOS_APP_NAME = IOS_WORKSPACE
   ? basename(IOS_WORKSPACE, ".xcworkspace")
   : "evcc";
+const IOS_PRODUCTS_DIR = "ios/build/Build/Products/Release-iphonesimulator";
+const [IOS_APP_BUNDLE] = IOS_WORKSPACE
+  ? []
+  : globSync(`${IOS_PRODUCTS_DIR}/*.app`, { cwd: __dirname });
 
 function createDetoxURLBlacklistRegex(patterns) {
   return `\\("${patterns.map((s) => `.*${s}.*`).join('","')}"\\)`;
@@ -51,7 +55,7 @@ module.exports = {
         ]),
       },
       type: "ios.app",
-      binaryPath: `ios/build/Build/Products/Release-iphonesimulator/${IOS_APP_NAME}.app`,
+      binaryPath: IOS_APP_BUNDLE ?? `${IOS_PRODUCTS_DIR}/${IOS_APP_NAME}.app`,
       build: `xcodebuild -workspace 'ios/${IOS_APP_NAME}.xcworkspace' -scheme '${IOS_APP_NAME}' -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO -quiet`,
     },
     "android.release": {

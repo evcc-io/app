@@ -8,10 +8,94 @@ permissions:
   contents: read
 
 jobs:
+  android-build:
+    name: Android screenshots (build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      EXPO_NO_DOTENV: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Check out the publisher
+        if: github.repository != job.workflow_repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .publisher
+          persist-credentials: false
+
+      - name: Load publisher branding for Expo
+        if: github.repository != job.workflow_repository
+        run: npm run env -- production .publisher/eas.json
+
+      - name: Build the app for Detox
+        uses: ./.github/actions/build-android-detox
+
+      - name: Upload app APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-android-app.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Detox APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-android-runner.apk
+          path: android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  ios-build:
+    name: iOS screenshots (build)
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      EXPO_NO_DOTENV: "1"
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Check out the publisher
+        if: github.repository != job.workflow_repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .publisher
+          persist-credentials: false
+
+      - name: Load publisher branding for Expo
+        if: github.repository != job.workflow_repository
+        run: npm run env -- production .publisher/eas.json
+
+      - name: Build the app for Detox
+        uses: ./.github/actions/build-ios-detox
+
+      - name: Archive the simulator app
+        # Preserve executable permissions and symlinks in the app bundle
+        run: tar -cf ios-detox-app.tar ios/build/Build/Products/Release-iphonesimulator/*.app
+
+      - name: Upload simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-ios-app
+          path: ios-detox-app.tar
+          if-no-files-found: error
+          retention-days: 7
+
   android:
     name: Android screenshots (${{ matrix.profile }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    needs: android-build
     strategy:
       fail-fast: false
       matrix:
@@ -42,15 +126,30 @@ jobs:
           path: .publisher
           persist-credentials: false
 
-      - name: Load publisher branding for Expo
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Load publisher branding for rendering
         if: github.repository != job.workflow_repository
-        shell: bash
         run: npm run env -- production .publisher/eas.json
 
-      - name: Build the app for Detox
-        uses: ./.github/actions/build-android-detox
-        env:
-          EXPO_NO_DOTENV: "1"
+      - name: Download app APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots-android-app.apk
+          path: android/app/build/outputs/apk/release
+
+      - name: Download Detox APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots-android-runner.apk
+          path: android/app/build/outputs/apk/androidTest/release
 
       - name: Enable KVM
         run: |
@@ -109,8 +208,8 @@ jobs:
     name: iOS screenshots (${{ matrix.simulator }})
     runs-on: macos-26
     timeout-minutes: 45
+    needs: ios-build
     env:
-      EXPO_NO_DOTENV: "1"
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     strategy:
       fail-fast: false
@@ -138,12 +237,29 @@ jobs:
           path: .publisher
           persist-credentials: false
 
-      - name: Load publisher branding for Expo
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Load publisher branding for rendering
         if: github.repository != job.workflow_repository
         run: npm run env -- production .publisher/eas.json
 
-      - name: Build the app for Detox
-        uses: ./.github/actions/build-ios-detox
+      - name: Build Detox framework cache
+        run: npx detox build-framework-cache
+
+      - name: Download simulator app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots-ios-app
+
+      - name: Extract simulator app
+        run: tar -xf ios-detox-app.tar
 
       - name: Install applesimutils
         run: |
