@@ -277,6 +277,13 @@ jobs:
       - name: Extract simulator app
         run: tar -xf ios-detox-app.tar
 
+      - name: Enable Detox rotation on iPad
+        if: matrix.landscape
+        run: |
+          # Detox requires full screen to rotate iPad apps
+          plutil -replace UIRequiresFullScreen -bool YES \
+            ios/build/Build/Products/Release-iphonesimulator/*.app/Info.plist
+
       - name: Install applesimutils
         run: |
           brew tap wix/brew
