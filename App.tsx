@@ -1,7 +1,7 @@
 import { LinkingOptions, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
-import { Appearance } from "react-native";
+import { Appearance, View } from "react-native";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { getLocales } from "expo-localization";
@@ -161,15 +161,20 @@ function AppNavigator() {
 }
 
 export default function App() {
+  const isTesting = testingEnvironment();
+  const hideStatusBar = isTesting && testHideStatusBar();
+
   return (
     <>
       <AppProvider>
         <AppNavigator />
       </AppProvider>
-      <StatusBar
-        style="auto"
-        hidden={testingEnvironment() && testHideStatusBar() ? true : undefined}
-      />
+      <StatusBar style="auto" hidden={hideStatusBar ? true : undefined} />
+      {isTesting && (
+        <View
+          testID={hideStatusBar ? "status-bar-hidden" : "status-bar-visible"}
+        />
+      )}
     </>
   );
 }
