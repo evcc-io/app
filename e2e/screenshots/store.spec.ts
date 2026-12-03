@@ -29,7 +29,11 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
   it("captures the evcc onboarding screen", async () => {
     await device.launchApp({
       resetAppState: true,
-      launchArgs: { testDarkMode: false, testLanguage: screenshotLanguage },
+      launchArgs: {
+        testDarkMode: false,
+        testHideStatusBar: true,
+        testLanguage: screenshotLanguage,
+      },
     });
     await useTabletOrientation();
     await waitFor(element(by.id("serverScreenTitle")))
@@ -48,6 +52,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
       {
         launchArgs: {
           testDarkMode: theme === "dark",
+          testHideStatusBar: true,
           testLanguage: screenshotLanguage,
         },
       },

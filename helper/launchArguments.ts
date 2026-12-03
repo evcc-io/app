@@ -4,6 +4,7 @@ interface LaunchArgs {
   testingEnvironment?: boolean;
   testLegacyServerConfig?: boolean;
   testDarkMode?: boolean;
+  testHideStatusBar?: boolean;
   testLanguage?: "de" | "en";
 }
 
@@ -17,6 +18,10 @@ export function testLegacyServerConfig(): LaunchArgs["testLegacyServerConfig"] {
 
 export function testDarkMode(): LaunchArgs["testDarkMode"] {
   return !!LaunchArguments.value<LaunchArgs>().testDarkMode;
+}
+
+export function testHideStatusBar(): boolean {
+  return !!LaunchArguments.value<LaunchArgs>().testHideStatusBar;
 }
 
 export function testLanguage(): LaunchArgs["testLanguage"] {

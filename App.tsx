@@ -22,6 +22,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import QRCodeCameraScreen from "screens/QRCodeCameraScreen";
 import {
   testDarkMode,
+  testHideStatusBar,
   testLanguage,
   testingEnvironment,
 } from "helper/launchArguments";
@@ -165,7 +166,10 @@ export default function App() {
       <AppProvider>
         <AppNavigator />
       </AppProvider>
-      <StatusBar style="auto" />
+      <StatusBar
+        style="auto"
+        hidden={testingEnvironment() && testHideStatusBar() ? true : undefined}
+      />
     </>
   );
 }
