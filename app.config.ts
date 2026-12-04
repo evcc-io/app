@@ -7,6 +7,10 @@ import { Envs, getColorEnv, getEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
   const onboardingIcon = getEnv(Envs.EVCC_APP_CUSTOM_ONBOARDING_ICON);
+  const iosAppGroup = getEnv(
+    Envs.EVCC_APP_CUSTOM_IOS_APP_GROUP,
+    "group.io.evcc.app",
+  );
   const fontBold = getEnv(
     Envs.EVCC_APP_CUSTOM_FONT_BOLD,
     "./assets/fonts/Montserrat-Bold.ttf",
@@ -30,7 +34,10 @@ export default ({ config, projectRoot }: ConfigContext) => {
       assetBundlePatterns: ["**/*"],
       ios: {
         supportsTablet: true,
-        icon: "./assets/icon-liquid.icon",
+        icon: getEnv(
+          Envs.EVCC_APP_CUSTOM_IOS_ICON,
+          "./assets/icon-liquid.icon",
+        ),
         bundleIdentifier: getEnv(
           Envs.EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER,
           "io.evcc.ios",
@@ -39,11 +46,9 @@ export default ({ config, projectRoot }: ConfigContext) => {
           Envs.EVCC_APP_CUSTOM_IOS_APPLE_TEAM_ID,
           "UX3KG7U4Y6",
         ),
-        // Shared App Group: the app writes the server list here and the widget
-        // extension reads it. `@bacons/apple-targets` auto-syncs this group to
-        // the widget target on prebuild.
+        // The widget inherits this App Group from the main app
         entitlements: {
-          "com.apple.security.application-groups": ["group.io.evcc.app"],
+          "com.apple.security.application-groups": [iosAppGroup],
         },
         infoPlist: {
           CFBundleLocalizations: ["de"],
@@ -90,6 +95,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
         ),
       },
       plugins: [
+        "./scripts/withWidgetAppGroup.ts",
         "@bacons/apple-targets",
         ["./scripts/androidWidget/withAndroidWidget.ts"],
         ["./scripts/fdroid/configureFdroid.ts"],
@@ -158,7 +164,11 @@ export default ({ config, projectRoot }: ConfigContext) => {
         "react-native-edge-to-edge",
       ],
       extra: {
-        fontFamilies: { bold: parse(fontBold).name, medium: parse(fontMedium).name },
+        iosAppGroup,
+        fontFamilies: {
+          bold: parse(fontBold).name,
+          medium: parse(fontMedium).name,
+        },
         themePrimaryLight: getColorEnv(
           Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT,
         ),

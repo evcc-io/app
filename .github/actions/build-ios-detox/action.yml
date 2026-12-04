@@ -1,0 +1,34 @@
+name: Build iOS for Detox
+description: Build the app for the iOS simulator
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .node-version
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+
+    - name: Setup Expo
+      shell: bash
+      run: npx expo install
+
+    - name: Prebuild iOS
+      shell: bash
+      env:
+        # Use the Google mirror for Hermes tarballs
+        ENTERPRISE_REPOSITORY: https://maven-central.storage-download.googleapis.com/maven2
+      run: npx expo prebuild --platform ios --clean
+
+    - name: Build Detox framework cache
+      shell: bash
+      run: npx detox build-framework-cache
+
+    - name: Build
+      shell: bash
+      run: npx detox build --configuration ios.sim.release

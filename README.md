@@ -52,6 +52,27 @@ Want to try new features before release? Join the beta:
 
 ![iOS Screenshots](./ressources/evcc_app_ios_v1.png)
 
+### Store screenshots
+
+The [screenshot workflow](.github/workflows/screenshots.yml) renders two sets in German and English.
+
+Upload the screenshots to Google Play in this order for each device type. Follow the numbers below, not alphabetical filename order.
+
+| Order | Screenshot        | Filename prefix   | App mode | Title position |
+| ----- | ----------------- | ----------------- | -------- | -------------- |
+| 1     | Onboarding        | `onboarding`      | Light    | Top            |
+| 2     | Loadpoints        | `demo-loadpoints` | Dark     | Top            |
+| 3     | Charging plan     | `demo-plan`       | Light    | Bottom         |
+| 4     | Charging sessions | `demo-sessions`   | Dark     | Top            |
+| 5     | Home battery      | `demo-battery`    | Light    | Bottom         |
+| 6     | Forecast          | `demo-forecast`   | Dark     | Top            |
+| 7     | Energy            | `demo-energy`     | Light    | Bottom         |
+
+- **Light:** light app UI, green background (`#13DC42`), dark title and subtitle (`#000322`)
+- **Dark:** dark app UI, blue-black background (`#000322`), green title (`#13DC42`), white subtitle (`#FFFFFF`)
+
+The individual [Appshots configs](e2e/screenshots) set the colors and text position independently from the [Detox test](e2e/screenshots/store.spec.ts).
+
 ## URL Scheme
 
 The evcc app registers a `evcc://` URL scheme on your device.
