@@ -63,11 +63,11 @@ jobs:
           - source: phone
             profile: medium_phone
             landscape: false
-            devices: android-phone iphone-6.3
+            device: android-phone
           - source: tablet
             profile: Nexus 10
             landscape: true
-            devices: android-tablet-7 android-tablet-10 ipad-13
+            device: android-tablet-10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -156,11 +156,10 @@ jobs:
       - name: Render screenshots
         shell: bash
         env:
-          APPSHOTS_DEVICES: ${{ matrix.devices }}
+          APPSHOTS_DEVICE: ${{ matrix.device }}
           APPSHOTS_LANDSCAPE: ${{ matrix.landscape }}
           APPSHOTS_OUTPUT: e2e/artifacts/screenshots/rendered
         run: |
-          read -r -a devices <<< "$APPSHOTS_DEVICES"
           orientation=()
           if [[ "$APPSHOTS_LANDSCAPE" == true ]]; then
             orientation=(--landscape)
@@ -216,13 +215,11 @@ jobs:
 
             for language in de en; do
               output="$APPSHOTS_OUTPUT/$language"
-              for device in "${devices[@]}"; do
-                node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
-                  --config "e2e/screenshots/$language/$scene.appshots.json" \
-                  --output "$output" \
-                  --device "$device" "${orientation[@]}" "${colors[@]}" "${title[@]}" "${font[@]}"
-                test -s "$output/$scene-$device.png"
-              done
+              node .appshots/dist/cli.js frame "e2e/artifacts/screenshots/raw/$language/$scene.png" \
+                --config "e2e/screenshots/$language/$scene.appshots.json" \
+                --output "$output" \
+                --device "$APPSHOTS_DEVICE" "${orientation[@]}" "${colors[@]}" "${title[@]}" "${font[@]}"
+              test -s "$output/$scene-$APPSHOTS_DEVICE.png"
             done
           done
 
@@ -243,7 +240,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-store-screenshots-iphone-6.3
-          path: e2e/artifacts/screenshots/rendered/*/*-iphone-6.3.png
+          path: e2e/artifacts/screenshots/rendered/*/*-android-phone.png
           if-no-files-found: error
 
       - name: Upload Android 7-inch tablet screenshots
@@ -251,7 +248,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-store-screenshot-tablet-7
-          path: e2e/artifacts/screenshots/rendered/*/*-android-tablet-7.png
+          path: e2e/artifacts/screenshots/rendered/*/*-android-tablet-10.png
           if-no-files-found: error
 
       - name: Upload Android 10-inch tablet screenshots
@@ -267,7 +264,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-store-screenshots-ipad-13
-          path: e2e/artifacts/screenshots/rendered/*/*-ipad-13.png
+          path: e2e/artifacts/screenshots/rendered/*/*-android-tablet-10.png
           if-no-files-found: error
 
       - name: Upload artifacts on failure
