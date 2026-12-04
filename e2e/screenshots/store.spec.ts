@@ -39,7 +39,6 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
       resetAppState: true,
       launchArgs: {
         testDarkMode: false,
-        testHideStatusBar: true,
         testLanguage: screenshotLanguage,
       },
     });
@@ -60,7 +59,6 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
       {
         launchArgs: {
           testDarkMode: theme === "dark",
-          testHideStatusBar: true,
           testLanguage: screenshotLanguage,
         },
       },

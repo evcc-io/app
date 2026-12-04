@@ -54,7 +54,7 @@ Want to try new features before release? Join the beta:
 
 ### Store screenshots
 
-The [screenshot workflow](.github/workflows/screenshots.yml) runs Android and iOS jobs together. Detox captures the app and WebView in German and English, and Appshots adds the frame and localized text. The run exports one artifact per device class: Android phone (portrait), Android 7-inch and 10-inch tablets (landscape), iPhone 17 Pro (1206 × 2622), and iPad Pro 13-inch (2752 × 2064).
+The [screenshot workflow](.github/workflows/screenshots.yml) generates all five formats on every run. Detox captures the app and WebView in German and English on two Android emulators, and Appshots adds the frame and localized text. Phone captures are used for Android 5-inch and iPhone 6.3-inch (1206 × 2622). Landscape captures from the 10-inch tablet are used for Android 7-inch and 10-inch tablets and iPad 13-inch (2752 × 2064).
 
 Upload the screenshots to Google Play in this order for each device type. Follow the numbers below, not alphabetical filename order.
 

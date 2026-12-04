@@ -38,17 +38,3 @@ it.each([
     .toHaveText(title)
     .withTimeout(TIMEOUT);
 });
-
-it.each([
-  [false, "status-bar-visible"],
-  [true, "status-bar-hidden"],
-])("applies testHideStatusBar=%s", async (testHideStatusBar, testID) => {
-  await device.launchApp({
-    resetAppState: true,
-    launchArgs: { testHideStatusBar },
-  });
-
-  await waitFor(element(by.id(testID)))
-    .toExist()
-    .withTimeout(TIMEOUT);
-});
