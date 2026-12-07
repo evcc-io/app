@@ -1,6 +1,7 @@
 import "tsx/cjs";
 import { AppJSONConfig, ConfigContext } from "expo/config";
 import { SCHEME } from "utils/constants";
+import { isFdroidBuild } from "scripts/buildType";
 
 export default ({ config }: ConfigContext) =>
   ({
@@ -73,11 +74,18 @@ export default ({ config }: ConfigContext) =>
           {
             android: {
               usesCleartextTraffic: true,
+              // F-Droid builds from source only, not from the prebuilt native libs
+              buildExpoModulesCoreFromSource: isFdroidBuild,
+              // the widget's Glance and its WorkManager 2.7 create these by
+              // reflection, but their own rules lose the constructors to R8:
+              // without them the widget neither renders nor reacts to taps
+              extraProguardRules: [
+                "-keepclassmembers class * extends androidx.work.InputMerger { void <init>(); }",
+                "-keepclassmembers class * extends androidx.glance.appwidget.action.ActionCallback { void <init>(); }",
+              ].join("\n"),
             },
             ios: {
               deploymentTarget: "16.4",
-              // Xcode 27 SDK requires the UIScene lifecycle; template default from SDK 58
-              enableSceneSupport: true,
             },
           },
         ],
