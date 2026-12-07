@@ -48,6 +48,8 @@ enum ApiClient {
   static func request(_ server: StoredServer, jq: String) -> URLRequest? {
     guard var comps = URLComponents(string: base(server) + "/api/state") else { return nil }
     comps.queryItems = [URLQueryItem(name: "jq", value: jq)]
+    // URLComponents keeps "+" literal, the server would read it as a space
+    comps.percentEncodedQuery = comps.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
     guard let url = comps.url else { return nil }
     var req = URLRequest(url: url, timeoutInterval: 15)
     req.cachePolicy = .reloadIgnoringLocalCacheData
