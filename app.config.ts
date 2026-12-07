@@ -11,7 +11,7 @@ export default ({ config }: ConfigContext) =>
       slug: "evcc",
       scheme: SCHEME,
       description: "smart charging",
-      version: "1.7.1",
+      version: "1.7.2",
       orientation: "default",
       icon: "./assets/icon-light.png",
       userInterfaceStyle: "automatic",
@@ -41,7 +41,7 @@ export default ({ config }: ConfigContext) =>
         config: {
           usesNonExemptEncryption: false,
         },
-        buildNumber: "53",
+        buildNumber: "54",
       },
       android: {
         permissions: [
@@ -54,7 +54,7 @@ export default ({ config }: ConfigContext) =>
           foregroundImage: "./assets/adaptive-icon.png",
           backgroundColor: "#010322",
         },
-        versionCode: 53,
+        versionCode: 54,
       },
       web: {
         favicon: "./assets/favicon.png",
