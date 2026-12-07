@@ -79,10 +79,10 @@ _Note: Ensure that query values are properly encoded._
 
 ### Open the forecast
 
-Navigates to the forecast page. `server` is the 0-based index of the saved server. If omitted, the active server is used.
+Navigates to the forecast page. `server` is the id of the saved server, as set by the widgets. If omitted or unknown, the active server is used.
 
 ```
-evcc://forecast?server=<index>
+evcc://forecast?server=<id>
 ```
 
 ### Open a loadpoint
@@ -90,7 +90,7 @@ evcc://forecast?server=<index>
 Navigates to the loadpoints page. `lp` focuses the loadpoint with that 1-based number. If omitted, the current loadpoint is used. `server` as above.
 
 ```
-evcc://loadpoint?lp=<number>&server=<index>
+evcc://loadpoint?lp=<number>&server=<id>
 ```
 
 ## Self-signed certificates
