@@ -2,6 +2,7 @@ import "detox";
 import { expect } from "detox";
 import {
   byWebDataTestId,
+  openDeepLink,
   tapAfterWaitFor,
   tapWebAfterWaitFor,
   waitForWebview,
@@ -115,7 +116,7 @@ describe("Migrations", () => {
     await expectServerId("Demo", 2);
     await expectActiveServerId(1);
 
-    await device.openURL({ url: "evcc://loadpoint?server=2" });
+    await openDeepLink("evcc://loadpoint?server=2");
     await expectActiveServerId(2);
   });
 });

@@ -96,7 +96,7 @@ function syncAndroidWidgetServers(
     const file = new File(Paths.document, ANDROID_SERVERS_FILE);
     if (file.exists) file.delete();
     file.create();
-    file.write(JSON.stringify(payload));
+    file.writeSync(JSON.stringify(payload));
   } catch {
     // widget sync is non-critical
   }
