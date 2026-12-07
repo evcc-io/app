@@ -1,4 +1,5 @@
 import "detox";
+import { execFileSync } from "child_process";
 import { expect } from "detox";
 import { NativeElement } from "detox/detox";
 
@@ -80,14 +81,26 @@ export async function tapWebAfterWaitFor(
 }
 
 /**
- * Fresh launch that opens a deep link. On iOS the URL is sent after launch:
- * Detox injects launch URLs into the app delegate's launch options, which
- * the UIScene lifecycle ignores.
+ * Opens a deep link in the running app. On iOS the URL goes through the OS:
+ * Detox hands URLs to the app delegate, which the UIScene lifecycle bypasses.
  */
+export async function openDeepLink(url: string) {
+  if (device.getPlatform() !== "ios") return device.openURL({ url });
+  execFileSync("xcrun", ["simctl", "openurl", device.id, url]);
+  // fails when the simulator already remembers the confirmation
+  const open = system.element(by.system.label("Open"));
+  if (!openConfirmed) await open.tap().catch(() => {});
+  openConfirmed = true;
+}
+
+// iOS asks once per simulator before opening links sent from outside
+let openConfirmed = false;
+
+/** Fresh launch that opens a deep link. */
 export async function launchWithDeepLink(url: string) {
   if (device.getPlatform() === "ios") {
     await device.launchApp({ resetAppState: true });
-    await device.openURL({ url });
+    await openDeepLink(url);
   } else {
     await device.launchApp({ url, resetAppState: true });
   }

@@ -3,6 +3,7 @@ import {
   Platform,
   Switch,
   TextInput,
+  TextInputInstance,
   TextInputProps,
   View,
 } from "react-native";
@@ -23,33 +24,31 @@ interface ServerFormProps {
 
 interface FormInputProps extends TextInputProps {
   danger?: boolean;
+  ref?: React.Ref<TextInputInstance>;
 }
 
-const FormInput = React.forwardRef<TextInput, FormInputProps>(
-  function FormInput({ danger, style, ...props }, ref) {
-    const colors = useThemeColors();
-    return (
-      <TextInput
-        ref={ref}
-        {...props}
-        placeholderTextColor={colors.textHint}
-        style={[
-          {
-            backgroundColor: colors.surface,
-            borderColor: danger ? colors.danger : colors.border,
-            borderWidth: 1,
-            borderRadius: radius.card,
-            paddingHorizontal: 16,
-            paddingVertical: Platform.OS === "ios" ? 14 : 10,
-            fontSize: 16,
-            color: colors.text,
-          },
-          style,
-        ]}
-      />
-    );
-  },
-);
+function FormInput({ danger, style, ...props }: FormInputProps) {
+  const colors = useThemeColors();
+  return (
+    <TextInput
+      {...props}
+      placeholderTextColor={colors.textHint}
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderColor: danger ? colors.danger : colors.border,
+          borderWidth: 1,
+          borderRadius: radius.card,
+          paddingHorizontal: 16,
+          paddingVertical: Platform.OS === "ios" ? 14 : 10,
+          fontSize: 16,
+          color: colors.text,
+        },
+        style,
+      ]}
+    />
+  );
+}
 
 export default function ServerForm({
   server,
@@ -62,9 +61,9 @@ export default function ServerForm({
   const [inProgress, setInProgress] = useState(false);
   const [error, setError] = useState("");
 
-  const urlRef = useRef<TextInput | null>(null);
-  const usernameRef = useRef<TextInput | null>(null);
-  const passwordRef = useRef<TextInput | null>(null);
+  const urlRef = useRef<TextInputInstance | null>(null);
+  const usernameRef = useRef<TextInputInstance | null>(null);
+  const passwordRef = useRef<TextInputInstance | null>(null);
 
   const [internalServer, setInternalServer] = useState<NewServer | undefined>(
     server,
