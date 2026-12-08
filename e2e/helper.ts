@@ -10,9 +10,8 @@ const TIMEOUT = 20000; // twenty seconds
  * This method compensates for that timing issue by ensuring the inner
  * WebView element is actually available before the test continues.
  */
-export async function waitForWebview() {
-  const dataTestID = "header";
-  const app = byWebDataTestId(dataTestID);
+export async function waitForWebview(selector = "[data-testid=header]") {
+  const app = byWebCss(selector);
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
   const start = Date.now();
 
@@ -25,7 +24,7 @@ export async function waitForWebview() {
     }
   }
 
-  throw new Error(`WebView element with data-testid ${dataTestID} didn't load`);
+  throw new Error(`WebView element matching "${selector}" didn't load`);
 }
 
 export function byWebDataTestId(dataTestID: string) {
@@ -97,11 +96,14 @@ export async function openDeepLink(url: string) {
 let openConfirmed = false;
 
 /** Fresh launch that opens a deep link. */
-export async function launchWithDeepLink(url: string) {
+export async function launchWithDeepLink(
+  url: string,
+  options: Detox.DeviceLaunchAppConfig = {},
+) {
   if (device.getPlatform() === "ios") {
-    await device.launchApp({ resetAppState: true });
+    await device.launchApp({ resetAppState: true, ...options });
     await openDeepLink(url);
   } else {
-    await device.launchApp({ url, resetAppState: true });
+    await device.launchApp({ resetAppState: true, ...options, url });
   }
 }

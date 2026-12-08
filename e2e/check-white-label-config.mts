@@ -23,6 +23,7 @@ const plugins = Object.fromEntries(
 );
 const fonts = plugins["expo-font"].fonts;
 const splash = plugins["expo-splash-screen"];
+const appGroupEntitlement = "com.apple.security.application-groups";
 
 // Each entry pairs the resolved Expo value with its evcc default
 const checks = {
@@ -34,9 +35,14 @@ const checks = {
     "b1b49826-1d85-42bf-997f-653600e16c51",
   ],
   EVCC_APP_CUSTOM_LOGO_LIGHT: [config.icon, "./assets/icon-light.png"],
+  EVCC_APP_CUSTOM_IOS_ICON: [config.ios?.icon, "./assets/icon-liquid.icon"],
   EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER: [
     config.ios?.bundleIdentifier,
     "io.evcc.ios",
+  ],
+  EVCC_APP_CUSTOM_IOS_APP_GROUP: [
+    config.extra?.["iosAppGroup"],
+    "group.io.evcc.app",
   ],
   EVCC_APP_CUSTOM_IOS_APPLE_TEAM_ID: [config.ios?.appleTeamId, "UX3KG7U4Y6"],
   EVCC_APP_CUSTOM_ANDROID_PACKAGE: [config.android?.package, "io.evcc.android"],
@@ -99,6 +105,27 @@ for (const [key, [actual, fallback]] of Object.entries(checks)) {
     assert.equal(actual, expected, key);
   }
 }
+
+const prebuildConfig: ExpoConfig = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [require.resolve("expo/bin/cli"), "config", "--type", "prebuild", "--json"],
+    { encoding: "utf8", env: { ...process.env, EXPO_NO_DOTENV: "1" } },
+  ),
+);
+const widget = prebuildConfig.extra?.[
+  "eas"
+]?.build.experimental.ios.appExtensions.find(
+  (extension: { bundleIdentifier: string }) =>
+    extension.bundleIdentifier === `${config.ios?.bundleIdentifier}.widget`,
+);
+assert.ok(widget, "Missing iOS widget credentials configuration");
+const expectedAppGroups = [config.extra?.["iosAppGroup"]];
+assert.deepEqual(
+  prebuildConfig.ios?.entitlements?.[appGroupEntitlement],
+  expectedAppGroups,
+);
+assert.deepEqual(widget.entitlements[appGroupEntitlement], expectedAppGroups);
 
 console.log(
   `White-label Expo config (${mode}): ${Object.keys(checks).length} variables checked`,

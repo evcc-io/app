@@ -69,30 +69,7 @@ jobs:
             sudo xcodebuild -downloadPlatform iOS
           fi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: ".node-version"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Setup Expo
-        run: npx expo install
-
-      - name: Prebuild iOS
-        # expo prebuild exits 0 even when pod install fails
-        run: npx expo prebuild --platform ios --clean && test -d ios/evcc.xcworkspace
-        env:
-          # repo1.maven.org intermittently 404s the Hermes tarballs; Google's Maven Central mirror has them
-          ENTERPRISE_REPOSITORY: https://maven-central.storage-download.googleapis.com/maven2
-
-      - name: Build Detox framework cache
-        run: npx detox build-framework-cache
-
-      - name: Build
-        run: npx detox build --configuration ios.sim.release
+      - uses: ./.github/actions/build-ios-detox
 
       - name: Upload app artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -188,38 +165,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Environment
-        run: touch android-detox-build
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: ".node-version"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Setup Expo
-        run: npx expo install
-
-      - name: Prebuild Android
-        run: npx expo prebuild --platform android --clean
-
-      - name: Setup Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: "temurin"
-          java-version-file: ".java-version"
-
-      - name: Gradle cache
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-
-      - name: Build
-        # emulator only needs x86_64; skip the other three ABIs' native builds
-        env:
-          ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
-        run: npx detox build --configuration android.emu.release
+      - uses: ./.github/actions/build-android-detox
 
       - name: Upload app apk
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

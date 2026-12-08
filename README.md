@@ -52,6 +52,27 @@ Want to try new features before release? Join the beta:
 
 ![iOS Screenshots](./ressources/evcc_app_ios_v1.png)
 
+### Store screenshots
+
+The [screenshot workflow](.github/workflows/screenshots.yml) renders two sets in German and English.
+
+Upload the screenshots to Google Play in this order for each device type. The exported PNGs use the numbered prefixes below, so sorting by name shows the upload order.
+
+| Order | Screenshot        | Filename prefix     | App mode | Title position |
+| ----- | ----------------- | ------------------- | -------- | -------------- |
+| 1     | Onboarding        | `1-onboarding`      | Light    | Top            |
+| 2     | Loadpoints        | `2-demo-loadpoints` | Dark     | Top            |
+| 3     | Charging plan     | `3-demo-plan`       | Light    | Bottom         |
+| 4     | Charging sessions | `4-demo-sessions`   | Dark     | Top            |
+| 5     | Home battery      | `5-demo-battery`    | Light    | Bottom         |
+| 6     | Forecast          | `6-demo-forecast`   | Dark     | Top            |
+| 7     | Energy            | `7-demo-energy`     | Light    | Bottom         |
+
+- **Light:** light app UI, green background (`#13DC42`), dark title and subtitle (`#000322`)
+- **Dark:** dark app UI, blue-black background (`#000322`), green title (`#13DC42`), white subtitle (`#FFFFFF`)
+
+The individual [Appshots configs](e2e/screenshots) set the colors and text position independently from the [Detox test](e2e/screenshots/store.spec.ts).
+
 ## URL Scheme
 
 The evcc app registers a `evcc://` URL scheme on your device.
@@ -275,7 +296,7 @@ The example covers the app name and platform identifiers, Android launcher icons
 
 The onboarding SVG is rendered at 88 x 88 px inside the circle. Shapes without their own `fill` are tinted with the theme color; shapes with an explicit `fill` retain it.
 
-For distribution, choose your own bundle/package identifiers and signing credentials. Set `EVCC_APP_CUSTOM_EXPO_SLUG`, `EVCC_APP_CUSTOM_EXPO_OWNER`, and `EVCC_APP_CUSTOM_EAS_PROJECT_ID` to the slug, account or organization, and ID of your own EAS project. Keep the same values in your EAS build profile so the cloud builder receives them as well. The iOS Liquid Glass icon, widget App Group, and URL scheme are not overridden by the branding profile; review those before distributing an independent iOS build. See [Maschga/app-publisher](https://github.com/Maschga/app-publisher) for an example of keeping branding assets and an Android EAS Build workflow in a separate repository.
+For distribution, choose your own bundle/package identifiers and signing credentials. Set `EVCC_APP_CUSTOM_EXPO_SLUG`, `EVCC_APP_CUSTOM_EXPO_OWNER`, and `EVCC_APP_CUSTOM_EAS_PROJECT_ID` to the slug, account or organization, and ID of your own EAS project. Keep the same values in your EAS build profile so the cloud builder receives them as well. Use `EVCC_APP_CUSTOM_IOS_ICON` for the iOS icon and `EVCC_APP_CUSTOM_IOS_APP_GROUP` for the App Group shared by the iOS app and widget. The URL scheme remains `evcc`. See [Maschga/app-publisher](https://github.com/Maschga/app-publisher) for an example of keeping branding assets and an Android EAS Build workflow in a separate repository.
 
 ### Testing white-label configuration
 
