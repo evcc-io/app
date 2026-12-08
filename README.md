@@ -56,17 +56,17 @@ Want to try new features before release? Join the beta:
 
 The [screenshot workflow](.github/workflows/screenshots.yml) renders two sets in German and English.
 
-Upload the screenshots to Google Play in this order for each device type. Follow the numbers below, not alphabetical filename order.
+Upload the screenshots to Google Play in this order for each device type. The exported PNGs use the numbered prefixes below, so sorting by name shows the upload order.
 
-| Order | Screenshot        | Filename prefix   | App mode | Title position |
-| ----- | ----------------- | ----------------- | -------- | -------------- |
-| 1     | Onboarding        | `onboarding`      | Light    | Top            |
-| 2     | Loadpoints        | `demo-loadpoints` | Dark     | Top            |
-| 3     | Charging plan     | `demo-plan`       | Light    | Bottom         |
-| 4     | Charging sessions | `demo-sessions`   | Dark     | Top            |
-| 5     | Home battery      | `demo-battery`    | Light    | Bottom         |
-| 6     | Forecast          | `demo-forecast`   | Dark     | Top            |
-| 7     | Energy            | `demo-energy`     | Light    | Bottom         |
+| Order | Screenshot        | Filename prefix     | App mode | Title position |
+| ----- | ----------------- | ------------------- | -------- | -------------- |
+| 1     | Onboarding        | `1-onboarding`      | Light    | Top            |
+| 2     | Loadpoints        | `2-demo-loadpoints` | Dark     | Top            |
+| 3     | Charging plan     | `3-demo-plan`       | Light    | Bottom         |
+| 4     | Charging sessions | `4-demo-sessions`   | Dark     | Top            |
+| 5     | Home battery      | `5-demo-battery`    | Light    | Bottom         |
+| 6     | Forecast          | `6-demo-forecast`   | Dark     | Top            |
+| 7     | Energy            | `7-demo-energy`     | Light    | Bottom         |
 
 - **Light:** light app UI, green background (`#13DC42`), dark title and subtitle (`#000322`)
 - **Dark:** dark app UI, blue-black background (`#000322`), green title (`#13DC42`), white subtitle (`#FFFFFF`)

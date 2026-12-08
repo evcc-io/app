@@ -187,7 +187,9 @@ jobs:
           dark_primary=$EVCC_APP_CUSTOM_THEME_PRIMARY_DARK
           dark_background=$EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK
 
+          order=0
           for scene in onboarding demo-loadpoints demo-plan demo-sessions demo-battery demo-forecast demo-energy; do
+            order=$((order + 1))
             colors=()
             case "$scene" in
               demo-loadpoints|demo-sessions|demo-forecast)
@@ -222,6 +224,7 @@ jobs:
                   --output "$output" --device "$device" --neutral-frame \
                   "${orientation[@]}" "${colors[@]}" "${title[@]}" "${font[@]}"
                 test -s "$output/$scene-$device.png"
+                mv "$output/$scene-$device.png" "$output/$order-$scene-$device.png"
               done
             done
           done
