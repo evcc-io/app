@@ -118,7 +118,9 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
 
   it("captures the demo battery page", async () => {
     await openDemo("light");
-    await tapWebAfterWaitFor(byWebCss('a[href="#/battery"]'));
+    await tapWebAfterWaitFor(
+      byWebCss('[data-testid=bottom-tab-bar] a[href="#/battery"]'),
+    );
     await waitForWebview("[data-testid=battery-status-card]");
 
     await takeScreenshot(screenshotLanguage, "demo-battery");
