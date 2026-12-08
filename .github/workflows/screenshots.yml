@@ -113,7 +113,7 @@ jobs:
         if: hashFiles('.publisher/custom-assets/evcc/start-evcc.sh') != ''
         shell: bash
         run: |
-          curl -1sLf 'https://dl.evcc.io/public/evcc/stable/setup.deb.sh' | sudo -E bash
+          curl -1sLf 'https://dl.evcc.io/public/evcc/unstable/setup.deb.sh' | sudo -E bash
           sudo apt update
           sudo apt install -y evcc
           sudo systemctl stop evcc

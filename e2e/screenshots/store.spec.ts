@@ -111,8 +111,7 @@ describe.each(["de", "en"])("Store screenshots (%s)", (screenshotLanguage) => {
   it("captures the demo energy page", async () => {
     await openDemo("light");
     await tapWebAfterWaitFor(byWebCss('a[href="#/energy"]'));
-    // Re-enable with demo energy history in a stable evcc release
-    // await waitForWebview("[data-testid=energy-ring-production]");
+    await waitForWebview("[data-testid=energy-ring-production]");
 
     await takeScreenshot(screenshotLanguage, "demo-energy");
   });
