@@ -2,7 +2,7 @@
 
 Jetpack Glance counterpart of the iOS loadpoint widget (`targets/widget/`).
 
-- `kotlin/` — widget sources, copied into `android/app/src/main/java/io/evcc/android/widget/` at prebuild.
+- `kotlin/` — widget templates, generated into `android/app/src/main/java/<package-path>/widget/` at prebuild. `<package-path>` is the configured `android.package` with dots replaced by slashes. The Expo config plugin replaces `__ANDROID_PACKAGE__` in package declarations and imports; the templates are not meant to be compiled before prebuild.
   - `LoadpointWidget.kt` — Glance widget, mode buttons, reload, deep link into the app.
   - `LoadpointWidgetConfigActivity.kt` + `WidgetPreview.kt` — placement flow: pick server, pick loadpoint, live preview. Selection lives in the widget's Glance state.
   - `SharedStore.kt` — reads the server list `utils/widgetSync.ts` writes to `files/evcc-widget-servers.json`.

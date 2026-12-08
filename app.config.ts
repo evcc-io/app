@@ -158,7 +158,10 @@ export default ({ config, projectRoot }: ConfigContext) => {
         "react-native-edge-to-edge",
       ],
       extra: {
-        fontFamilies: { bold: parse(fontBold).name, medium: parse(fontMedium).name },
+        fontFamilies: {
+          bold: parse(fontBold).name,
+          medium: parse(fontMedium).name,
+        },
         themePrimaryLight: getColorEnv(
           Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT,
         ),

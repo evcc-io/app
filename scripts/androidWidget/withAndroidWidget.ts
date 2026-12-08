@@ -155,7 +155,9 @@ const withWidgetManifest: ConfigPlugin = (config) =>
 
 // Always one cell high; 4x1 (mode selector docked) by default, horizontally
 // shrinkable down to 1x1. LoadpointWidget.kt switches layout by width.
-const widgetInfoXml = (packageName: string) => `<?xml version="1.0" encoding="utf-8"?>
+const widgetInfoXml = (
+  packageName: string,
+) => `<?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="40dp"

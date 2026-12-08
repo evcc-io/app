@@ -17,7 +17,6 @@ import { RootStackParamList, Server } from "types";
 import ScanQRCodeButton from "components/ScanQRCodeButton";
 import StatusCircle from "components/StatusCircle";
 
-
 export default function OnboardingScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, "Onboarding">) {
@@ -71,9 +70,18 @@ export default function OnboardingScreen({
           >
             <StatusCircle color={colors.primaryTint}>
               {typeof onboardingIconSvg === "string" ? (
-                <SvgXml xml={onboardingIconSvg} width={88} height={88} fill={colors.onPrimaryTint} />
+                <SvgXml
+                  xml={onboardingIconSvg}
+                  width={88}
+                  height={88}
+                  fill={colors.onPrimaryTint}
+                />
               ) : (
-                <DefaultOnboardingIcon width={88} height={88} fill={colors.onPrimaryTint} />
+                <DefaultOnboardingIcon
+                  width={88}
+                  height={88}
+                  fill={colors.onPrimaryTint}
+                />
               )}
             </StatusCircle>
             <AppText
