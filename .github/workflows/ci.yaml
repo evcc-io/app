@@ -361,7 +361,7 @@ jobs:
       - name: Check Expo defaults and white-label overrides
         run: |
           npx tsx e2e/check-white-label-config.mts defaults
-          source e2e/test-assets/white-label.env.sh
+          source ./white_label.sh
           npx tsx e2e/check-white-label-config.mts branded
 
   detox-status:

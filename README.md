@@ -279,13 +279,13 @@ For distribution, choose your own bundle/package identifiers and signing credent
 
 ### Testing white-label configuration
 
-Run the commands from the repository root in a fresh Bash shell without existing `EVCC_APP_CUSTOM_*` exports. The check compares the configuration resolved from `app.config.ts` with the evcc defaults and then with the exported test profile. It does not build or launch the app.
+Run the commands from the repository root in a fresh Bash shell without existing `EVCC_APP_CUSTOM_*` exports. The check verifies the resolved Expo configuration against the evcc defaults and then against the example profile. The profile swaps the bundled font files to exercise both font overrides without adding example fonts. The check does not build or launch the app.
 
 ```bash
 npm ci
 export EXPO_NO_DOTENV=1
 npx tsx e2e/check-white-label-config.mts defaults
-source e2e/test-assets/white-label.env.sh
+source ./white_label.sh
 npx tsx e2e/check-white-label-config.mts branded
 ```
 
