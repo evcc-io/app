@@ -3,7 +3,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Alert, ScrollView, View } from "react-native";
 import Constants from "expo-constants";
 import { SvgXml } from "react-native-svg";
-import DefaultOnboardingIcon from "assets/icon-trans-light.svg";
 
 import { useAppContext } from "../components/AppContext";
 import AppText from "components/AppText";
@@ -22,8 +21,8 @@ export default function OnboardingScreen({
 }: NativeStackScreenProps<RootStackParamList, "Onboarding">) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const onboardingIconSvg: unknown =
-    Constants.expoConfig?.extra?.["onboardingIconSvg"];
+  const onboardingIconSvg: string | null =
+    Constants.expoConfig?.extra?.["onboardingIconSvg"] ?? null;
   const { addServer, setActiveServer } = useAppContext();
 
   const selectDemoServer = useCallback(async () => {
@@ -69,20 +68,12 @@ export default function OnboardingScreen({
             style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
           >
             <StatusCircle color={colors.primaryTint}>
-              {typeof onboardingIconSvg === "string" ? (
-                <SvgXml
-                  xml={onboardingIconSvg}
-                  width={88}
-                  height={88}
-                  fill={colors.onPrimaryTint}
-                />
-              ) : (
-                <DefaultOnboardingIcon
-                  width={88}
-                  height={88}
-                  fill={colors.onPrimaryTint}
-                />
-              )}
+              <SvgXml
+                xml={onboardingIconSvg}
+                width={88}
+                height={88}
+                fill={colors.onPrimaryTint}
+              />
             </StatusCircle>
             <AppText
               testID="serverScreenTitle"

@@ -271,7 +271,7 @@ The app reads `EVCC_APP_CUSTOM_*` variables when Expo resolves its build configu
    npx expo run:android
    ```
 
-The example covers the app name and platform identifiers, Android launcher icons, web favicon, onboarding SVG, splash images and backgrounds, native fonts, and light/dark primary colors. Use `#RRGGBB` for colors. Button labels stay white in light mode and dark navy (`#010322`) in dark mode. Choose a light-mode primary dark enough for white text and a dark-mode primary light enough for dark text. For custom fonts, use static TTF files whose PostScript names match their filenames without `.ttf`. Clean prebuild regenerates the selected native project; use a separate checkout if you have local native changes.
+The example covers the app name and platform identifiers, Android launcher icons, web favicon, onboarding SVG, splash images and backgrounds, and light/dark primary colors. Use `#RRGGBB` for colors. Button labels stay white in light mode and dark navy (`#010322`) in dark mode. Choose a light-mode primary dark enough for white text and a dark-mode primary light enough for dark text. For custom native fonts, set `EVCC_APP_CUSTOM_FONT_BOLD` and `EVCC_APP_CUSTOM_FONT_MEDIUM` to static TTF files whose PostScript names match their filenames without `.ttf`. Clean prebuild regenerates the selected native project; use a separate checkout if you have local native changes.
 
 The onboarding SVG is rendered at 88 x 88 px inside the circle. Shapes without their own `fill` are tinted with the theme color; shapes with an explicit `fill` retain it.
 

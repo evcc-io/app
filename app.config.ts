@@ -6,39 +6,36 @@ import { SCHEME } from "utils/constants";
 import { Envs, getColorEnv, getEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
-  const onboardingIcon = getEnv(Envs.EVCC_APP_CUSTOM_ONBOARDING_ICON);
-  const fontBold = getEnv(
-    Envs.EVCC_APP_CUSTOM_FONT_BOLD,
-    "./assets/fonts/Montserrat-Bold.ttf",
-  );
-  const fontMedium = getEnv(
-    Envs.EVCC_APP_CUSTOM_FONT_MEDIUM,
-    "./assets/fonts/Montserrat-Medium.ttf",
-  );
+  const onboardingIcon =
+    getEnv(Envs.EVCC_APP_CUSTOM_ONBOARDING_ICON) ??
+    "./assets/icon-trans-light.svg";
+  const fontBold =
+    getEnv(Envs.EVCC_APP_CUSTOM_FONT_BOLD) ??
+    "./assets/fonts/Montserrat-Bold.ttf";
+  const fontMedium =
+    getEnv(Envs.EVCC_APP_CUSTOM_FONT_MEDIUM) ??
+    "./assets/fonts/Montserrat-Medium.ttf";
 
   return {
     ...config,
     expo: {
-      name: getEnv(Envs.EVCC_APP_CUSTOM_NAME, "evcc"),
-      slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG, "evcc"),
+      name: getEnv(Envs.EVCC_APP_CUSTOM_NAME) ?? "evcc",
+      slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG) ?? "evcc",
       scheme: SCHEME,
       description: "smart charging",
       version: "1.7.1",
       orientation: "default",
-      icon: getEnv(Envs.EVCC_APP_CUSTOM_LOGO_LIGHT, "./assets/icon-light.png"),
+      icon:
+        getEnv(Envs.EVCC_APP_CUSTOM_LOGO_LIGHT) ?? "./assets/icon-light.png",
       userInterfaceStyle: "automatic",
       assetBundlePatterns: ["**/*"],
       ios: {
         supportsTablet: true,
         icon: "./assets/icon-liquid.icon",
-        bundleIdentifier: getEnv(
-          Envs.EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER,
-          "io.evcc.ios",
-        ),
-        appleTeamId: getEnv(
-          Envs.EVCC_APP_CUSTOM_IOS_APPLE_TEAM_ID,
-          "UX3KG7U4Y6",
-        ),
+        bundleIdentifier:
+          getEnv(Envs.EVCC_APP_CUSTOM_IOS_BUNDLE_IDENTIFIER) ?? "io.evcc.ios",
+        appleTeamId:
+          getEnv(Envs.EVCC_APP_CUSTOM_IOS_APPLE_TEAM_ID) ?? "UX3KG7U4Y6",
         // Shared App Group: the app writes the server list here and the widget
         // extension reads it. `@bacons/apple-targets` auto-syncs this group to
         // the widget target on prebuild.
@@ -67,27 +64,22 @@ export default ({ config, projectRoot }: ConfigContext) => {
           "android.permission.ACCESS_WIFI_STATE",
           "android.permission.CHANGE_WIFI_MULTICAST_STATE",
         ],
-        package: getEnv(
-          Envs.EVCC_APP_CUSTOM_ANDROID_PACKAGE,
-          "io.evcc.android",
-        ),
+        package:
+          getEnv(Envs.EVCC_APP_CUSTOM_ANDROID_PACKAGE) ?? "io.evcc.android",
         adaptiveIcon: {
-          foregroundImage: getEnv(
-            Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON,
+          foregroundImage:
+            getEnv(Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON) ??
             "./assets/adaptive-icon.png",
-          ),
-          backgroundColor: getColorEnv(
-            Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON_BACKGROUND_COLOR,
-            "#010322",
-          ),
+          backgroundColor:
+            getColorEnv(
+              Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON_BACKGROUND_COLOR,
+            ) ?? "#010322",
         },
         versionCode: 53,
       },
       web: {
-        favicon: getEnv(
-          Envs.EVCC_APP_CUSTOM_WEB_FAVICON,
-          "./assets/favicon.png",
-        ),
+        favicon:
+          getEnv(Envs.EVCC_APP_CUSTOM_WEB_FAVICON) ?? "./assets/favicon.png",
       },
       plugins: [
         "@bacons/apple-targets",
@@ -130,24 +122,21 @@ export default ({ config, projectRoot }: ConfigContext) => {
         [
           "expo-splash-screen",
           {
-            image: getEnv(
-              Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT,
+            image:
+              getEnv(Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT) ??
               "./assets/splash-icon-light.png",
-            ),
-            backgroundColor: getColorEnv(
-              Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT,
+            backgroundColor:
+              getColorEnv(Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT) ??
               "#0FDE41",
-            ),
             resizeMode: "contain",
             dark: {
-              image: getEnv(
-                Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK,
+              image:
+                getEnv(Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK) ??
                 "./assets/splash-icon-dark.png",
-              ),
-              backgroundColor: getColorEnv(
-                Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK,
-                "#010322",
-              ),
+              backgroundColor:
+                getColorEnv(
+                  Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK,
+                ) ?? "#010322",
             },
           },
         ],
@@ -166,20 +155,17 @@ export default ({ config, projectRoot }: ConfigContext) => {
           Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT,
         ),
         themePrimaryDark: getColorEnv(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK),
-        ...(onboardingIcon && {
-          onboardingIconSvg: readFileSync(
-            resolve(projectRoot ?? __dirname, onboardingIcon),
-            "utf8",
-          ),
-        }),
+        onboardingIconSvg: readFileSync(
+          resolve(projectRoot ?? __dirname, onboardingIcon),
+          "utf8",
+        ),
         eas: {
-          projectId: getEnv(
-            Envs.EVCC_APP_CUSTOM_EAS_PROJECT_ID,
+          projectId:
+            getEnv(Envs.EVCC_APP_CUSTOM_EAS_PROJECT_ID) ??
             "b1b49826-1d85-42bf-997f-653600e16c51",
-          ),
         },
       },
-      owner: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_OWNER, "evcc-io"),
+      owner: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_OWNER) ?? "evcc-io",
     },
   } satisfies AppJSONConfig;
 };

@@ -1,6 +1,5 @@
 import { Text, TextProps, TextStyle } from "react-native";
-import { fontFamilies } from "utils/fonts";
-import { useThemeColors } from "utils/theme";
+import { fontFamilies, useThemeColors } from "utils/theme";
 
 type Variant = "h2" | "h3" | "body" | "s1" | "c1";
 type Color = "default" | "hint" | "danger" | "success";
