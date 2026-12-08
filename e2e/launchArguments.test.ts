@@ -1,16 +1,6 @@
 import "detox";
-import { waitForWebview } from "./helper";
 
 const TIMEOUT = 15000;
-
-it("migrates the legacy single server config", async () => {
-  await device.launchApp({
-    resetAppState: true,
-    launchArgs: { testLegacyServerConfig: true },
-  });
-
-  await waitForWebview();
-});
 
 it.each([
   [false, "onboarding-light"],

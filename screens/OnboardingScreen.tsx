@@ -3,7 +3,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Alert, ScrollView, View } from "react-native";
 import Constants from "expo-constants";
 import { SvgXml } from "react-native-svg";
-import DefaultOnboardingIcon from "assets/icon-trans-light.svg";
 
 import { useAppContext } from "../components/AppContext";
 import AppText from "components/AppText";
@@ -13,10 +12,9 @@ import { useAppColorScheme, useThemeColors } from "utils/theme";
 import { fetchOrGetTitle, verifyEvccServer } from "../utils/server";
 import { useTranslation } from "react-i18next";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { RootStackParamList, Server } from "types";
+import { NewServer, RootStackParamList } from "types";
 import ScanQRCodeButton from "components/ScanQRCodeButton";
 import StatusCircle from "components/StatusCircle";
-
 
 export default function OnboardingScreen({
   navigation,
@@ -24,18 +22,17 @@ export default function OnboardingScreen({
   const { t } = useTranslation();
   const colorScheme = useAppColorScheme();
   const colors = useThemeColors();
-  const onboardingIconSvg: unknown =
-    Constants.expoConfig?.extra?.["onboardingIconSvg"];
+  const onboardingIconSvg: string | null =
+    Constants.expoConfig?.extra?.["onboardingIconSvg"] ?? null;
   const { addServer, setActiveServer } = useAppContext();
 
   const selectDemoServer = useCallback(async () => {
-    const server = { url: "https://demo.evcc.io/", basicAuth: {} } as Server;
+    const server: NewServer = { url: "https://demo.evcc.io/", basicAuth: {} };
     server.title = await fetchOrGetTitle(server);
     try {
       const finalUrl = await verifyEvccServer(server);
       const verifiedServer = { ...server, url: finalUrl };
-      await addServer(verifiedServer);
-      await setActiveServer(verifiedServer);
+      await setActiveServer(await addServer(verifiedServer));
     } catch (error) {
       Alert.alert((error as Error).message);
     }
@@ -72,11 +69,12 @@ export default function OnboardingScreen({
             style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
           >
             <StatusCircle color={colors.primaryTint}>
-              {typeof onboardingIconSvg === "string" ? (
-                <SvgXml xml={onboardingIconSvg} width={88} height={88} fill={colors.onPrimaryTint} />
-              ) : (
-                <DefaultOnboardingIcon width={88} height={88} fill={colors.onPrimaryTint} />
-              )}
+              <SvgXml
+                xml={onboardingIconSvg}
+                width={88}
+                height={88}
+                fill={colors.onPrimaryTint}
+              />
             </StatusCircle>
             <AppText
               testID="serverScreenTitle"

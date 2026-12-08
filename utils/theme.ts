@@ -22,6 +22,14 @@ export const radius = {
 } as const;
 
 const extra = Constants.expoConfig?.extra;
+const configuredFonts = extra?.["fontFamilies"] as
+  { bold?: string; medium?: string } | undefined;
+
+export const fontFamilies = {
+  bold: configuredFonts?.bold ?? "Montserrat-Bold",
+  medium: configuredFonts?.medium ?? "Montserrat-Medium",
+};
+
 const lightPrimary: string = extra?.["themePrimaryLight"] ?? "#0BA631";
 const darkPrimary: string = extra?.["themePrimaryDark"] ?? "#0FDE41";
 

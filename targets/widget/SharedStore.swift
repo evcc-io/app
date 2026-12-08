@@ -46,10 +46,11 @@ enum SharedStore {
     return all.first
   }
 
-  /// Resolve the server selected in the widget config, falling back to the active one.
+  /// Resolve the server selected in the widget config. Only a widget without a
+  /// selection follows the active one; a removed server is not replaced.
   static func server(id: String?) -> StoredServer? {
     guard let id, !id.isEmpty else { return defaultServer() }
-    return servers().first(where: { $0.id == id }) ?? defaultServer()
+    return servers().first(where: { $0.id == id })
   }
 
   /// Timestamp of the last mode change made from the widget, so the loadpoint

@@ -24,16 +24,10 @@ export enum Envs {
   EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK = "EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK",
 }
 
-export function getEnv(key: Envs, fallback: string): string;
-export function getEnv(key: Envs): string | undefined;
-export function getEnv(key: Envs, fallback?: string): string | undefined {
-  return process.env[key] || fallback;
-}
+export const getEnv = (key: Envs) => process.env[key] || undefined;
 
-export function getColorEnv(key: Envs, fallback: string): string;
-export function getColorEnv(key: Envs): string | undefined;
-export function getColorEnv(key: Envs, fallback?: string): string | undefined {
-  const value = fallback === undefined ? getEnv(key) : getEnv(key, fallback);
+export function getColorEnv(key: Envs) {
+  const value = getEnv(key);
 
   if (value && !/^#[0-9a-f]{6}$/i.test(value)) {
     throw new Error(`${key} must be a #RRGGBB color, got "${value}"`);

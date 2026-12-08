@@ -57,7 +57,7 @@ const checks = {
   EVCC_APP_CUSTOM_WEB_FAVICON: [config.web?.favicon, "./assets/favicon.png"],
   EVCC_APP_CUSTOM_ONBOARDING_ICON: [
     config.extra?.["onboardingIconSvg"],
-    undefined,
+    readFileSync("./assets/icon-trans-light.svg", "utf8"),
   ],
   EVCC_APP_CUSTOM_FONT_BOLD: [fonts[0], "./assets/fonts/Montserrat-Bold.ttf"],
   EVCC_APP_CUSTOM_FONT_MEDIUM: [

@@ -100,10 +100,10 @@ _Note: Ensure that query values are properly encoded._
 
 ### Open the forecast
 
-Navigates to the forecast page. `server` is the 0-based index of the saved server. If omitted, the active server is used.
+Navigates to the forecast page. `server` is the id of the saved server, as set by the widgets. If omitted or unknown, the active server is used.
 
 ```
-evcc://forecast?server=<index>
+evcc://forecast?server=<id>
 ```
 
 ### Open a loadpoint
@@ -111,7 +111,7 @@ evcc://forecast?server=<index>
 Navigates to the loadpoints page. `lp` focuses the loadpoint with that 1-based number. If omitted, the current loadpoint is used. `server` as above.
 
 ```
-evcc://loadpoint?lp=<number>&server=<index>
+evcc://loadpoint?lp=<number>&server=<id>
 ```
 
 ## Self-signed certificates
@@ -292,21 +292,21 @@ The app reads `EVCC_APP_CUSTOM_*` variables when Expo resolves its build configu
    npx expo run:android
    ```
 
-The example covers the app name and platform identifiers, Android launcher icons, web favicon, onboarding SVG, splash images and backgrounds, native fonts, and light/dark primary colors. Use `#RRGGBB` for colors. Button labels stay white in light mode and dark navy (`#010322`) in dark mode. Choose a light-mode primary dark enough for white text and a dark-mode primary light enough for dark text. For custom fonts, use static TTF files whose PostScript names match their filenames without `.ttf`. Clean prebuild regenerates the selected native project; use a separate checkout if you have local native changes.
+The example covers the app name and platform identifiers, Android launcher icons, web favicon, onboarding SVG, splash images and backgrounds, and light/dark primary colors. Use `#RRGGBB` for colors. Button labels stay white in light mode and dark navy (`#010322`) in dark mode. Choose a light-mode primary dark enough for white text and a dark-mode primary light enough for dark text. For custom native fonts, set `EVCC_APP_CUSTOM_FONT_BOLD` and `EVCC_APP_CUSTOM_FONT_MEDIUM` to static TTF files whose PostScript names match their filenames without `.ttf`. Clean prebuild regenerates the selected native project; use a separate checkout if you have local native changes.
 
 The onboarding SVG is rendered at 88 x 88 px inside the circle. Shapes without their own `fill` are tinted with the theme color; shapes with an explicit `fill` retain it.
 
-For distribution, choose your own bundle/package identifiers and signing credentials. Set `EVCC_APP_CUSTOM_EXPO_SLUG`, `EVCC_APP_CUSTOM_EXPO_OWNER`, and `EVCC_APP_CUSTOM_EAS_PROJECT_ID` to the slug, account or organization, and ID of your own EAS project. Keep the same values in your EAS build profile so the cloud builder receives them as well. The iOS Liquid Glass icon, widget App Group, and URL scheme are not overridden by the branding profile; review those before distributing an independent iOS build. See [Maschga/app-publisher](https://github.com/Maschga/app-publisher) for an example of keeping branding assets and an Android EAS Build workflow in a separate repository.
+For distribution, choose your own bundle/package identifiers and signing credentials. Set `EVCC_APP_CUSTOM_EXPO_SLUG`, `EVCC_APP_CUSTOM_EXPO_OWNER`, and `EVCC_APP_CUSTOM_EAS_PROJECT_ID` to the slug, account or organization, and ID of your own EAS project. Keep the same values in your EAS build profile so the cloud builder receives them as well. Use `EVCC_APP_CUSTOM_IOS_ICON` for the iOS icon and `EVCC_APP_CUSTOM_IOS_APP_GROUP` for the App Group shared by the iOS app and widget. The URL scheme remains `evcc`. See [Maschga/app-publisher](https://github.com/Maschga/app-publisher) for an example of keeping branding assets and an Android EAS Build workflow in a separate repository.
 
 ### Testing white-label configuration
 
-Run the commands from the repository root in a fresh Bash shell without existing `EVCC_APP_CUSTOM_*` exports. The check compares the configuration resolved from `app.config.ts` with the evcc defaults and then with the exported test profile. It does not build or launch the app.
+Run the commands from the repository root in a fresh Bash shell without existing `EVCC_APP_CUSTOM_*` exports. The check verifies the resolved Expo configuration against the evcc defaults and then against the example profile. The profile swaps the bundled font files to exercise both font overrides without adding example fonts. The check does not build or launch the app.
 
 ```bash
 npm ci
 export EXPO_NO_DOTENV=1
 npx tsx e2e/check-white-label-config.mts defaults
-source e2e/test-assets/white-label.env.sh
+source ./white_label.sh
 npx tsx e2e/check-white-label-config.mts branded
 ```
 

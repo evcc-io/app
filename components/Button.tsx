@@ -14,8 +14,7 @@ import {
   scaleEffect,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
-import { radius, useThemeColors } from "utils/theme";
-import { fontFamilies } from "utils/fonts";
+import { fontFamilies, radius, useThemeColors } from "utils/theme";
 import { testingEnvironment } from "helper/launchArguments";
 
 // spinner sits next to the label so the button keeps its width while loading
