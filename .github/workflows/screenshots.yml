@@ -249,12 +249,20 @@ jobs:
           path: e2e/artifacts/screenshots/rendered/*/*-iphone-6.3.png
           if-no-files-found: error
 
+      - name: Copy Android tablet screenshots for the 7-inch listing
+        if: matrix.source == 'tablet'
+        shell: bash
+        run: |
+          for screenshot in e2e/artifacts/screenshots/rendered/*/*-android-tablet-10.png; do
+            cp "$screenshot" "${screenshot%-10.png}-7.png"
+          done
+
       - name: Upload Android 7-inch tablet screenshots
         if: matrix.source == 'tablet'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-store-screenshot-tablet-7
-          path: e2e/artifacts/screenshots/rendered/*/*-android-tablet-10.png
+          path: e2e/artifacts/screenshots/rendered/*/*-android-tablet-7.png
           if-no-files-found: error
 
       - name: Upload Android 10-inch tablet screenshots
