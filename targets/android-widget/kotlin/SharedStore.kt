@@ -56,9 +56,12 @@ object SharedStore {
         return all.firstOrNull { it.id == id } ?: all.firstOrNull()
     }
 
-    /** Resolve the server selected in the widget config, else the active one. */
+    /**
+     * Resolve the server selected in the widget config. Only a widget without a
+     * selection follows the active one; a removed server is not replaced.
+     */
     fun server(context: Context, id: String?): StoredServer? {
         if (id.isNullOrEmpty()) return defaultServer(context)
-        return servers(context).firstOrNull { it.id == id } ?: defaultServer(context)
+        return servers(context).firstOrNull { it.id == id }
     }
 }

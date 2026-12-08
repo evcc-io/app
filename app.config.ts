@@ -2,6 +2,7 @@ import "tsx/cjs";
 import { readFileSync } from "node:fs";
 import { parse, resolve } from "node:path";
 import { AppJSONConfig, ConfigContext } from "expo/config";
+import { isFdroidBuild } from "scripts/buildType";
 import { SCHEME } from "utils/constants";
 import { Envs, getColorEnv, getEnv } from "utils/envs";
 
@@ -23,7 +24,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
       slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG) ?? "evcc",
       scheme: SCHEME,
       description: "smart charging",
-      version: "1.7.1",
+      version: "1.7.2",
       orientation: "default",
       icon:
         getEnv(Envs.EVCC_APP_CUSTOM_LOGO_LIGHT) ?? "./assets/icon-light.png",
@@ -56,7 +57,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
         config: {
           usesNonExemptEncryption: false,
         },
-        buildNumber: "53",
+        buildNumber: "54",
       },
       android: {
         permissions: [
@@ -75,7 +76,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
               Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON_BACKGROUND_COLOR,
             ) ?? "#010322",
         },
-        versionCode: 53,
+        versionCode: 54,
       },
       web: {
         favicon:
@@ -96,11 +97,18 @@ export default ({ config, projectRoot }: ConfigContext) => {
           {
             android: {
               usesCleartextTraffic: true,
+              // F-Droid builds from source only, not from the prebuilt native libs
+              buildExpoModulesCoreFromSource: isFdroidBuild,
+              // the widget's Glance and its WorkManager 2.7 create these by
+              // reflection, but their own rules lose the constructors to R8:
+              // without them the widget neither renders nor reacts to taps
+              extraProguardRules: [
+                "-keepclassmembers class * extends androidx.work.InputMerger { void <init>(); }",
+                "-keepclassmembers class * extends androidx.glance.appwidget.action.ActionCallback { void <init>(); }",
+              ].join("\n"),
             },
             ios: {
               deploymentTarget: "16.4",
-              // Xcode 27 SDK requires the UIScene lifecycle; template default from SDK 58
-              enableSceneSupport: true,
             },
           },
         ],

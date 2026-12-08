@@ -139,13 +139,13 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sončna energija"
+            "value": "Proizvodnja sončne energije"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solenergi produktion"
+            "value": "Solelproduktion"
           }
         },
         "ta": {
@@ -312,7 +312,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "CO₂"
+            "value": "CO₂ emisije"
           }
         },
         "sv": {
@@ -664,7 +664,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "i morgon"
+            "value": "I morgon"
           }
         },
         "ta": {
@@ -1869,7 +1869,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odklopljen."
+            "value": "Odklopljeno."
           }
         },
         "sv": {
@@ -2042,7 +2042,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povezan."
+            "value": "Priključeno."
           }
         },
         "sv": {
@@ -2215,7 +2215,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripravljen. Čakam na vozilo…"
+            "value": "Pripravljeno. Čakanje na vozilo…"
           }
         },
         "sv": {
@@ -2913,7 +2913,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standby."
+            "value": "Viloläge."
           }
         },
         "ta": {
@@ -3080,7 +3080,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripravljen. Čakam na grelec…"
+            "value": "Pripravljeno za ogrevanje…"
           }
         },
         "sv": {

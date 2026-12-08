@@ -3,12 +3,13 @@ import {
   Platform,
   Switch,
   TextInput,
+  TextInputInstance,
   TextInputProps,
   View,
 } from "react-native";
 import { cleanServerUrl, sameServer, verifyEvccServer } from "../utils/server";
 import { useTranslation } from "react-i18next";
-import { BasicAuth, Server } from "types";
+import { BasicAuth, NewServer } from "types";
 import { useAppContext } from "./AppContext";
 import ScanQRCodeButton from "./ScanQRCodeButton";
 import AppText from "components/AppText";
@@ -16,40 +17,38 @@ import Button from "components/Button";
 import { radius, useThemeColors } from "utils/theme";
 
 interface ServerFormProps {
-  server: Server | undefined;
-  serverSelected: (server: Server) => void;
+  server: NewServer | undefined;
+  serverSelected: (server: NewServer) => void;
   mode: "create" | "update";
 }
 
 interface FormInputProps extends TextInputProps {
   danger?: boolean;
+  ref?: React.Ref<TextInputInstance>;
 }
 
-const FormInput = React.forwardRef<TextInput, FormInputProps>(
-  function FormInput({ danger, style, ...props }, ref) {
-    const colors = useThemeColors();
-    return (
-      <TextInput
-        ref={ref}
-        {...props}
-        placeholderTextColor={colors.textHint}
-        style={[
-          {
-            backgroundColor: colors.surface,
-            borderColor: danger ? colors.danger : colors.border,
-            borderWidth: 1,
-            borderRadius: radius.card,
-            paddingHorizontal: 16,
-            paddingVertical: Platform.OS === "ios" ? 14 : 10,
-            fontSize: 16,
-            color: colors.text,
-          },
-          style,
-        ]}
-      />
-    );
-  },
-);
+function FormInput({ danger, style, ...props }: FormInputProps) {
+  const colors = useThemeColors();
+  return (
+    <TextInput
+      {...props}
+      placeholderTextColor={colors.textHint}
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderColor: danger ? colors.danger : colors.border,
+          borderWidth: 1,
+          borderRadius: radius.card,
+          paddingHorizontal: 16,
+          paddingVertical: Platform.OS === "ios" ? 14 : 10,
+          fontSize: 16,
+          color: colors.text,
+        },
+        style,
+      ]}
+    />
+  );
+}
 
 export default function ServerForm({
   server,
@@ -62,11 +61,11 @@ export default function ServerForm({
   const [inProgress, setInProgress] = useState(false);
   const [error, setError] = useState("");
 
-  const urlRef = useRef<TextInput | null>(null);
-  const usernameRef = useRef<TextInput | null>(null);
-  const passwordRef = useRef<TextInput | null>(null);
+  const urlRef = useRef<TextInputInstance | null>(null);
+  const usernameRef = useRef<TextInputInstance | null>(null);
+  const passwordRef = useRef<TextInputInstance | null>(null);
 
-  const [internalServer, setInternalServer] = useState<Server | undefined>(
+  const [internalServer, setInternalServer] = useState<NewServer | undefined>(
     server,
   );
   React.useEffect(() => setInternalServer(server), [server]);
