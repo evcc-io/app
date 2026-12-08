@@ -76,7 +76,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
             Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON,
             "./assets/adaptive-icon.png",
           ),
-          backgroundColor: getEnv(
+          backgroundColor: getColorEnv(
             Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON_BACKGROUND_COLOR,
             "#010322",
           ),
