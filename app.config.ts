@@ -62,6 +62,7 @@ export default ({ config }: ConfigContext) =>
       plugins: [
         "@bacons/apple-targets",
         ["./scripts/androidWidget/withAndroidWidget.ts"],
+        ["./scripts/wearModule/withWearModule.ts"],
         ["./scripts/fdroid/configureFdroid.ts"],
         [
           "./scripts/detox/configureDetox.ts",

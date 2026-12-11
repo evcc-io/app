@@ -2,6 +2,10 @@ node_modules/
 .expo/
 /ios/
 /android/
+# Gradle build output for the watch-sync Expo module's own Android sources
+# (modules/*/android/ isn't under the ignored /android/ above - that's only
+# the top-level prebuild output).
+modules/*/android/build/
 !fastlane/metadata/android
 !fastlane/metadata/ios
 caddy*.*
