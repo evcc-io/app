@@ -1,6 +1,5 @@
 import {
   ConfigPlugin,
-  withAppBuildGradle,
   withDangerousMod,
   withSettingsGradle,
 } from "expo/config-plugins";
@@ -24,14 +23,16 @@ import path from "path";
  * `main.energyflow.*`) rather than re-translated here, so they stay in all
  * the locales evcc already supports instead of just en/de.
  *
- * v1 scope: `:wear` is still released as its own installable APK
- * (`./gradlew :wear:assembleRelease`), distributed the same way the phone
- * app's direct APK is (GitHub Releases). The `wearApp project(":wear")`
- * dependency below (decision 7) makes AGP fold `:wear` into `:app`'s AAB as
- * an embedded split, but automatic Play Store install onto a paired watch
- * also needs release signing shared between the two modules and Play
- * Console's Wear OS device-targeting configured, neither of which is in
- * place yet; see targets/wear/PLAN.md.
+ * v1 scope: `:wear` is its own installable APK (`./gradlew :wear:assembleRelease`),
+ * distributed the same way the phone app's direct APK is (GitHub Releases) -
+ * NOT yet embedded into the phone app's AAB for automatic Play Store install
+ * onto a paired watch. That embedding is real Gradle + Play Console plumbing
+ * that needs on-device verification; see targets/wear/PLAN.md.
+ *
+ * (A `wearApp project(":wear")` dependency briefly wired this - decision 7 -
+ * but that AGP DSL method no longer exists on the toolchain this project
+ * builds against, which broke CI. Revisit embedding with whatever mechanism
+ * current AGP actually supports.)
  */
 
 const KOTLIN_SRC = "targets/wear/kotlin";
@@ -511,26 +512,9 @@ const withWearProject: ConfigPlugin = (config) =>
     },
   ]);
 
-/** 3. `wearApp project(":wear")` in :app's dependencies - the AGP mechanism
- *  that folds the wear APK into :app's AAB as an embedded split (decision 7).
- *  Release signing between the two modules and Play Console's Wear OS
- *  device-targeting still need to be set up before this actually delivers
- *  to a paired watch; see targets/wear/PLAN.md. */
-const withWearAppDependency: ConfigPlugin = (config) =>
-  withAppBuildGradle(config, (config) => {
-    if (!config.modResults.contents.includes('wearApp project(":wear")')) {
-      config.modResults.contents = config.modResults.contents.replace(
-        /dependencies\s*\{/,
-        'dependencies {\n    wearApp project(":wear")',
-      );
-    }
-    return config;
-  });
-
 const withWearModule: ConfigPlugin = (config) => {
   config = withWearInSettings(config);
   config = withWearProject(config);
-  config = withWearAppDependency(config);
   return config;
 };
 
