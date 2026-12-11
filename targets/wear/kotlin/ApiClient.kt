@@ -1,9 +1,13 @@
 package io.evcc.wear
 
 import android.util.Base64
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
+import java.net.UnknownHostException
 import java.util.concurrent.ConcurrentHashMap
 
 sealed interface FetchOutcome {
@@ -19,16 +23,30 @@ sealed interface FetchOutcome {
  * phone-synced [SyncedServer] (see ServerStore.kt).
  * Runs on a background thread (call from a coroutine).
  *
- * Unlike the iOS watch app (targets/_shared/ApiClient.swift upstream), this
- * does not resolve a `.local` hostname to a fallback IP: the Android widget
- * (#255) this is ported from doesn't do it either, and StoredServer/SyncedServer
- * have no fallbackUrl field to carry one. Revisit together if `.local`
- * unreachability turns out to be a real problem on either Android surface.
+ * Tries [SyncedServer.fallbackUrl] (the IP the phone resolved a `.local` host
+ * to) when the primary URL is unreachable, same contract as the iOS watch app's
+ * ApiClient.swift / ServerRoutes (evcc-io/app#349): [ServerRoutes] remembers
+ * which one answered last so a failing `.local` name isn't retried every poll.
  */
 object ApiClient {
     private const val TIMEOUT_MS = 15_000
 
-    private fun base(server: SyncedServer): String = server.url.trimEnd('/')
+    /** Base URLs to try in order: the one that worked last, first. */
+    private fun bases(server: SyncedServer): List<Pair<String, Boolean>> {
+        val primary = server.url.trimEnd('/') to false
+        val fallback = server.fallbackUrl?.takeIf { it.isNotBlank() }?.trimEnd('/') ?: return listOf(primary)
+        return if (ServerRoutes.prefersFallback(server)) {
+            listOf(fallback to true, primary)
+        } else {
+            listOf(primary, fallback to true)
+        }
+    }
+
+    /** Errors where the other URL of the server may still work. */
+    private fun isUnreachable(e: Exception): Boolean = when (e) {
+        is UnknownHostException, is ConnectException, is SocketTimeoutException, is NoRouteToHostException -> true
+        else -> false
+    }
 
     // evcc blocks remote logins after 10 failures per minute: after a 401/429,
     // pause requests to that server for a minute instead of adding to it. Same
@@ -36,7 +54,9 @@ object ApiClient {
     // here since the app polls every 10s instead of every 30min.
     private val backoffUntil = ConcurrentHashMap<String, Long>()
 
-    private fun backoffKey(server: SyncedServer) = "${base(server)}|${server.username}"
+    // Keyed by id, not the (possibly-switching) base URL, so backoff stays
+    // stable regardless of which candidate is currently preferred.
+    private fun backoffKey(server: SyncedServer) = "${server.id}|${server.username}"
 
     private fun backedOff(server: SyncedServer) =
         System.currentTimeMillis() < (backoffUntil[backoffKey(server)] ?: 0L)
@@ -62,26 +82,33 @@ object ApiClient {
     /** GET /api/state?jq=<jq>. Returns the raw response body on success. */
     fun fetch(server: SyncedServer, jq: String): FetchOutcome {
         if (backedOff(server)) return FetchOutcome.Failure
-        val url = "${base(server)}/api/state?jq=" + URLEncoder.encode(jq, "UTF-8")
-        return runCatching {
-            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                requestMethod = "GET"
-                authorize(this, server)
-            }
+        val candidates = bases(server)
+        candidates.forEachIndexed { i, (base, isFallback) ->
+            val url = "$base/api/state?jq=" + URLEncoder.encode(jq, "UTF-8")
             try {
-                if (status(conn, server) !in 200..299) return FetchOutcome.Failure
-                val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
-                if (body.isEmpty() || body == "null" || body == "[]" || body == "{}") {
-                    FetchOutcome.NoData
-                } else {
-                    FetchOutcome.Success(body)
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = TIMEOUT_MS
+                    readTimeout = TIMEOUT_MS
+                    requestMethod = "GET"
+                    authorize(this, server)
                 }
-            } finally {
-                conn.disconnect()
+                try {
+                    if (status(conn, server) !in 200..299) return FetchOutcome.Failure
+                    if (candidates.size > 1) ServerRoutes.record(server, isFallback)
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
+                    return if (body.isEmpty() || body == "null" || body == "[]" || body == "{}") {
+                        FetchOutcome.NoData
+                    } else {
+                        FetchOutcome.Success(body)
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            } catch (e: Exception) {
+                if (i == candidates.lastIndex || !isUnreachable(e)) return FetchOutcome.Failure
             }
-        }.getOrDefault(FetchOutcome.Failure)
+        }
+        return FetchOutcome.Failure
     }
 
     /** GET the site overview (production, consumption, grid, battery, loadpoints). */
@@ -103,19 +130,27 @@ object ApiClient {
     fun post(server: SyncedServer, path: String): Boolean {
         if (backedOff(server)) return false
         val p = if (path.startsWith("/")) path else "/$path"
-        return runCatching {
-            val conn = (URL(base(server) + p).openConnection() as HttpURLConnection).apply {
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                requestMethod = "POST"
-                authorize(this, server)
-            }
+        val candidates = bases(server)
+        candidates.forEachIndexed { i, (base, isFallback) ->
             try {
-                status(conn, server) in 200..299
-            } finally {
-                conn.disconnect()
+                val conn = (URL(base + p).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = TIMEOUT_MS
+                    readTimeout = TIMEOUT_MS
+                    requestMethod = "POST"
+                    authorize(this, server)
+                }
+                try {
+                    val ok = status(conn, server) in 200..299
+                    if (ok && candidates.size > 1) ServerRoutes.record(server, isFallback)
+                    return ok
+                } finally {
+                    conn.disconnect()
+                }
+            } catch (e: Exception) {
+                if (i == candidates.lastIndex || !isUnreachable(e)) return false
             }
-        }.getOrDefault(false)
+        }
+        return false
     }
 
     /** POST loadpoint mode. `index` is the 0-based UI index; the API path is 1-based. */
@@ -125,4 +160,19 @@ object ApiClient {
     /** POST loadpoint always-charge ("off"/"on"/"once"). `index` is the 0-based UI index. */
     fun setAlwaysCharge(server: SyncedServer, index: Int, value: String): Boolean =
         post(server, "/api/loadpoints/${index + 1}/alwayscharge/$value")
+}
+
+/**
+ * Remembers per server whether its fallback URL answered last, so a failing
+ * `.local` name isn't retried on every poll. Mirrors ServerRoutes (iOS,
+ * targets/_shared/ApiClient.swift, evcc-io/app#349).
+ */
+private object ServerRoutes {
+    private val useFallback = ConcurrentHashMap.newKeySet<String>()
+
+    fun prefersFallback(server: SyncedServer): Boolean = server.id in useFallback
+
+    fun record(server: SyncedServer, fallback: Boolean) {
+        if (fallback) useFallback.add(server.id) else useFallback.remove(server.id)
+    }
 }

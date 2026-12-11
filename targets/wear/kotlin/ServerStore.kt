@@ -23,6 +23,10 @@ data class SyncedServer(
     val username: String?,
     val password: String?,
     val authRequired: Boolean,
+    // The IP the phone resolved a `.local` host to (evcc-io/app#349's fallbackUrl,
+    // mirrored here - see ApiClient.kt). Null when url isn't a `.local` host or
+    // resolution failed.
+    val fallbackUrl: String? = null,
 ) {
     val displayTitle: String get() = title?.takeIf { it.isNotBlank() } ?: url
 }
@@ -41,8 +45,12 @@ object ServerStore {
     private val ACTIVE_SERVER_ID = stringPreferencesKey("activeServerId")
     private val SELECTED_SERVER_ID = stringPreferencesKey("selectedServerId")
 
-    private fun parseServers(json: String?): List<SyncedServer> {
-        if (json.isNullOrEmpty()) return emptyList()
+    private fun parseServers(stored: String?): List<SyncedServer> {
+        if (stored.isNullOrEmpty()) return emptyList()
+        // Decrypt; fall back to the raw value as plaintext JSON for a watch that
+        // synced before encryption shipped, so it doesn't lose its servers until
+        // the next phone sync re-encrypts them (see applySync).
+        val json = ServerCrypto.decrypt(stored) ?: stored
         return runCatching {
             val arr = JSONArray(json)
             (0 until arr.length()).mapNotNull { i ->
@@ -54,6 +62,7 @@ object ServerStore {
                     username = o.optString("username").takeIf { it.isNotEmpty() },
                     password = o.optString("password").takeIf { it.isNotEmpty() },
                     authRequired = o.optBoolean("authRequired", false),
+                    fallbackUrl = o.optString("fallbackUrl").takeIf { it.isNotEmpty() },
                 )
             }
         }.getOrDefault(emptyList())
@@ -84,7 +93,7 @@ object ServerStore {
     /** Called by [WatchSyncListenerService] with the raw JSON payload from the phone. */
     suspend fun applySync(context: Context, serversJson: String, activeServerId: String?) {
         context.wearDataStore.edit { p ->
-            p[SERVERS_JSON] = serversJson
+            p[SERVERS_JSON] = ServerCrypto.encrypt(serversJson)
             if (activeServerId.isNullOrEmpty()) p.remove(ACTIVE_SERVER_ID) else p[ACTIVE_SERVER_ID] = activeServerId
         }
     }
