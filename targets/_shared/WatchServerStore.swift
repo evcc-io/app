@@ -65,7 +65,7 @@ enum WatchServerStore {
 
   static func server(id: String?) -> StoredServer? {
     guard let id, !id.isEmpty else { return defaultServer() }
-    return servers().first { $0.id == id } ?? defaultServer()
+    return servers().first { $0.id == id }
   }
 }
 
