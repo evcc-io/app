@@ -43,8 +43,8 @@ struct SolarProvider: AppIntentTimelineProvider {
       return ForecastEntry(date: .now, state: .notConfigured, serverId: nil)
     }
     let state: WidgetState
-    // newer evcc versions send the timeseries as .forecast.solar and the rest as .forecast.solarDetails
-    let solar = "(.forecast|if (.solar|type)==\"array\" then .solarDetails+{timeseries:.solar} else .solar end)"
+    // newer evcc versions send the timeseries as .forecast.solar and the daily values as .forecast.solarDetails.days
+    let solar = "(.forecast|if (.solar|type)==\"array\" then {scale:.solarDetails.scale,tomorrow:.solarDetails.days[1],timeseries:.solar} else .solar end)"
     switch await ApiClient.fetch(
       server, jq: "{adjusted:.solarAdjusted,solar:\(solar)}", as: SolarPayload.self)
     {
