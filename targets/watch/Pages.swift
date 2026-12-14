@@ -11,12 +11,12 @@ struct OverviewPage: View {
           VStack(spacing: 6) {
             FlowRow(symbol: "sun.max.fill", color: .evccDarkGreen,
                     label: L.t("watch.flow.pv"), watts: s.pvPower ?? 0)
-            FlowRow(symbol: "house.fill", color: .bsGrayMedium,
-                    label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
-            gridRow(s.gridPower ?? 0)
             if let soc = s.batterySoc {
               batteryRow(soc: soc, watts: s.batteryPower ?? 0)
             }
+            gridRow(s.gridPower ?? 0)
+            FlowRow(symbol: "house.fill", color: .bsGrayMedium,
+                    label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
             StaleFooter(model: model)
           }
         }
@@ -46,7 +46,7 @@ struct OverviewPage: View {
     else if watts < -50 { label = L.t("watch.flow.batteryCharge") }
     else { label = L.t("watch.flow.battery") }
     return FlowRow(symbol: batterySymbol(soc), color: .evccDarkGreen, label: label,
-                   watts: abs(watts), detail: "\(Format.fmtNumber(soc, 0)) %")
+                   watts: abs(watts), chargeLevel: "\(Format.fmtNumber(soc, 0)) %")
   }
 
   private func batterySymbol(_ soc: Double) -> String {
@@ -65,29 +65,31 @@ struct FlowRow: View {
   let color: Color
   let label: String
   let watts: Double
-  var detail: String? = nil
+  var chargeLevel: String? = nil
 
   var body: some View {
-    HStack(spacing: 8) {
+    HStack(spacing: 4) {
       Image(systemName: symbol)
-        .foregroundStyle(color)
-        .frame(width: 22)
-      VStack(alignment: .leading, spacing: 0) {
-        Text(label)
-          .font(.footnote)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-          Text(Format.fmtW(watts, .auto))
-            .font(.system(.body, design: .rounded).weight(.semibold))
-            .monospacedDigit()
-          if let detail {
-            Text(detail).font(.footnote).foregroundStyle(.secondary)
-          }
+        .foregroundStyle(watts == 0 ? Color.secondary : color)
+        .frame(width: 20)
+      Text(label)
+        .font(.footnote)
+        .lineLimit(1)
+      Spacer(minLength: 0)
+      HStack(alignment: .firstTextBaseline, spacing: 4) {
+        Text(Format.fmtW(watts, .auto))
+          .font(chargeLevel == nil ? .body : .caption2)
+          .foregroundStyle(chargeLevel == nil && watts != 0 ? Color.primary : Color.secondary)
+        if let chargeLevel {
+          Text(chargeLevel).font(.body.bold())
         }
       }
-      Spacer(minLength: 0)
+      .monospacedDigit()
+      .lineLimit(1)
+      .minimumScaleFactor(0.75)
+      .layoutPriority(1)
     }
+    .foregroundStyle(watts == 0 ? Color.secondary : Color.primary)
     .accessibilityElement(children: .combine)
   }
 }
