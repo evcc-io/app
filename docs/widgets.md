@@ -36,7 +36,7 @@ Why: `AppEntity` identifiers failed to resolve inside the widget extension and b
 
 ## 6. Servers are identified by a stable id
 
-A widget stores the server's id, see [watch.md](watch.md) decision 4. Loadpoints are addressed by their 1-based index, as in the evcc API.
+A widget stores the server's id, see [watch.md](watch.md#servers-have-a-stable-id). Loadpoints are addressed by their 1-based index, as in the evcc API.
 
 Why: widgets first stored the server's position in the app's list, so deleting a server could point a widget at a different one. The widget's own configuration is stored by the system and cannot be migrated by the app. Servers that existed before ids were introduced therefore keep their former position as id, and already placed widgets continue to resolve.
 
