@@ -145,7 +145,7 @@ struct ForecastChart: View {
         AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [2, 3]))
         AxisValueLabel(anchor: .top) {
           if let d = value.as(Date.self) {
-            Text(Fmt.weekday(d))
+            Text(Fmt.weekday(d, window.timeZone))
           }
         }
       }
@@ -177,7 +177,7 @@ struct SolarCard: View {
       CardHeader(palette: p, type: .solar,
                  value: power.value, unit: power.unit,
                  sub: L.t("widget.now"))
-      ForecastChart(points: vm.points, kind: .area, palette: p, window: ForecastWindow.bounds())
+      ForecastChart(points: vm.points, kind: .area, palette: p, window: vm.window)
       CardFooter(
         left: Text("\(Format.fmtWh(vm.todayRemainingWh, .auto)) ").bold().foregroundColor(p.headline)
           + Text(L.t("widget.solar.remaining")),
@@ -209,7 +209,7 @@ struct SeriesCard: View {
     let p = Palette.make(type, scheme)
     VStack(spacing: 4) {
       CardHeader(palette: p, type: type, value: headline.value, unit: headline.unit, sub: L.t("widget.now"))
-      ForecastChart(points: vm.points, kind: type == .co2 ? .step : .stepArea, palette: p, window: ForecastWindow.bounds())
+      ForecastChart(points: vm.points, kind: type == .co2 ? .step : .stepArea, palette: p, window: vm.window)
       CardFooter(
         left: Text("\(num(vm.minV))–\(num(vm.maxV)) ").bold().foregroundColor(p.headline) + Text(unit),
         right: Text("ø ") + Text("\(num(vm.avg)) \(unit)").bold().foregroundColor(.primary))
