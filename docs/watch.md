@@ -30,7 +30,7 @@ Why: React Native does not run on either watch. Reusing the widget layer keeps s
 
 The watchOS app and its complications require watchOS 26. Watches that cannot run it are not supported.
 
-Why: from watchOS 26 on, complications are configured in the watch face editor like iOS widgets, so the per-instance configuration works with the same code as the iOS widgets. Older versions have no such editor and would need a second path with pre-built presets per server and loadpoint.
+Why: the app is built and tested on watchOS 26 and later only. The first reason, complication settings in the watch face editor, is gone since the picker offers presets. Whether to lower the minimum is open.
 
 ### Wear OS ships through Google Play only
 
@@ -56,7 +56,7 @@ Why: widgets, complications, sync and deep links all hold a server reference. A 
 
 ### Server switcher only with several servers
 
-With more than one synced server, a list button beside the overview title opens the server list. Picking a server returns to its overview. The list points to the phone app for adding servers. There is no swipe gesture for switching servers.
+With more than one synced server, the overview shows the server name and a list button that opens the server list. Neither shows on the other pages or with a single server. Picking a server returns to its overview. The list points to the phone app for adding servers. There is no swipe gesture for switching servers.
 
 Why: most users have one server and should never see a picker. Switching is rare, and a sideways swipe for it would collide with the forecast paging and the system's back gesture, and could change the house being shown by accident.
 
@@ -64,22 +64,23 @@ Why: most users have one server and should never see a picker. Switching is rare
 
 ### One vertical list of pages
 
-The app is a single vertical sequence: overview, one page per loadpoint (connected first), forecast. It is moved with the crown or by swiping, and always opens on the overview.
+The app is a single vertical sequence: overview, one page per loadpoint (connected first), forecast. It is moved with the crown or by swiping, and always opens on the overview. Tapping the chargers or heaters row on the overview jumps to the first page of that kind.
 
 Why: one axis driven by the crown is what both platforms expect. The overview is the obvious place to start; the forecast is also reachable directly from its Smart Stack widget or tile.
 
-### Overview: energy flow bar plus rows
+### Overview: one row per value
 
-The overview shows the energy flow bar from the web UI on top, then one row per value in a fixed order: production, battery, grid, consumption, chargers, heaters. Each row is icon, name and power, with the power right-aligned. In the battery row the charge level is the main value at the right edge, with the power as a smaller value before it. Chargers and heaters are always one summed row each, also with a single device, and always show power rather than a status. Rows for things the site does not have are left out, rows at 0 W turn grey. On Wear OS the rows that do not fit the round screen follow on scroll.
+The overview shows one row per value in a fixed order: production, battery, grid, then after a divider consumption, chargers, heaters. Each row is icon, name and power, with the power right-aligned. There is no energy flow bar. In the battery row the power is the main value like in every other row, with the charge level as a smaller, grey value before it. Chargers and heaters are always one summed row each, also with a single device, and always show power rather than a status; their label is singular with one device and plural otherwise, as in the web UI. The chargers row uses the default vehicle icon. Rows for things the site does not have are left out, rows at 0 W turn grey. The grid icon is yellow only while exporting. On Wear OS the rows that do not fit the round screen follow on scroll.
 
-Why: the bar is what makes the screen recognisable as evcc. Rows keep every value next to its name and survive long translations. Summed rows match the web UI's energy flow and keep the overview the same height however many loadpoints exist; the individual loadpoints follow as their own pages. For the battery, the charge level is the value people look for.
+Why: rows keep every value next to its name and survive long translations. Summed rows match the web UI's energy flow and keep the overview the same height however many loadpoints exist; the individual loadpoints follow as their own pages. With the battery's power as its main value, all power values sit in one column.
 
 ### Loadpoint page fits without scrolling
 
-A loadpoint page shows status, charge level, power, remaining time and vehicle together with the mode switch, on one screen. On watchOS the values are on the left and the modes stacked on the right. On Wear OS the charge level runs along the edge of the screen, with the values centred and the modes below.
+A loadpoint page shows status, charge level, power and vehicle together with the mode switch, on one screen. The loadpoint name is the page title beside the clock. The remaining time is left out. The page scrolls only when its content does not fit, with a small watch and large text. On watchOS the values are on the left and the modes stacked on the right. On Wear OS the charge level runs along the edge of the screen, with the values centred and the modes below.
 
 - Heaters show the temperature instead of the charge level, in orange, with their own mode names.
 - Without a known charge level or limit, the page shows the charged energy. While charging, the bar is fully striped, as in the web UI.
+- While charging, the stripes of the bar move, as in the web UI.
 
 Why: status and mode belong together, and the mode must be reachable without scrolling.
 
@@ -114,11 +115,19 @@ Loadpoint, home battery, solar and grid are separate complications rather than o
 
 Complications are not live, see [widgets.md](widgets.md) decision 3. They lead with slow-moving values (charge level, status) and have states for not set up, stale, disconnected and no charge level. On tinted watch faces gauges, arrows and icons carry the meaning, not colour.
 
-### Configured per instance, with automatic defaults
+### Loadpoint complication
 
-Each complication has a server setting, the loadpoint complication also a loadpoint setting. Both default to "Automatic": the phone's active server, and the first loadpoint that is charging, otherwise connected, otherwise the first. A named server or loadpoint stays put. The loadpoint list comes from the chosen server, disabled loadpoints are left out.
+The loadpoint complication comes in every form the watch face offers: circular, corner, rectangular and inline. A tap opens the app on that server and loadpoint. A bolt marks charging and is absent otherwise; the circular form shows a vehicle or heater symbol in its place when idle. The inline form puts the numbers before the name.
 
-Configuration uses the platform's own UI: the watch face editor on watchOS, a configuration activity on Wear OS, saved per slot. On Wear OS the server step is skipped when only one server exists.
+Why: these are fixed symbols rather than the loadpoint's own icon, because evcc's icon list is configurable and the watch would have to mirror it. The system cuts the inline form at the end, so the name has to come last.
+
+### Picked per server and loadpoint
+
+On watchOS the complication picker lists one loadpoint complication per server and loadpoint, each rendered with that loadpoint's current values and named "Loadpoint · Server" (the server only with several servers). There are no separate settings and no "Automatic" option, a complication always names what it shows. Disabled loadpoints are left out. The other complications are offered once per server. While no server is known, the picker shows a fixed example: a vehicle with its charge level, charging.
+
+Why: picking a rendered example is quicker than filling in two settings. The list is built from what the watch app last saw, so a server has to be opened on the watch once before its loadpoints are offered.
+
+On Wear OS a configuration activity offers server and loadpoint, saved per slot. The server step is skipped when only one server exists.
 
 Why: most users have one server and one or two loadpoints and should never see a picker. Users with several can pin a complication to a specific server and loadpoint.
 
@@ -138,7 +147,7 @@ Why: the public Tiles API has no per-instance configuration (each tile can be ad
 
 ### Units per value, direction as an arrow
 
-Each power value picks its own unit: W below 1000 W, kW from there. Direction is an arrow attached to the power, never a sign: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import. The grid is always labelled "Grid", not "Grid import" or "Grid export".
+Each power value picks its own unit, following the web UI's formatter: W below 1000 W, kW from there, and zero as 0.0 kW. Direction is an arrow attached to the power, never a sign: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import. The grid is always labelled "Grid", not "Grid import" or "Grid export".
 
 Why: there is no room for a second label or a legend, a minus sign is easy to miss at this size, and tinted watch faces remove the colours that carry direction in the web UI. Per-value units differ from the web UI's energy flow, which uses one unit for all rows; on the watch a small value next to a large one would otherwise read as "0.3 kW".
 
@@ -151,4 +160,6 @@ Why: translations and user-chosen names vary in length and cannot be designed fo
 ## Open
 
 - **Mode switch on Wear OS**: three modes side by side do not fit longer translations. Stacking them as on watchOS is the likely answer.
+- **Minimum watchOS**: 26 was chosen for complication settings in the watch face editor, which the presets replaced. A lower minimum is possible but untested.
+- **Icons**: evcc's own icons, the system's symbols, or a mix. The watchOS app currently uses evcc's icons for production, battery and grid and system symbols for consumption, chargers and heaters.
 - **Sizes and text lengths**: German and other long translations beyond the examples checked, smaller watch sizes, always-on display.
