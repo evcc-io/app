@@ -105,7 +105,8 @@ struct LoadpointCard: View {
         .lineLimit(1).minimumScaleFactor(0.6)
       if let fill = vm.fill {
         ProgressBar(fill: fill, color: connected ? barColor : .bsGrayMedium,
-                    striped: vm.status.active, stripe: barStripe, scheme: scheme)
+                    striped: vm.status.active, stripe: barStripe,
+                    track: scheme == .dark ? .bsGrayDeep : .progressTrackLight)
           .padding(.top, 6)
       }
 
@@ -175,48 +176,6 @@ struct LoadpointCard: View {
         .background(selected ? AnyShapeStyle(.primary)
                              : AnyShapeStyle((scheme == .dark ? Color.modeBgDark : Color.modeBgLight)),
                     in: shape)
-    }
-  }
-}
-
-struct ProgressBar: View {
-  let fill: Double
-  let color: Color
-  let striped: Bool
-  let stripe: Color
-  let scheme: ColorScheme
-
-  var body: some View {
-    GeometryReader { geo in
-      ZStack(alignment: .leading) {
-        Capsule().fill(scheme == .dark ? Color.bsGrayDeep : Color.progressTrackLight)
-        fillView
-          .frame(width: max(0, min(1, fill)) * geo.size.width)
-          .clipShape(Capsule())
-      }
-    }
-    .frame(height: 6)
-  }
-
-  @ViewBuilder private var fillView: some View {
-    if striped {
-      Canvas { ctx, size in
-        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(color))
-        let band: CGFloat = 5
-        var x = -size.height
-        while x < size.width {
-          var p = Path()
-          p.move(to: CGPoint(x: x, y: size.height))
-          p.addLine(to: CGPoint(x: x + size.height, y: 0))
-          p.addLine(to: CGPoint(x: x + size.height + band, y: 0))
-          p.addLine(to: CGPoint(x: x + band, y: size.height))
-          p.closeSubpath()
-          ctx.fill(p, with: .color(stripe))
-          x += band * 2
-        }
-      }
-    } else {
-      Rectangle().fill(color)
     }
   }
 }

@@ -75,6 +75,9 @@ struct LoadpointVM {
   let currentMode: ModeItem?
   let modes: [ModeItem]
   let alwaysChargeActive: Bool
+  let alwaysChargePossible: Bool
+  /// Server from before the smart-mode redesign (off/pv/minpv/now).
+  let legacyModes: Bool
 
   static func build(from lp: Loadpoint) -> LoadpointVM {
     let heating = lp.chargerFeatureHeating == true
@@ -151,7 +154,9 @@ struct LoadpointVM {
       power: splitValueUnit(Format.fmtW(lp.chargePower ?? 0, .auto)),
       currentMode: ChargeMode(rawValue: lp.mode ?? "").map(item),
       modes: modeList.map(item),
-      alwaysChargeActive: lp.alwaysCharge == "on" || lp.alwaysCharge == "once")
+      alwaysChargeActive: lp.alwaysCharge == "on" || lp.alwaysCharge == "once",
+      alwaysChargePossible: smartModeServer && !switchDevice,
+      legacyModes: !smartModeServer)
   }
 }
 
