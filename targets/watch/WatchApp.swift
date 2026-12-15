@@ -28,13 +28,15 @@ struct ContentView: View {
     "\(servers.selected?.id ?? "")|\(servers.selected?.url ?? "")|\(scenePhase == .active)"
   }
 
+  // Server name and switcher: overview only, and only with several servers.
+  private var severalServers: Bool { servers.servers.count > 1 }
+
   var body: some View {
     NavigationStack {
       if let server = servers.selected {
         pages(server)
-          .navigationTitle(server.displayTitle)
           .toolbar {
-            if servers.servers.count > 1 {
+            if severalServers && page == Self.overviewPage {
               ToolbarItem(placement: .topBarLeading) {
                 Button {
                   showServers = true
@@ -88,6 +90,7 @@ struct ContentView: View {
   private func pages(_ server: StoredServer) -> some View {
     TabView(selection: $page) {
       OverviewPage(model: model)
+        .navigationTitle(severalServers ? server.displayTitle : "")
         .tag(Self.overviewPage)
       ForEach(connectedFirst, id: \.offset) { index, lp in
         LoadpointPage(model: model, server: server, index: index, loadpoint: lp)
