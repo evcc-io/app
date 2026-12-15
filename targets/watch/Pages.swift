@@ -185,9 +185,6 @@ struct LoadpointPage: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 6) {
-        Text(headline)
-          .font(.headline)
-          .lineLimit(1)
         HStack(alignment: .firstTextBaseline, spacing: 4) {
           Circle()
             .fill(vm.status.active ? accent : Color.bsGrayMedium)
@@ -207,6 +204,14 @@ struct LoadpointPage: View {
         }
         .padding(.top, 4)
         StaleFooter(model: model)
+      }
+    }
+    // Scrolls only when the content does not fit (small watch, large text).
+    .scrollBounceBehavior(.basedOnSize)
+    // As a navigation title the system would put the name under the clock.
+    .toolbar {
+      ToolbarItem(placement: .topBarLeading) {
+        Text(headline).font(.headline).lineLimit(1)
       }
     }
     .opacity(model.unreachable ? 0.5 : 1)
