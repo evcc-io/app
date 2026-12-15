@@ -28,8 +28,11 @@ final class SiteModel: ObservableObject {
   @Published private(set) var pendingModes: [Int: String] = [:]
   @Published var modeFailed = false
 
+  /// The server rejected the credentials, as opposed to not answering.
+  var authFailed: Bool { unreachable && errorDetail == "HTTP 401" }
+
   private var serverId: String?
-  private var reloadedComplications = false
+  private var complicationKey: String?
   private static let interval: Duration = .seconds(10)
 
   func poll(_ server: StoredServer) async {
@@ -53,30 +56,43 @@ final class SiteModel: ObservableObject {
       lastUpdate = Date()
       unreachable = false
       Self.cache(s, server.id)
-      if !reloadedComplications {
-        reloadedComplications = true
+      // Complications show mode and status: reload them when either changes.
+      let key = (s.loadpoints ?? [])
+        .map { "\($0.mode ?? "")\($0.charging == true)\($0.connected == true)\($0.enabled == true)" }
+        .joined(separator: "|")
+      if key != complicationKey {
+        complicationKey = key
         WidgetCenter.shared.reloadAllTimelines()
       }
     case .noData, .failure:
-      guard server.id == serverId else { return }
+      // A poll cancelled by the wrist going down is not an outage.
+      guard !Task.isCancelled, server.id == serverId else { return }
       unreachable = true
-      errorDetail = FetchDiagnostics.shared.get(server.url) ?? "no data"
+      // Requests pause after a failure: the pause itself says nothing new.
+      let detail = FetchDiagnostics.shared.get(server.url)
+      if detail != "backoff" { errorDetail = detail ?? "no data" }
     }
   }
 
   /// Optimistic: shows the new mode right away, reverts on failure.
   func setMode(_ server: StoredServer, lp index: Int, mode: String) async {
     pendingModes[index] = mode
-    let ok = await ApiClient.post(server, path: "/api/loadpoints/\(index + 1)/mode/\(mode)")
-    if ok {
+    await post(server, "/api/loadpoints/\(index + 1)/mode/\(mode)")
+    pendingModes[index] = nil
+  }
+
+  func setAlwaysCharge(_ server: StoredServer, lp index: Int, on: Bool) async {
+    await post(server, "/api/loadpoints/\(index + 1)/alwayscharge/\(on ? "on" : "off")")
+  }
+
+  private func post(_ server: StoredServer, _ path: String) async {
+    if await ApiClient.post(server, path: path) {
       WKInterfaceDevice.current().play(.success)
       await refresh(server)
-      WidgetCenter.shared.reloadAllTimelines()
     } else {
       WKInterfaceDevice.current().play(.failure)
       modeFailed = true
     }
-    pendingModes[index] = nil
   }
 
   private static func cacheKey(_ id: String) -> String { "site.\(id)" }
@@ -84,8 +100,6 @@ final class SiteModel: ObservableObject {
   private static func cache(_ s: SiteState, _ id: String) {
     UserDefaults.standard.set(try? JSONEncoder().encode(s), forKey: cacheKey(id))
     UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: cacheKey(id) + ".at")
-    let titles = (s.loadpoints ?? []).active.map { (index: $0.offset + 1, title: LoadpointVM.build(from: $0.element).title) }
-    LoadpointTitles.set(titles, serverId: id)
   }
 
   private static func cached(_ id: String) -> (SiteState?, Date?) {

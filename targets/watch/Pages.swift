@@ -8,19 +8,25 @@ struct OverviewPage: View {
     Group {
       if let s = model.state {
         ScrollView {
-          VStack(spacing: 6) {
-            FlowRow(symbol: "sun.max.fill", color: .evccDarkGreen,
+          VStack(spacing: 0) {
+            FlowRow(icon: "sun", color: .evccDarkGreen,
                     label: L.t("watch.flow.pv"), watts: s.pvPower ?? 0)
             if let soc = s.batterySoc {
               batteryRow(soc: soc, watts: s.batteryPower ?? 0)
             }
             gridRow(s.gridPower ?? 0)
-            FlowRow(symbol: "house.fill", color: .bsGrayMedium,
-                    label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
+            Divider()
+            FlowRow(icon: "house.fill", symbol: true, label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
+            loadpointsRow(s, heating: false)
+            loadpointsRow(s, heating: true)
             StaleFooter(model: model)
           }
+          // Keeps the right-aligned values clear of the page indicator.
+          .padding(.trailing, 8)
         }
         .opacity(model.unreachable ? 0.5 : 1)
+      } else if model.authFailed {
+        MessagePage(symbol: "lock", title: L.t("watch.auth.title"), message: L.t("watch.auth.body"))
       } else if model.unreachable {
         MessagePage(symbol: "wifi.slash", title: L.t("widget.unreachable.title"),
                     message: L.t("widget.unreachable.body"), detail: model.errorDetail)
@@ -34,54 +40,109 @@ struct OverviewPage: View {
   // evcc: positive grid power = import, positive battery power = discharge.
   private func gridRow(_ watts: Double) -> some View {
     let export = watts < 0
-    return FlowRow(symbol: export ? "arrow.up.right" : "arrow.down.left",
-                   color: export ? .evccYellow : .bsGrayMedium,
-                   label: L.t(export ? "watch.flow.gridExport" : "watch.flow.gridImport"),
-                   watts: abs(watts))
+    return FlowRow(icon: "powersupply",
+                   color: export ? .evccYellow : .primary,
+                   label: L.t("watch.flow.grid"), watts: abs(watts),
+                   arrow: watts == 0 ? nil : export ? "↓" : "↑",
+                   spoken: watts == 0 ? nil : L.t(export ? "watch.flow.gridExport" : "watch.flow.gridImport"))
   }
 
-  private func batteryRow(soc: Double, watts: Double) -> some View {
-    let label: String
-    if watts > 50 { label = L.t("watch.flow.batteryDischarge") }
-    else if watts < -50 { label = L.t("watch.flow.batteryCharge") }
-    else { label = L.t("watch.flow.battery") }
-    return FlowRow(symbol: batterySymbol(soc), color: .evccDarkGreen, label: label,
-                   watts: abs(watts), chargeLevel: "\(Format.fmtNumber(soc, 0)) %")
-  }
-
-  private func batterySymbol(_ soc: Double) -> String {
-    switch soc {
-    case ..<13: return "battery.0percent"
-    case ..<38: return "battery.25percent"
-    case ..<63: return "battery.50percent"
-    case ..<88: return "battery.75percent"
-    default: return "battery.100percent"
+  // Chargers and heaters are one summed row each, left out when the site has none.
+  @ViewBuilder
+  private func loadpointsRow(_ s: SiteState, heating: Bool) -> some View {
+    let lps = (s.loadpoints ?? []).active.map { $0.element }
+      .filter { ($0.chargerFeatureHeating == true) == heating }
+    if !lps.isEmpty {
+      FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
+              label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
+              watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
     }
+  }
+
+  // Below 50 W the battery counts as idle.
+  private func batteryRow(soc: Double, watts: Double) -> some View {
+    let charge = watts < -50
+    let discharge = watts > 50
+    return FlowRow(icon: "battery", color: .evccDarkerGreen, label: L.t("watch.flow.battery"),
+                   watts: abs(watts), soc: soc,
+                   arrow: charge ? "↑" : discharge ? "↓" : nil,
+                   spoken: charge ? L.t("watch.flow.batteryCharge")
+                     : discharge ? L.t("watch.flow.batteryDischarge") : nil)
+  }
+}
+
+/// Energy flow icon of the web UI. The battery outline is filled to its charge level.
+struct FlowIcon: View {
+  let name: String
+  // Sources keep evcc icons (SF Symbols has no pylon), consumers use SF Symbols.
+  var symbol = false
+  var soc: Double? = nil
+
+  var body: some View {
+    Group {
+      if symbol {
+        Image(systemName: name).font(.system(size: 12, weight: .semibold))
+      } else {
+        Image(decorative: name)
+          .resizable()
+          .scaledToFit()
+          .overlay {
+            if let soc {
+              // Same geometry as the web UI's battery icon, on its 48 unit grid.
+              GeometryReader { geo in
+                let unit = geo.size.width / 48
+                let height = min(max(soc, 0), 100) * 0.22 * unit
+                Rectangle()
+                  .frame(width: 12 * unit, height: height)
+                  .position(x: 24 * unit, y: 38 * unit - height / 2)
+              }
+            }
+          }
+          .frame(width: 17, height: 17)
+      }
+    }
+    .frame(width: 18, height: 14)
   }
 }
 
 struct FlowRow: View {
-  let symbol: String
-  let color: Color
+  let icon: String
+  var symbol = false
+  // Sources carry their energy color, consumers stay neutral.
+  var color: Color = .primary
   let label: String
   let watts: Double
-  var chargeLevel: String? = nil
+  var soc: Double? = nil
+  // Direction of the power. VoiceOver reads `spoken` in place of label and arrow.
+  var arrow: String? = nil
+  var spoken: String? = nil
 
+  // Rows at 0 W turn grey, icon included.
+  private var idle: Bool { watts == 0 }
+
+  private var power: some View {
+    let value = Format.fmtW(watts, .auto)
+    return Text([arrow, value].compactMap { $0 }.joined(separator: " "))
+      .accessibilityLabel(value)
+  }
+
+  // One line: the name gives way, the values never do.
   var body: some View {
-    HStack(spacing: 4) {
-      Image(systemName: symbol)
-        .foregroundStyle(watts == 0 ? Color.secondary : color)
-        .frame(width: 20)
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      FlowIcon(name: icon, symbol: symbol, soc: soc)
+        .foregroundStyle(idle ? Color.secondary : color)
+        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
       Text(label)
-        .font(.footnote)
+        .font(.footnote.weight(.medium))
         .lineLimit(1)
-      Spacer(minLength: 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityLabel(spoken ?? label)
       HStack(alignment: .firstTextBaseline, spacing: 4) {
-        Text(Format.fmtW(watts, .auto))
-          .font(chargeLevel == nil ? .body : .caption2)
-          .foregroundStyle(chargeLevel == nil && watts != 0 ? Color.primary : Color.secondary)
-        if let chargeLevel {
-          Text(chargeLevel).font(.body.bold())
+        if let soc {
+          power.font(.caption2).foregroundStyle(.secondary)
+          Text("\(Format.fmtNumber(soc, 0)) %").font(.body.bold())
+        } else {
+          power.font(.body)
         }
       }
       .monospacedDigit()
@@ -89,7 +150,8 @@ struct FlowRow: View {
       .minimumScaleFactor(0.75)
       .layoutPriority(1)
     }
-    .foregroundStyle(watts == 0 ? Color.secondary : Color.primary)
+    .frame(minHeight: 27)
+    .foregroundStyle(idle ? Color.secondary : Color.primary)
     .accessibilityElement(children: .combine)
   }
 }
@@ -121,7 +183,7 @@ struct LoadpointPage: View {
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 6) {
         Text(headline)
           .font(.headline)
           .lineLimit(1)
@@ -133,13 +195,16 @@ struct LoadpointPage: View {
           Text(L.t(vm.statusKey))
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1)
         }
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .top, spacing: 8) {
           summary.frame(maxWidth: .infinity, alignment: .leading)
-          modeColumn.frame(maxWidth: .infinity)
+          Group {
+            if vm.legacyModes { legacyHint } else { modeColumn }
+          }
+          .frame(maxWidth: .infinity)
         }
+        .padding(.top, 4)
         StaleFooter(model: model)
       }
     }
@@ -148,7 +213,7 @@ struct LoadpointPage: View {
   }
 
   private var summary: some View {
-    VStack(alignment: .leading, spacing: 3) {
+    VStack(alignment: .leading, spacing: 5) {
       HStack(alignment: .firstTextBaseline, spacing: 2) {
         Text(vm.metricValue)
           .font(.system(size: 30, weight: .semibold, design: .rounded))
@@ -158,7 +223,9 @@ struct LoadpointPage: View {
         Text(vm.metricUnit).font(.footnote).foregroundStyle(.secondary)
       }
       if let fill = vm.fill {
-        ProgressView(value: fill).tint(accent)
+        ProgressBar(fill: fill, color: accent, striped: vm.status.active,
+                    stripe: vm.heating ? .orangeStripe : .evccDarkerGreen,
+                    track: accent.opacity(0.3), animated: true)
       }
       if vm.status.active {
         Text("\(vm.power.value) \(vm.power.unit)")
@@ -175,22 +242,43 @@ struct LoadpointPage: View {
     }
   }
 
+  // Servers from before the smart-mode redesign are read-only on the watch.
+  private var legacyHint: some View {
+    VStack(spacing: 6) {
+      Image(systemName: "arrow.up.circle").font(.title3)
+      Text(L.t("watch.legacyHint")).font(.footnote).multilineTextAlignment(.center)
+    }
+    .foregroundStyle(.secondary)
+    .padding(.top, 8)
+  }
+
   // Opaque gray: a translucent fill picks up the tinted page background.
   private var modeColumn: some View {
-    VStack(spacing: 3) {
+    VStack(spacing: 6) {
       ForEach(vm.modes, id: \.rawValue) { mode in
         let selected = mode.rawValue == currentMode
+        // Always charge belongs to Smart: tapping the selected Smart toggles it.
+        let smart = mode.rawValue == ChargeMode.smart.rawValue && vm.alwaysChargePossible
         Button {
-          Task { await model.setMode(server, lp: index, mode: mode.rawValue) }
+          Task {
+            if selected && smart {
+              await model.setAlwaysCharge(server, lp: index, on: !vm.alwaysChargeActive)
+            } else {
+              await model.setMode(server, lp: index, mode: mode.rawValue)
+            }
+          }
         } label: {
-          Text(L.t(mode.labelKey))
-            .font(.footnote.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
-            .foregroundStyle(selected ? Color.onGreen : Color.primary)
-            .background(selected ? accent : Color(white: 0.22), in: Capsule())
+          HStack(spacing: 3) {
+            Text(L.t(mode.labelKey)).lineLimit(1).minimumScaleFactor(0.7)
+            if selected && smart && vm.alwaysChargeActive {
+              Text("∞").fixedSize().accessibilityLabel(L.t("watch.alwaysCharge"))
+            }
+          }
+          .font(.footnote.weight(.semibold))
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 8)
+          .foregroundStyle(selected ? Color.onGreen : Color.primary)
+          .background(selected ? accent : Color(white: 0.22), in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(model.unreachable)
@@ -208,7 +296,9 @@ struct StaleFooter: View {
       Label {
         VStack(alignment: .leading) {
           Text(at, style: .relative)
-          if let detail = model.errorDetail {
+          if model.authFailed {
+            Text(L.t("watch.auth.title")).font(.caption2)
+          } else if let detail = model.errorDetail {
             Text(detail).font(.caption2).foregroundStyle(.tertiary)
           }
         }

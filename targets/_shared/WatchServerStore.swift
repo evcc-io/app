@@ -68,23 +68,4 @@ enum WatchServerStore {
     return servers().first { $0.id == id }
   }
 }
-
-/// Loadpoint names per server, written by the watch app so the complication can
-/// offer them as configurations (`recommendations()` must not fetch).
-enum LoadpointTitles {
-  private static var defaults: UserDefaults? { UserDefaults(suiteName: "group.io.evcc.app") }
-
-  /// Sorted by the 1-based API index, which has gaps where loadpoints are disabled.
-  static func get(_ serverId: String) -> [(index: Int, title: String)] {
-    let stored = defaults?.dictionary(forKey: "loadpointTitles.\(serverId)") as? [String: String] ?? [:]
-    return stored
-      .compactMap { key, title in Int(key).map { (index: $0, title: title) } }
-      .sorted { $0.index < $1.index }
-  }
-
-  static func set(_ titles: [(index: Int, title: String)], serverId: String) {
-    let stored = Dictionary(uniqueKeysWithValues: titles.map { (String($0.index), $0.title) })
-    defaults?.set(stored, forKey: "loadpointTitles.\(serverId)")
-  }
-}
 #endif

@@ -68,14 +68,24 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   // Apple Watch: energy flow labels from evcc, the rest from this app
   "watch.flow.pv": { repo: "evcc", key: "main.energyflow.pvProduction" },
   "watch.flow.home": { repo: "evcc", key: "main.energyflow.homePower" },
+  "watch.flow.grid": { repo: "evcc", key: "energy.sources.grid" },
   "watch.flow.gridImport": { repo: "evcc", key: "main.energyflow.gridImport" },
   "watch.flow.gridExport": { repo: "evcc", key: "main.energyflow.pvExport" },
   "watch.flow.battery": { repo: "evcc", key: "main.energyflow.battery" },
+  "watch.flow.loadpoints": { repo: "evcc", key: "main.energyflow.loadpoints" },
+  "watch.flow.heaters": { repo: "evcc", key: "main.energyflow.heaters" },
   "watch.flow.batteryCharge": { repo: "evcc", key: "main.energyflow.batteryCharge" },
   "watch.flow.batteryDischarge": { repo: "evcc", key: "main.energyflow.batteryDischarge" },
   "watch.empty.title": { repo: "app", key: "watch.empty.title" },
   "watch.empty.body": { repo: "app", key: "watch.empty.body" },
   "watch.modeFailed": { repo: "app", key: "watch.modeFailed" },
+  "watch.auth.title": { repo: "app", key: "connection.auth.title" },
+  "watch.auth.body": { repo: "app", key: "watch.auth.body" },
+  "watch.legacyHint": { repo: "app", key: "watch.legacyHint" },
+  "watch.alwaysCharge": { repo: "evcc", key: "main.alwaysCharge.label" },
+  "watch.config.automatic": { repo: "app", key: "watch.config.automatic" },
+  "watch.config.automaticServer": { repo: "app", key: "watch.config.automaticServer" },
+  "watch.config.automaticLoadpoint": { repo: "app", key: "watch.config.automaticLoadpoint" },
 };
 
 // Labels for legacy servers (pre smart-mode redesign). evcc removed

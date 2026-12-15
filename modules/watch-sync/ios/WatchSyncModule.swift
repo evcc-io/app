@@ -40,7 +40,8 @@ final class WatchSyncSession: NSObject, WCSessionDelegate {
   }
 
   /// watchOS can't resolve Bonjour `.local` names (as found by discovery), so
-  /// resolve them here and pass the IP along as `fallbackUrl`.
+  /// resolve them here and pass the IP along as `fallbackUrl`. Away from home the
+  /// name doesn't resolve: the last known IP is sent instead of none.
   private static func addFallbackUrls(_ json: String) -> String {
     guard let data = json.data(using: .utf8),
           var list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]]
@@ -48,9 +49,11 @@ final class WatchSyncSession: NSObject, WCSessionDelegate {
     for i in list.indices {
       guard let url = list[i]["url"] as? String,
             var comps = URLComponents(string: url),
-            let host = comps.host, host.lowercased().hasSuffix(".local"),
-            let ip = resolve(host)
+            let host = comps.host?.lowercased(), host.hasSuffix(".local")
       else { continue }
+      let key = "watchsync.ip.\(host)"
+      guard let ip = resolve(host) ?? UserDefaults.standard.string(forKey: key) else { continue }
+      UserDefaults.standard.set(ip, forKey: key)
       comps.host = ip.contains(":") ? "[\(ip)]" : ip
       list[i]["fallbackUrl"] = comps.string
     }
