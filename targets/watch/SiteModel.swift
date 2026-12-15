@@ -1,4 +1,5 @@
 import Foundation
+import WatchConnectivity
 import WatchKit
 import WidgetKit
 
@@ -23,50 +24,93 @@ struct SiteState: Codable {
 final class SiteModel: ObservableObject {
   @Published private(set) var state: SiteState?
   @Published private(set) var lastUpdate: Date?
+  @Published private(set) var readOnly = false
   @Published private(set) var unreachable = false
   @Published private(set) var errorDetail: String?
-  @Published private(set) var pendingModes: [Int: String] = [:]
+  struct Change {
+    let mode: String
+    let alwaysCharge: Bool?
+  }
+  @Published private(set) var pending: [Int: Change] = [:]
   @Published var modeFailed = false
 
   /// The server rejected the credentials, as opposed to not answering.
   var authFailed: Bool { unreachable && errorDetail == "HTTP 401" }
 
-  private var serverId: String?
+  @Published private(set) var server: StoredServer?
+  private var session = UUID()
+  private var latestFetch = UUID()
   private var complicationKey: String?
   private static let interval: Duration = .seconds(10)
 
   func poll(_ server: StoredServer) async {
-    if serverId != server.id {
-      serverId = server.id
-      pendingModes = [:]
-      unreachable = false
+    guard !Task.isCancelled else { return }
+    if self.server != server {
+      session = UUID()
+      self.server = server
+      pending = [:]
+      modeFailed = false
+      errorDetail = nil
+      complicationKey = nil
       (state, lastUpdate) = Self.cached(server.id)
     }
+    markStale()
     while !Task.isCancelled {
-      await refresh(server)
+      if pending.isEmpty { await refresh(server) }
       try? await Task.sleep(for: Self.interval)
     }
   }
 
-  func refresh(_ server: StoredServer) async {
-    switch await ApiClient.fetch(server, jq: SiteState.jq, as: SiteState.self) {
-    case .success(let s):
-      guard server.id == serverId else { return }
+  func markStale() {
+    latestFetch = UUID()
+    unreachable = state != nil
+  }
+
+  func canChange(_ server: StoredServer, index: Int) -> Bool {
+    guard self.server == server, !readOnly, !unreachable, pending[index] == nil,
+          let list = state?.loadpoints, list.indices.contains(index) else { return false }
+    return list[index].disabled != true && list[index].alwaysCharge != nil
+  }
+
+  private static func viaPhone(_ server: StoredServer) async -> SiteState? {
+    guard let url = URLComponents(string: server.url), url.user == nil, url.password == nil,
+          server.authRequired == true || url.scheme == "https",
+          WCSession.isSupported(), WCSession.default.activationState == .activated,
+          WCSession.default.isReachable else { return nil }
+    return await withCheckedContinuation { continuation in
+      WCSession.default.sendMessage(["readSite": server.id, "url": server.url]) { reply in
+        let data = reply["site"] as? Data
+        continuation.resume(returning: data.flatMap { try? EvccJSON.decoder.decode(SiteState.self, from: $0) })
+      } errorHandler: { _ in
+        continuation.resume(returning: nil)
+      }
+    }
+  }
+
+  private func refresh(_ server: StoredServer) async {
+    let request = UUID()
+    latestFetch = request
+    let result = await ApiClient.fetch(server, jq: SiteState.jq, as: SiteState.self) {
+      await Self.viaPhone(server)
+    }
+    guard !Task.isCancelled, request == latestFetch else { return }
+    switch result {
+    case .success(let s), .readOnly(let s):
+      if case .readOnly = result { readOnly = true } else { readOnly = false }
       state = s
       lastUpdate = Date()
       unreachable = false
+      errorDetail = nil
       Self.cache(s, server.id)
-      // Complications show mode and status: reload them when either changes.
+      // Refresh the timeline when availability or status changes.
       let key = (s.loadpoints ?? [])
-        .map { "\($0.mode ?? "")\($0.charging == true)\($0.connected == true)\($0.enabled == true)" }
+        .map { "\($0.mode ?? "")\($0.charging == true)\($0.connected == true)\($0.enabled == true)\($0.disabled == true)" }
         .joined(separator: "|")
       if key != complicationKey {
         complicationKey = key
         WidgetCenter.shared.reloadAllTimelines()
       }
     case .noData, .failure:
-      // A poll cancelled by the wrist going down is not an outage.
-      guard !Task.isCancelled, server.id == serverId else { return }
       unreachable = true
       // Requests pause after a failure: the pause itself says nothing new.
       let detail = FetchDiagnostics.shared.get(server.url)
@@ -74,23 +118,20 @@ final class SiteModel: ObservableObject {
     }
   }
 
-  /// Optimistic: shows the new mode right away, reverts on failure.
-  func setMode(_ server: StoredServer, lp index: Int, mode: String) async {
-    pendingModes[index] = mode
-    await post(server, "/api/loadpoints/\(index + 1)/mode/\(mode)")
-    pendingModes[index] = nil
-  }
-
-  func setAlwaysCharge(_ server: StoredServer, lp index: Int, on: Bool) async {
-    await post(server, "/api/loadpoints/\(index + 1)/alwayscharge/\(on ? "on" : "off")")
-  }
-
-  private func post(_ server: StoredServer, _ path: String) async {
-    if await ApiClient.post(server, path: path) {
-      WKInterfaceDevice.current().play(.success)
+  func change(_ server: StoredServer, index: Int, mode: String, alwaysCharge: Bool? = nil) async {
+    guard canChange(server, index: index) else { return }
+    let currentSession = session
+    pending[index] = Change(mode: mode, alwaysCharge: alwaysCharge)
+    defer {
+      if currentSession == session { pending[index] = nil }
+    }
+    let action = alwaysCharge.map { $0 ? "alwayscharge/on" : "alwayscharge/off" } ?? "mode/\(mode)"
+    let ok = await ApiClient.post(server, path: "/api/loadpoints/\(index + 1)/\(action)")
+    guard currentSession == session else { return }
+    WKInterfaceDevice.current().play(ok ? .success : .failure)
+    if ok {
       await refresh(server)
     } else {
-      WKInterfaceDevice.current().play(.failure)
       modeFailed = true
     }
   }

@@ -82,6 +82,7 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   "watch.modeFailed": { repo: "app", key: "watch.modeFailed" },
   "watch.auth.title": { repo: "app", key: "connection.auth.title" },
   "watch.auth.body": { repo: "app", key: "watch.auth.body" },
+  "watch.readOnly": { repo: "app", key: "watch.readOnly" },
   "watch.legacyHint": { repo: "app", key: "watch.legacyHint" },
   "watch.alwaysCharge": { repo: "evcc", key: "main.alwaysCharge.label" },
   "watch.config.automatic": { repo: "app", key: "watch.config.automatic" },
