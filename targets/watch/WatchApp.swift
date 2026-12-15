@@ -89,7 +89,11 @@ struct ContentView: View {
 
   private func pages(_ server: StoredServer) -> some View {
     TabView(selection: $page) {
-      OverviewPage(model: model)
+      OverviewPage(model: model) { heating in
+        // Jumps to the first charger or heater page.
+        let first = connectedFirst.first { ($0.element.chargerFeatureHeating == true) == heating }
+        if let first { withAnimation { page = first.offset } }
+      }
         .navigationTitle(severalServers ? server.displayTitle : "")
         .tag(Self.overviewPage)
       ForEach(connectedFirst, id: \.offset) { index, lp in
