@@ -9,61 +9,22 @@ struct EvccWatchWidgetBundle: WidgetBundle {
   }
 }
 
-/// Configured in the watch face editor (watchOS 26). Unset, empty or 0 means
-/// "Automatic", which is also what an untouched complication shows.
+/// Picked as a preset per server and loadpoint (`recommendations()`). Unset
+/// means the first server and its first loadpoint.
 struct LoadpointComplicationIntent: WidgetConfigurationIntent {
   static var title: LocalizedStringResource = "widget.loadpoint.name"
   static var description = IntentDescription("widget.loadpoint.description")
 
-  @Parameter(title: "widget.config.server", optionsProvider: ServerOptions())
-  var server: String?
+  @Parameter(title: "widget.config.server") var server: String?
+  @Parameter(title: "widget.config.loadpoint") var loadpoint: Int?
 
-  @Parameter(title: "widget.config.loadpoint", optionsProvider: LoadpointOptions())
-  var loadpoint: Int?
-
-  /// The pinned loadpoint as 1-based API index, nil for automatic.
+  /// The chosen loadpoint as 1-based API index, nil for the first one.
   var pinnedLoadpoint: Int? { loadpoint.flatMap { $0 > 0 ? $0 : nil } }
-}
 
-struct ServerOptions: DynamicOptionsProvider {
-  func results() async throws -> IntentItemCollection<String> {
-    let automatic = IntentItem<String>(
-      "", title: "watch.config.automatic", subtitle: "watch.config.automaticServer")
-    return IntentItemCollection(sections: [
-      IntentItemSection(items: [automatic] + WatchServerStore.servers().map { server in
-        IntentItem<String>(
-          server.id,
-          title: LocalizedStringResource(stringLiteral: server.displayTitle),
-          subtitle: LocalizedStringResource(stringLiteral: URL(string: server.url)?.host ?? server.url))
-      })
-    ])
-  }
-}
-
-/// Loadpoints of the chosen server by name, disabled ones left out.
-struct LoadpointOptions: DynamicOptionsProvider {
-  @IntentParameterDependency<LoadpointComplicationIntent>(\.$server)
-  var dependency
-
-  func results() async throws -> IntentItemCollection<Int> {
-    var items = [IntentItem<Int>(
-      0, title: "watch.config.automatic", subtitle: "watch.config.automaticLoadpoint")]
-    guard let server = WatchServerStore.server(id: dependency?.server) else {
-      return IntentItemCollection(sections: [IntentItemSection(items: items)])
-    }
-    switch await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self) {
-    case .success(let lps), .readOnly(let lps):
-      items += lps.active.map { index, lp in
-        let name = lp.title?.trimmingCharacters(in: .whitespaces) ?? ""
-        let vehicle = lp.vehicleTitle?.trimmingCharacters(in: .whitespaces) ?? ""
-        return IntentItem<Int>(
-          index + 1,
-          title: name.isEmpty ? "widget.loadpoint.name" : LocalizedStringResource(stringLiteral: name),
-          subtitle: vehicle.isEmpty ? nil : LocalizedStringResource(stringLiteral: vehicle))
-      }
-    case .failure, .noData: break
-    }
-    return IntentItemCollection(sections: [IntentItemSection(items: items)])
+  init() {}
+  init(server: String, loadpoint: Int) {
+    self.server = server
+    self.loadpoint = loadpoint
   }
 }
 
@@ -78,6 +39,18 @@ struct ComplicationEntry: TimelineEntry {
   let state: ComplicationState
   // Opens the watch app on this server and loadpoint.
   var url: URL? = nil
+
+  /// Picker preview while no server is known: a car charging, the common case.
+  static var sample: ComplicationEntry {
+    let json: [String: Any] = [
+      "title": L.t("widget.loadpoint.name"), "vehicleSoc": 62, "chargePower": 7400,
+      "charging": true, "connected": true, "enabled": true, "mode": "smart",
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: json),
+          let lp = try? JSONDecoder().decode(Loadpoint.self, from: data)
+    else { return ComplicationEntry(date: .now, state: .notConfigured) }
+    return ComplicationEntry(date: .now, state: .loadpoint(LoadpointVM.build(from: lp), stale: false))
+  }
 }
 
 /// The loadpoint a complication showed last, with its 1-based API index.
@@ -85,43 +58,46 @@ struct ShownLoadpoint: Codable {
   let index: Int
   let loadpoint: Loadpoint
 
-  /// Automatic: the first one charging, otherwise connected, otherwise the first.
   static func select(_ loadpoints: [Loadpoint], pinned: Int?) -> ShownLoadpoint? {
-    if let pinned {
-      guard pinned > 0, loadpoints.indices.contains(pinned - 1),
-            loadpoints[pinned - 1].disabled != true else { return nil }
-      return ShownLoadpoint(index: pinned, loadpoint: loadpoints[pinned - 1])
+    guard let pinned else {
+      return loadpoints.active.first.map { ShownLoadpoint(index: $0.offset + 1, loadpoint: $0.element) }
     }
-    let active = loadpoints.active
-    let pick = active.first { $0.element.charging == true }
-      ?? active.first { $0.element.connected == true }
-      ?? active.first
-    return pick.map { ShownLoadpoint(index: $0.offset + 1, loadpoint: $0.element) }
+    guard pinned > 0, loadpoints.indices.contains(pinned - 1),
+          loadpoints[pinned - 1].disabled != true else { return nil }
+    return ShownLoadpoint(index: pinned, loadpoint: loadpoints[pinned - 1])
   }
 }
 
 struct ComplicationProvider: AppIntentTimelineProvider {
-  func placeholder(in context: Context) -> ComplicationEntry {
-    ComplicationEntry(date: .now, state: .notConfigured)
-  }
+  func placeholder(in context: Context) -> ComplicationEntry { .sample }
 
   func snapshot(for configuration: LoadpointComplicationIntent, in context: Context) async -> ComplicationEntry {
-    await load(configuration)
+    context.isPreview && configuration.server == nil ? .sample : await load(configuration)
   }
 
   func timeline(for configuration: LoadpointComplicationIntent, in context: Context) async -> Timeline<ComplicationEntry> {
     Timeline(entries: [await load(configuration)], policy: .after(.now.addingTimeInterval(15 * 60)))
   }
 
-  // No presets: the watch face editor offers the settings.
-  func recommendations() -> [AppIntentRecommendation<LoadpointComplicationIntent>] { [] }
+  // One preset per server and loadpoint, named as the watch app last saw them.
+  func recommendations() -> [AppIntentRecommendation<LoadpointComplicationIntent>] {
+    let servers = WatchServerStore.servers()
+    return servers.flatMap { server in
+      LoadpointTitles.get(server.id).map { index, title in
+        var name = title.isEmpty ? L.t("widget.loadpoint.name") : title
+        if servers.count > 1 { name += " · \(server.displayTitle)" }
+        return AppIntentRecommendation(
+          intent: LoadpointComplicationIntent(server: server.id, loadpoint: index), description: name)
+      }
+    }
+  }
 
   private func load(_ config: LoadpointComplicationIntent) async -> ComplicationEntry {
     guard let server = WatchServerStore.server(id: config.server) else {
       return ComplicationEntry(date: .now, state: .notConfigured)
     }
     let pinned = config.pinnedLoadpoint
-    let cacheKey = "complication.\(server.id).\(pinned.map(String.init) ?? "auto")"
+    let cacheKey = "complication.\(server.id).\(pinned.map(String.init) ?? "first")"
     let shown: ShownLoadpoint
     let stale: Bool
     switch await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self) {

@@ -3,6 +3,8 @@ import SwiftUI
 /// Site energy flow: production, consumption, grid, battery.
 struct OverviewPage: View {
   @ObservedObject var model: SiteModel
+  /// Tap on the chargers or heaters row.
+  var onSelect: (_ heating: Bool) -> Void = { _ in }
 
   var body: some View {
     Group {
@@ -53,9 +55,15 @@ struct OverviewPage: View {
     let lps = (s.loadpoints ?? []).active.map { $0.element }
       .filter { ($0.chargerFeatureHeating == true) == heating }
     if !lps.isEmpty {
-      FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
-              label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
-              watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
+      Button {
+        onSelect(heating)
+      } label: {
+        FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
+                label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
+                watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
     }
   }
 
@@ -112,6 +120,7 @@ struct FlowRow: View {
   var color: Color = .primary
   let label: String
   let watts: Double
+  // Battery: the charge level is the smaller value before the power.
   var soc: Double? = nil
   // Direction of the power. VoiceOver reads `spoken` in place of label and arrow.
   var arrow: String? = nil
@@ -123,12 +132,14 @@ struct FlowRow: View {
   private var power: some View {
     let value = Format.fmtW(watts, .auto)
     return Text([arrow, value].compactMap { $0 }.joined(separator: " "))
+      .monospacedDigit()
+      .fixedSize()
       .accessibilityLabel(value)
   }
 
   // One line: the name gives way, the values never do.
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 4) {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
       FlowIcon(name: icon, symbol: symbol, soc: soc)
         .foregroundStyle(idle ? Color.secondary : color)
         .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
@@ -137,18 +148,14 @@ struct FlowRow: View {
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityLabel(spoken ?? label)
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        if let soc {
-          power.font(.caption2).foregroundStyle(.secondary)
-          Text("\(Format.fmtNumber(soc, 0)) %").font(.body.bold())
-        } else {
-          power.font(.body)
-        }
+      if let soc {
+        Text("\(Format.fmtNumber(soc, 0)) %")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .monospacedDigit()
+          .fixedSize()
       }
-      .monospacedDigit()
-      .lineLimit(1)
-      .minimumScaleFactor(0.75)
-      .layoutPriority(1)
+      power.font(.caption2.weight(.semibold))
     }
     .frame(minHeight: 27)
     .foregroundStyle(idle ? Color.secondary : Color.primary)
@@ -186,9 +193,6 @@ struct LoadpointPage: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 6) {
-        Text(headline)
-          .font(.headline)
-          .lineLimit(1)
         HStack(alignment: .firstTextBaseline, spacing: 4) {
           Circle()
             .fill(vm.status.active ? accent : Color.bsGrayMedium)
@@ -208,6 +212,14 @@ struct LoadpointPage: View {
         }
         .padding(.top, 4)
         StaleFooter(model: model)
+      }
+    }
+    // Scrolls only when the content does not fit (small watch, large text).
+    .scrollBounceBehavior(.basedOnSize)
+    // As a navigation title the system would put the name under the clock.
+    .toolbar {
+      ToolbarItem(placement: .topBarLeading) {
+        Text(headline).font(.headline).lineLimit(1)
       }
     }
     .opacity(model.unreachable ? 0.5 : 1)

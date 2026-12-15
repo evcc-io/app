@@ -43,6 +43,7 @@ final class ServerList: NSObject, ObservableObject {
     servers = payload.servers
     activeServerId = payload.activeServerId
     WidgetCenter.shared.reloadAllTimelines()
+    WidgetCenter.shared.invalidateConfigurationRecommendations()
   }
 }
 

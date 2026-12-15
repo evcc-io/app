@@ -24,13 +24,15 @@ struct ContentView: View {
   // Loadpoint pages are tagged with their API index.
   private static let overviewPage = -1
 
+  // Server name and switcher: overview only, and only with several servers.
+  private var severalServers: Bool { servers.servers.count > 1 }
+
   var body: some View {
     NavigationStack {
       if let server = servers.selected {
         pages(server)
-          .navigationTitle(server.displayTitle)
           .toolbar {
-            if servers.servers.count > 1 {
+            if severalServers && page == Self.overviewPage {
               ToolbarItem(placement: .topBarLeading) {
                 Button {
                   showServers = true
@@ -97,11 +99,15 @@ struct ContentView: View {
     TabView(selection: $page) {
       Group {
         if model.server == server {
-          OverviewPage(model: model)
+          OverviewPage(model: model) { heating in
+            let first = connectedFirst.first { ($0.element.chargerFeatureHeating == true) == heating }
+            if let first { withAnimation { page = first.offset } }
+          }
         } else {
           ProgressView()
         }
       }
+      .navigationTitle(severalServers ? server.displayTitle : "")
       .tag(Self.overviewPage)
       ForEach(connectedFirst, id: \.offset) { index, lp in
         LoadpointPage(model: model, server: server, index: index, loadpoint: lp)
