@@ -85,9 +85,6 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   "watch.readOnly": { repo: "app", key: "watch.readOnly" },
   "watch.legacyHint": { repo: "app", key: "watch.legacyHint" },
   "watch.alwaysCharge": { repo: "evcc", key: "main.alwaysCharge.label" },
-  "watch.config.automatic": { repo: "app", key: "watch.config.automatic" },
-  "watch.config.automaticServer": { repo: "app", key: "watch.config.automaticServer" },
-  "watch.config.automaticLoadpoint": { repo: "app", key: "watch.config.automaticLoadpoint" },
 };
 
 // Labels for legacy servers (pre smart-mode redesign). evcc removed

@@ -3,6 +3,8 @@ import SwiftUI
 /// Site energy flow: production, consumption, grid, battery.
 struct OverviewPage: View {
   @ObservedObject var model: SiteModel
+  /// Tap on the chargers or heaters row.
+  var onSelect: (_ heating: Bool) -> Void = { _ in }
 
   var body: some View {
     Group {
@@ -53,9 +55,15 @@ struct OverviewPage: View {
     let lps = (s.loadpoints ?? []).active.map { $0.element }
       .filter { ($0.chargerFeatureHeating == true) == heating }
     if !lps.isEmpty {
-      FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
-              label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
-              watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
+      Button {
+        onSelect(heating)
+      } label: {
+        FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
+                label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
+                watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
     }
   }
 

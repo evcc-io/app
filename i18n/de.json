@@ -154,11 +154,6 @@
       "body": "Benutzername oder Passwort falsch. Aktualisiere den Server in der evcc-App auf deinem iPhone."
     },
     "readOnly": "Nur lesen",
-    "legacyHint": "Aktualisiere evcc, um den Modus zu ändern.",
-    "config": {
-      "automatic": "Automatisch",
-      "automaticServer": "In der iPhone-App geöffneter Server",
-      "automaticLoadpoint": "Lädt, sonst verbunden"
-    }
+    "legacyHint": "Aktualisiere evcc, um den Modus zu ändern."
   }
 }

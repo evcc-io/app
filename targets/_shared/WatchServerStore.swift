@@ -58,14 +58,32 @@ enum WatchServerStore {
 
   static func servers() -> [StoredServer] { load()?.servers ?? [] }
 
-  static func defaultServer() -> StoredServer? {
-    guard let payload = load() else { return nil }
-    return payload.servers.first { $0.id == payload.activeServerId } ?? payload.servers.first
+  /// Unset means the first server.
+  static func server(id: String?) -> StoredServer? {
+    guard let id, !id.isEmpty else { return servers().first }
+    return servers().first { $0.id == id }
+  }
+}
+
+/// Loadpoint names per server, written by the watch app so the complication can
+/// offer one preset each (`recommendations()` must not fetch).
+enum LoadpointTitles {
+  private static var defaults: UserDefaults? { UserDefaults(suiteName: "group.io.evcc.app") }
+  private static func key(_ serverId: String) -> String { "loadpointTitles.\(serverId)" }
+
+  /// Sorted by the 1-based API index, which has gaps where loadpoints are disabled.
+  static func get(_ serverId: String) -> [(index: Int, title: String)] {
+    let stored = defaults?.dictionary(forKey: key(serverId)) as? [String: String] ?? [:]
+    return stored
+      .compactMap { index, title in Int(index).map { (index: $0, title: title) } }
+      .sorted { $0.index < $1.index }
   }
 
-  static func server(id: String?) -> StoredServer? {
-    guard let id, !id.isEmpty else { return defaultServer() }
-    return servers().first { $0.id == id }
+  /// True when the names changed.
+  static func set(_ titles: [String: String], serverId: String) -> Bool {
+    guard titles != defaults?.dictionary(forKey: key(serverId)) as? [String: String] else { return false }
+    defaults?.set(titles, forKey: key(serverId))
+    return true
   }
 }
 #endif
