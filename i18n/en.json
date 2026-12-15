@@ -149,6 +149,15 @@
       "title": "No server",
       "body": "Add a server in the evcc app on your iPhone."
     },
-    "modeFailed": "Couldn't change the mode."
+    "modeFailed": "Couldn't change the mode.",
+    "auth": {
+      "body": "Wrong username or password. Update the server in the evcc app on your iPhone."
+    },
+    "legacyHint": "Update evcc to change the mode.",
+    "config": {
+      "automatic": "Automatic",
+      "automaticServer": "Server open in the iPhone app",
+      "automaticLoadpoint": "Charging, else connected"
+    }
   }
 }

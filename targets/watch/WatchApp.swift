@@ -18,6 +18,8 @@ struct ContentView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var showServers = false
   @State private var page = Self.overviewPage
+  // Loadpoint page a complication asked for, kept until that server's pages exist.
+  @State private var linkedPage: Int?
 
   // Loadpoint pages are tagged with their API index.
   private static let overviewPage = -1
@@ -54,6 +56,27 @@ struct ContentView: View {
       guard scenePhase == .active, let server = servers.selected else { return }
       await model.poll(server)
     }
+    .onOpenURL(perform: open)
+    .onChange(of: model.lastUpdate) { showLinkedPage() }
+  }
+
+  /// Tap on a complication: `evcc://loadpoint?server=<id>&loadpoint=<1-based index>`.
+  private func open(_ url: URL) {
+    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
+    linkedPage = value("loadpoint").flatMap { Int($0) }.map { $0 - 1 }
+    if let id = value("server"), id != servers.selected?.id,
+       servers.servers.contains(where: { $0.id == id }) {
+      servers.selectedId = id  // the page follows once this server's state is there
+    } else {
+      showLinkedPage()
+    }
+  }
+
+  private func showLinkedPage() {
+    guard let linked = linkedPage, model.state != nil else { return }
+    if connectedFirst.contains(where: { $0.offset == linked }) { page = linked }
+    linkedPage = nil
   }
 
   // The offset stays the loadpoint's API index.
