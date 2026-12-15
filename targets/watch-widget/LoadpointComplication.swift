@@ -48,8 +48,11 @@ struct LoadpointOptions: DynamicOptionsProvider {
   func results() async throws -> IntentItemCollection<Int> {
     var items = [IntentItem<Int>(
       0, title: "watch.config.automatic", subtitle: "watch.config.automaticLoadpoint")]
-    if let server = WatchServerStore.server(id: dependency?.server),
-       case .success(let lps) = await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self) {
+    guard let server = WatchServerStore.server(id: dependency?.server) else {
+      return IntentItemCollection(sections: [IntentItemSection(items: items)])
+    }
+    switch await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self) {
+    case .success(let lps), .readOnly(let lps):
       items += lps.active.map { index, lp in
         let name = lp.title?.trimmingCharacters(in: .whitespaces) ?? ""
         let vehicle = lp.vehicleTitle?.trimmingCharacters(in: .whitespaces) ?? ""
@@ -58,6 +61,7 @@ struct LoadpointOptions: DynamicOptionsProvider {
           title: name.isEmpty ? "widget.loadpoint.name" : LocalizedStringResource(stringLiteral: name),
           subtitle: vehicle.isEmpty ? nil : LocalizedStringResource(stringLiteral: vehicle))
       }
+    case .failure, .noData: break
     }
     return IntentItemCollection(sections: [IntentItemSection(items: items)])
   }
@@ -82,7 +86,12 @@ struct ShownLoadpoint: Codable {
   let loadpoint: Loadpoint
 
   /// Automatic: the first one charging, otherwise connected, otherwise the first.
-  static func automatic(_ loadpoints: [Loadpoint]) -> ShownLoadpoint? {
+  static func select(_ loadpoints: [Loadpoint], pinned: Int?) -> ShownLoadpoint? {
+    if let pinned {
+      guard pinned > 0, loadpoints.indices.contains(pinned - 1),
+            loadpoints[pinned - 1].disabled != true else { return nil }
+      return ShownLoadpoint(index: pinned, loadpoint: loadpoints[pinned - 1])
+    }
     let active = loadpoints.active
     let pick = active.first { $0.element.charging == true }
       ?? active.first { $0.element.connected == true }
@@ -107,32 +116,40 @@ struct ComplicationProvider: AppIntentTimelineProvider {
   // No presets: the watch face editor offers the settings.
   func recommendations() -> [AppIntentRecommendation<LoadpointComplicationIntent>] { [] }
 
-  private func fetch(_ server: StoredServer, pinned: Int?) async -> ShownLoadpoint? {
-    guard case .success(let lps) = await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self)
-    else { return nil }
-    guard let pinned else { return ShownLoadpoint.automatic(lps) }
-    return lps.indices.contains(pinned - 1) ? ShownLoadpoint(index: pinned, loadpoint: lps[pinned - 1]) : nil
-  }
-
   private func load(_ config: LoadpointComplicationIntent) async -> ComplicationEntry {
     guard let server = WatchServerStore.server(id: config.server) else {
       return ComplicationEntry(date: .now, state: .notConfigured)
     }
     let pinned = config.pinnedLoadpoint
     let cacheKey = "complication.\(server.id).\(pinned.map(String.init) ?? "auto")"
-    let fresh = await fetch(server, pinned: pinned)
-    if let fresh { UserDefaults.standard.set(try? JSONEncoder().encode(fresh), forKey: cacheKey) }
-    let cached = UserDefaults.standard.data(forKey: cacheKey)
-      .flatMap { try? JSONDecoder().decode(ShownLoadpoint.self, from: $0) }
-
-    guard let shown = fresh ?? cached else {
-      return ComplicationEntry(date: .now, state: .unreachable)
+    let shown: ShownLoadpoint
+    let stale: Bool
+    switch await ApiClient.fetch(server, jq: ".loadpoints", as: [Loadpoint].self) {
+    case .success(let list), .readOnly(let list):
+      guard let selection = ShownLoadpoint.select(list, pinned: pinned) else {
+        UserDefaults.standard.removeObject(forKey: cacheKey)
+        return ComplicationEntry(date: .now, state: .notConfigured)
+      }
+      shown = selection
+      stale = false
+      UserDefaults.standard.set(try? JSONEncoder().encode(shown), forKey: cacheKey)
+    case .noData:
+      UserDefaults.standard.removeObject(forKey: cacheKey)
+      return ComplicationEntry(date: .now, state: .notConfigured)
+    case .failure:
+      guard let data = UserDefaults.standard.data(forKey: cacheKey),
+            let cached = try? JSONDecoder().decode(ShownLoadpoint.self, from: data),
+            cached.loadpoint.disabled != true else {
+        return ComplicationEntry(date: .now, state: .unreachable)
+      }
+      shown = cached
+      stale = true
     }
     var link = URLComponents(string: "evcc://loadpoint")
     link?.queryItems = [URLQueryItem(name: "server", value: server.id),
                         URLQueryItem(name: "loadpoint", value: "\(shown.index)")]
     return ComplicationEntry(
-      date: .now, state: .loadpoint(LoadpointVM.build(from: shown.loadpoint), stale: fresh == nil),
+      date: .now, state: .loadpoint(LoadpointVM.build(from: shown.loadpoint), stale: stale),
       url: link?.url)
   }
 }

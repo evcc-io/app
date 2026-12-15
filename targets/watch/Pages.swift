@@ -164,7 +164,9 @@ struct LoadpointPage: View {
   let loadpoint: Loadpoint
 
   private var vm: LoadpointVM { LoadpointVM.build(from: loadpoint) }
-  private var currentMode: String? { model.pendingModes[index] ?? vm.currentMode?.rawValue }
+  private var currentMode: String? { model.pending[index]?.mode ?? vm.currentMode?.rawValue }
+
+  private var alwaysCharge: Bool { model.pending[index]?.alwaysCharge ?? vm.alwaysChargeActive }
 
   private var accent: Color { vm.heating ? .evccOrange : .evccDarkGreen }
 
@@ -260,17 +262,15 @@ struct LoadpointPage: View {
         // Always charge belongs to Smart: tapping the selected Smart toggles it.
         let smart = mode.rawValue == ChargeMode.smart.rawValue && vm.alwaysChargePossible
         Button {
+          guard !selected || smart else { return }
+          let toggle = selected && smart ? !alwaysCharge : nil
           Task {
-            if selected && smart {
-              await model.setAlwaysCharge(server, lp: index, on: !vm.alwaysChargeActive)
-            } else {
-              await model.setMode(server, lp: index, mode: mode.rawValue)
-            }
+            await model.change(server, index: index, mode: mode.rawValue, alwaysCharge: toggle)
           }
         } label: {
           HStack(spacing: 3) {
             Text(L.t(mode.labelKey)).lineLimit(1).minimumScaleFactor(0.7)
-            if selected && smart && vm.alwaysChargeActive {
+            if selected && smart && alwaysCharge {
               Text("∞").fixedSize().accessibilityLabel(L.t("watch.alwaysCharge"))
             }
           }
@@ -281,7 +281,7 @@ struct LoadpointPage: View {
           .background(selected ? accent : Color(white: 0.22), in: Capsule())
         }
         .buttonStyle(.plain)
-        .disabled(model.unreachable)
+        .disabled(!model.canChange(server, index: index))
         .accessibilityAddTraits(selected ? .isSelected : [])
       }
     }
@@ -292,7 +292,12 @@ struct StaleFooter: View {
   @ObservedObject var model: SiteModel
 
   var body: some View {
-    if model.unreachable, let at = model.lastUpdate {
+    if model.readOnly && !model.unreachable {
+      Label(L.t("watch.readOnly"), systemImage: "lock")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .padding(.top, 4)
+    } else if model.unreachable, let at = model.lastUpdate {
       Label {
         VStack(alignment: .leading) {
           Text(at, style: .relative)

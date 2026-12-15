@@ -31,16 +31,16 @@ enum EvccJSON {
 
 /// One evcc server as synced from the React Native app (widget: App Group,
 /// watch: WatchConnectivity). Written by `utils/widgetSync.ts`.
-struct StoredServer: Codable, Identifiable {
+struct StoredServer: Equatable, Codable, Identifiable {
   let id: String
   let title: String?
   let url: String
   let username: String?
   let password: String?
   let authRequired: Bool?
-  /// Watch only: the IP the phone resolved a `.local` host to. watchOS can't
-  /// resolve Bonjour names, at least not while routed through the phone.
-  var fallbackUrl: String? = nil
+  #if os(watchOS)
+  var watchHint: WatchHint? = nil
+  #endif
 
   var displayTitle: String {
     if let t = title, !t.trimmingCharacters(in: .whitespaces).isEmpty { return t }
@@ -50,6 +50,9 @@ struct StoredServer: Codable, Identifiable {
 
 enum FetchOutcome<T> {
   case success(T)
+  #if os(watchOS)
+  case readOnly(T)
+  #endif
   case noData   // reachable, but the requested slice is null / empty
   case failure  // network or auth error
 }
@@ -72,24 +75,6 @@ final class FetchDiagnostics: @unchecked Sendable {
   }
 }
 
-/// Remembers per server whether its fallback URL answered last, so a failing
-/// `.local` name isn't retried on every poll.
-final class ServerRoutes: @unchecked Sendable {
-  static let shared = ServerRoutes()
-  private let lock = NSLock()
-  private var useFallback: Set<String> = []
-
-  func prefersFallback(_ server: StoredServer) -> Bool {
-    lock.lock(); defer { lock.unlock() }
-    return useFallback.contains(server.url)
-  }
-
-  func record(_ server: StoredServer, fallback: Bool) {
-    lock.lock(); defer { lock.unlock() }
-    if fallback { useFallback.insert(server.url) } else { useFallback.remove(server.url) }
-  }
-}
-
 /// Minimal evcc API client (GET jq slices of /api/state + POST actions), with
 /// optional basic auth.
 enum ApiClient {
@@ -97,14 +82,6 @@ enum ApiClient {
     var b = url
     while b.hasSuffix("/") { b.removeLast() }
     return b
-  }
-
-  /// Base URLs to try in order: the last one that worked first.
-  private static func bases(_ server: StoredServer) -> [(base: String, fallback: Bool)] {
-    let primary = (trimmed(server.url), false)
-    guard let f = server.fallbackUrl, !f.isEmpty else { return [primary] }
-    let fallback = (trimmed(f), true)
-    return ServerRoutes.shared.prefersFallback(server) ? [fallback, primary] : [primary, fallback]
   }
 
   // Same UA suffix as the app's WebView (utils/constants.ts)
@@ -137,32 +114,14 @@ enum ApiClient {
     return code
   }
 
-  /// Errors where the other URL of the server may still work.
-  private static func isUnreachable(_ error: Error) -> Bool {
-    guard let e = error as? URLError else { return false }
-    return [.cannotFindHost, .cannotConnectToHost, .dnsLookupFailed, .timedOut,
-            .networkConnectionLost].contains(e.code)
-  }
-
-  /// Sends the request built for each base URL until one connects.
+  // Only contact the configured URL. Older Watch payloads can contain a
+  // fallbackUrl resolved by the phone on a different network.
   private static func send(
     _ server: StoredServer, _ build: (String) -> URLRequest?
   ) async throws -> (Data, URLResponse) {
-    let candidates = bases(server)
-    var lastError: Error = URLError(.badURL)
-    for (i, candidate) in candidates.enumerated() {
-      guard var req = build(candidate.base) else { continue }
-      applyHeaders(&req, server)
-      do {
-        let result = try await URLSession.shared.data(for: req)
-        if candidates.count > 1 { ServerRoutes.shared.record(server, fallback: candidate.fallback) }
-        return result
-      } catch {
-        lastError = error
-        if i == candidates.count - 1 || !isUnreachable(error) { throw error }
-      }
-    }
-    throw lastError
+    guard var req = build(trimmed(server.url)) else { throw URLError(.badURL) }
+    applyHeaders(&req, server)
+    return try await URLSession.shared.data(for: req)
   }
 
   private static func request(base: String, jq: String) -> URLRequest? {
@@ -176,7 +135,9 @@ enum ApiClient {
     return req
   }
 
-  static func fetch<T: Decodable>(_ server: StoredServer, jq: String, as type: T.Type) async -> FetchOutcome<T> {
+  static func fetch<T: Decodable>(
+    _ server: StoredServer, jq: String, as type: T.Type, viaPhone: (() async -> T?)? = nil
+  ) async -> FetchOutcome<T> {
     let diag = FetchDiagnostics.shared
     guard !backedOff(server) else {
       diag.set(server.url, "backoff")
@@ -192,6 +153,16 @@ enum ApiClient {
       }
       data = d
     } catch {
+      #if os(watchOS)
+      if !Task.isCancelled, let e = error as? URLError,
+         [.cannotFindHost, .cannotConnectToHost, .dnsLookupFailed, .timedOut].contains(e.code),
+         URL(string: server.url)?.host?.lowercased().hasSuffix(".local") == true {
+        if let value = await server.watchHint?.read(server, jq: jq, as: type) {
+          return .readOnly(value)
+        }
+        if let value = await viaPhone?() { return .readOnly(value) }
+      }
+      #endif
       let e = error as NSError
       diag.set(server.url, e.domain == NSURLErrorDomain ? "URLError \(e.code)" : "\(e.domain) \(e.code)")
       return .failure

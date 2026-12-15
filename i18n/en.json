@@ -148,6 +148,7 @@
     "auth": {
       "body": "Wrong username or password. Update the server in the evcc app on your iPhone."
     },
+    "readOnly": "Read only",
     "legacyHint": "Update evcc to change the mode.",
     "config": {
       "automatic": "Automatic",
