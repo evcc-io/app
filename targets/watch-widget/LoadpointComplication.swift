@@ -290,7 +290,7 @@ struct ComplicationView: View {
 
   // The value in the corner, the charge level as the curved bar along the bezel.
   private func corner(_ vm: LoadpointVM, stale: Bool) -> some View {
-    let value = Text("\(vm.metricValue) \(vm.metricUnit)")
+    let value = Text(vm.metric)
     return Group {
       if let symbol = symbol(vm, stale: stale) {
         Text("\(Image(systemName: symbol)) \(value)")
@@ -315,7 +315,7 @@ struct ComplicationView: View {
   @ViewBuilder
   private func inline(_ vm: LoadpointVM, stale: Bool) -> some View {
     let power = vm.status.active ? " · \(vm.power.value) \(vm.power.unit)" : ""
-    let text = "\(vm.metricValue) \(vm.metricUnit)\(power) · \(name(vm))"
+    let text = "\(vm.metric)\(power) · \(name(vm))"
     if let symbol = symbol(vm, stale: stale) {
       Label(text, systemImage: symbol)
     } else {
