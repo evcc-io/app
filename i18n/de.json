@@ -96,8 +96,13 @@
       "noLoadpoints": "Keine Ladepunkte erreichbar",
       "noServers": "Keine Server. Füge zuerst einen in der App hinzu.",
       "previewError": "Vorschau konnte nicht geladen werden",
+      "adjustQuestion": "An reale Erzeugung anpassen?",
+      "forecastSetupBody": "Tippen, um Server und Datentyp zu wählen.",
+      "no": "Nein",
       "setupBody": "Tippen, um Server und Ladepunkt zu wählen.",
-      "useThisLoadpoint": "Diesen Ladepunkt verwenden"
+      "useThis": "Verwenden",
+      "useThisLoadpoint": "Diesen Ladepunkt verwenden",
+      "yesRecommended": "Ja (empfohlen)"
     },
     "config": {
       "desc": "Server der Vorhersage.",
