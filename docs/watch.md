@@ -70,9 +70,9 @@ Why: one axis driven by the crown is what both platforms expect. The overview is
 
 ### Overview: one row per value
 
-The overview shows one row per value in a fixed order: production, battery, grid, then after a divider consumption, chargers, heaters. Each row is icon, name and power, with the power right-aligned. There is no energy flow bar. In the battery row the power is the main value like in every other row, with the charge level as a smaller, grey value before it. Chargers and heaters are always one summed row each, also with a single device, and always show power rather than a status; their label is singular with one device and plural otherwise, as in the web UI. The chargers row uses the default vehicle icon. Rows for things the site does not have are left out, rows at 0 W turn grey. The grid icon is yellow only while exporting. On Wear OS the rows that do not fit the round screen follow on scroll.
+The overview shows one row per value in a fixed order: production, battery, grid, consumption, chargers, heaters. Each row has its icon on the left, the name above and the value below in larger text. The page scrolls. There is no energy flow bar. In the battery row the charge level is the main value, with the power as a smaller, grey value after it. Chargers and heaters are always one summed row each, also with a single device, and always show power rather than a status; their label is singular with one device and plural otherwise, as in the web UI. The rows use evcc's own icons, the chargers row the default vehicle icon. Rows for things the site does not have are left out. Rows at 0 W turn grey, except the battery, which keeps showing its charge level. The grid icon is yellow only while exporting.
 
-Why: rows keep every value next to its name and survive long translations. Summed rows match the web UI's energy flow and keep the overview the same height however many loadpoints exist; the individual loadpoints follow as their own pages. With the battery's power as its main value, all power values sit in one column.
+Why: on the wrist a value has to be read at a glance. Name and power side by side fit one screen and resemble the phone UI, but the text gets too small and fiddly; larger rows are worth the scrolling. At this size evcc's own icons stay legible. Summed rows match the web UI's energy flow and keep the overview the same length however many loadpoints exist; the individual loadpoints follow as their own pages.
 
 ### Loadpoint page fits without scrolling
 
@@ -145,11 +145,11 @@ Why: the public Tiles API has no per-instance configuration (each tile can be ad
 
 ## Display rules
 
-### Units per value, direction as an arrow
+### Units per value, direction in the label
 
-Each power value picks its own unit, following the web UI's formatter: W below 1000 W, kW from there, and zero as 0.0 kW. Direction is an arrow attached to the power, never a sign: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import. The grid is always labelled "Grid", not "Grid import" or "Grid export".
+Each power value picks its own unit, following the web UI's formatter: W below 1000 W, kW from there, and zero as 0.0 kW. Charge level, temperature and energy come from the same formatter and are written the way the locale writes them. Direction is never a sign. On the overview it is part of the label, in the web UI's words: "Battery charging" or "Battery discharging", "Grid import" or "Grid export", and plain "Battery" or "Grid" when idle. Complications have no room for that and attach an arrow to the power: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import.
 
-Why: there is no room for a second label or a legend, a minus sign is easy to miss at this size, and tinted watch faces remove the colours that carry direction in the web UI. Per-value units differ from the web UI's energy flow, which uses one unit for all rows; on the watch a small value next to a large one would otherwise read as "0.3 kW".
+Why: a minus sign is easy to miss at this size, and tinted watch faces remove the colours that carry direction in the web UI. With the label on its own line the overview has room for the words. Per-value units differ from the web UI's energy flow, which uses one unit for all rows; on the watch a small value next to a large one would otherwise read as "0.3 kW".
 
 ### Text gives way, numbers do not
 
@@ -161,5 +161,5 @@ Why: translations and user-chosen names vary in length and cannot be designed fo
 
 - **Mode switch on Wear OS**: three modes side by side do not fit longer translations. Stacking them as on watchOS is the likely answer.
 - **Minimum watchOS**: 26 was chosen for complication settings in the watch face editor, which the presets replaced. A lower minimum is possible but untested.
-- **Icons**: evcc's own icons, the system's symbols, or a mix. The watchOS app currently uses evcc's icons for production, battery and grid and system symbols for consumption, chargers and heaters.
+- **Icons in complications**: the overview uses evcc's own icons, which hold up at its row size. The small complication forms currently use system symbols for vehicle and heater.
 - **Sizes and text lengths**: German and other long translations beyond the examples checked, smaller watch sizes, always-on display.
