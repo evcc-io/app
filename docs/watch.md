@@ -147,7 +147,16 @@ Why: the public Tiles API has no per-instance configuration (each tile can be ad
 
 ### Units per value, direction in the label
 
-Each power value picks its own unit, following the web UI's formatter: W below 1000 W, kW from there, and zero as 0.0 kW. Charge level, temperature and energy come from the same formatter and are written the way the locale writes them. Direction is never a sign. On the overview it is part of the label, in the web UI's words: "Battery charging" or "Battery discharging", "Grid import" or "Grid export", and plain "Battery" or "Grid" when idle. Complications have no room for that and attach an arrow to the power: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import.
+Values are formatted as in the web UI, with a shared formatter that mirrors the web UI's:
+
+- **Power**: each value picks its own unit, W below 1000 W without decimals, kW from there with one decimal, zero as 0.0 kW.
+- **Energy**: the same rule, Wh below 1 kWh, kWh from there with one decimal, zero as 0.0 kWh.
+- **Charge level**: percent without decimals.
+- **Temperature**: °C with one decimal. Fahrenheit is not handled yet.
+
+Decimal separator, spacing and the position of the percent sign follow the device's locale ("61 %" in German, "61%" in English). No value is put together from a number and a hand-written unit.
+
+Direction is never a sign. On the overview it is part of the label, in the web UI's words: "Battery charging" or "Battery discharging", "Grid import" or "Grid export", and plain "Battery" or "Grid" when idle. Complications have no room for that and attach an arrow to the power: on the battery ↑ charging and ↓ discharging, on the grid ↓ export and ↑ import.
 
 Why: a minus sign is easy to miss at this size, and tinted watch faces remove the colours that carry direction in the web UI. With the label on its own line the overview has room for the words. Per-value units differ from the web UI's energy flow, which uses one unit for all rows; on the watch a small value next to a large one would otherwise read as "0.3 kW".
 
