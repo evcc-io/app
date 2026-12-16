@@ -61,12 +61,14 @@ struct SolarForecast: Decodable {
 /// Solar payload: the forecast + the server-side "adjust to real data" setting.
 struct SolarPayload: Decodable {
   let adjusted: Bool?
+  let timezone: String?
   let solar: SolarForecast?
 }
 
-/// Price / feed-in payload: the slots + the site currency (for evcc price rules).
+/// Price / feed-in / CO₂ payload: the slots + the site currency (for evcc price rules).
 struct SeriesPayload: Decodable {
   let currency: String?
+  let timezone: String?
   let slots: [ForecastSlot]?
 }
 
@@ -74,23 +76,28 @@ struct SeriesPayload: Decodable {
 
 /// Rolling 48h window: now → now+48h. Forecast data has no history, so we start
 /// at `now`. Data is trimmed to it and the x-axis is pinned to it; `dayStarts`
-/// are the local midnights inside the window, where the dotted lines + weekday
-/// labels go.
+/// are the midnights inside the window, where the dotted lines + weekday
+/// labels go. Days are those of the evcc instance, like in the web UI.
 struct ChartWindow {
   let start: Date
   let end: Date
   let dayStarts: [Date]
+  let timeZone: TimeZone
 }
 
 enum ForecastWindow {
-  static func bounds(now: Date = Date()) -> ChartWindow {
-    let cal = Calendar.current
+  /// `timezone` is the IANA name from the state. Older evcc versions send
+  /// abbreviation and offset instead, then the device time zone applies.
+  static func bounds(now: Date = Date(), timezone: String?) -> ChartWindow {
+    let timeZone = TimeZone(identifier: timezone ?? "") ?? .current
+    var cal = Calendar.current
+    cal.timeZone = timeZone
     let end = now.addingTimeInterval(48 * 3600)
     let midnight = cal.startOfDay(for: now)
     let dayStarts = (1...2)
       .compactMap { cal.date(byAdding: .day, value: $0, to: midnight) }
       .filter { $0 > now && $0 < end }
-    return ChartWindow(start: now, end: end, dayStarts: dayStarts)
+    return ChartWindow(start: now, end: end, dayStarts: dayStarts, timeZone: timeZone)
   }
 }
 
@@ -107,12 +114,13 @@ struct SolarVM {
   let currentPowerW: Double?  // live PV power (raw watts)
   let todayRemainingWh: Double  // raw Wh (formatted via Format.fmtWh)
   let tomorrowWh: Double
+  let window: ChartWindow
 
-  static func build(solar f: SolarForecast, adjusted: Bool, now: Date = Date()) -> SolarVM? {
+  static func build(solar f: SolarForecast, adjusted: Bool, timezone: String?, now: Date = Date()) -> SolarVM? {
     guard let ts = f.timeseries, !ts.isEmpty else { return nil }
     // `scale` adjusts the forecast to real production; server-side setting, matches the web UI.
     let scale = adjusted ? (f.scale ?? 1) : 1
-    let w = ForecastWindow.bounds(now: now)
+    let w = ForecastWindow.bounds(now: now, timezone: timezone)
 
     let inWindow = ts.filter { $0.ts >= w.start && $0.ts < w.end }
     guard !inWindow.isEmpty else { return nil }
@@ -128,7 +136,7 @@ struct SolarVM {
     let currentPowerW = ts.last(where: { $0.ts <= now }).map { $0.val * scale }
 
     return SolarVM(points: points, currentPowerW: currentPowerW,
-                   todayRemainingWh: todayRemainingWh, tomorrowWh: tomorrowWh)
+                   todayRemainingWh: todayRemainingWh, tomorrowWh: tomorrowWh, window: w)
   }
 }
 
@@ -143,10 +151,11 @@ struct SeriesVM {
   let maxV: Double
   let avg: Double
   let currency: String?
+  let window: ChartWindow
 
-  static func build(from slots: [ForecastSlot], currency: String?, now: Date = Date()) -> SeriesVM? {
+  static func build(from slots: [ForecastSlot], currency: String?, timezone: String?, now: Date = Date()) -> SeriesVM? {
     guard !slots.isEmpty else { return nil }
-    let w = ForecastWindow.bounds(now: now)
+    let w = ForecastWindow.bounds(now: now, timezone: timezone)
 
     let windowed = slots.filter { $0.start >= w.start && $0.start < w.end }
     guard !windowed.isEmpty else { return nil }
@@ -158,16 +167,18 @@ struct SeriesVM {
       ?? windowed.first { now < $0.end })?.value
 
     return SeriesVM(points: points, current: current,
-                    minV: raws.min() ?? 0, maxV: raws.max() ?? 0, avg: avg, currency: currency)
+                    minV: raws.min() ?? 0, maxV: raws.max() ?? 0, avg: avg, currency: currency,
+                    window: w)
   }
 }
 
 // MARK: - Formatting
 
 enum Fmt {
-  static func weekday(_ d: Date) -> String {
+  static func weekday(_ d: Date, _ timeZone: TimeZone) -> String {
     let f = DateFormatter()
     f.locale = .current
+    f.timeZone = timeZone
     f.setLocalizedDateFormatFromTemplate("EEEEEE")  // short standalone, e.g. "Mi"
     return f.string(from: d)
   }
