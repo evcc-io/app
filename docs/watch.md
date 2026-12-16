@@ -26,11 +26,11 @@ The watchOS app is SwiftUI, the Wear OS app is Kotlin with Compose for Wear OS. 
 
 Why: React Native does not run on either watch. Reusing the widget layer keeps status logic, wording and formatting identical across widget, complication and app.
 
-### watchOS 26 is the minimum
+### watchOS 10 is the minimum
 
-The watchOS app and its complications require watchOS 26. Watches that cannot run it are not supported.
+The watchOS app and its complications require watchOS 10.
 
-Why: the app is built and tested on watchOS 26 and later only. The first reason, complication settings in the watch face editor, is gone since the picker offers presets. Whether to lower the minimum is open.
+Why: the complication presets need watchOS 10. An earlier minimum of 26 was only there for complication settings in the watch face editor, which the presets replaced.
 
 ### Wear OS ships through Google Play only
 
@@ -169,6 +169,6 @@ Why: translations and user-chosen names vary in length and cannot be designed fo
 ## Open
 
 - **Mode switch on Wear OS**: three modes side by side do not fit longer translations. Stacking them as on watchOS is the likely answer.
-- **Minimum watchOS**: 26 was chosen for complication settings in the watch face editor, which the presets replaced. A lower minimum is possible but untested.
+- **Older watchOS**: the app builds for watchOS 10, but has only been run on the current release.
 - **Icons in complications**: the overview uses evcc's own icons, which hold up at its row size. The small complication forms currently use system symbols for vehicle and heater.
 - **Sizes and text lengths**: German and other long translations beyond the examples checked, smaller watch sizes, always-on display.
