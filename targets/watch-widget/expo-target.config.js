@@ -3,7 +3,7 @@ module.exports = {
   type: "watch-widget",
   name: "evccwatchwidget",
   bundleIdentifier: ".watchkitapp.widget",
-  deploymentTarget: "26.0",
+  deploymentTarget: "10.0",
   frameworks: ["SwiftUI", "WidgetKit", "AppIntents"],
   // Keychain access group for the server list the watch app stores.
   entitlements: {
