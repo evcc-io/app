@@ -68,8 +68,10 @@ struct LoadpointVM {
   let status: LoadpointStatus
   let statusKey: String
   let heating: Bool
-  let metricValue: String
-  let metricUnit: String
+  /// Charge level, temperature or charged energy, formatted for the locale.
+  let metric: String
+  var metricValue: String { splitValueUnit(metric).value }
+  var metricUnit: String { splitValueUnit(metric).unit }
   let fill: Double?  // 0…1 progress; nil = no bar (kWh-only)
   let power: (value: String, unit: String)
   let currentMode: ModeItem?
@@ -101,23 +103,18 @@ struct LoadpointVM {
     let vt = lp.vehicleTitle?.trimmingCharacters(in: .whitespaces) ?? ""
     let title = vt.isEmpty ? (lp.title ?? "") : vt
 
-    let metricValue: String
-    let metricUnit: String
+    let metric: String
     let fill: Double?
     if heating {
-      metricValue = Format.fmtNumber(soc, 1)
-      metricUnit = "°C"
+      metric = Format.fmtTemperature(soc)
       let minT = lp.ui?.minTemp ?? 0
       let maxT = lp.ui?.maxTemp ?? 100
       fill = maxT > minT ? clamp01((soc - minT) / (maxT - minT)) : nil
     } else if soc > 0 {
-      metricValue = Format.fmtNumber(soc, 0)
-      metricUnit = "%"
+      metric = Format.fmtPercentage(soc)
       fill = clamp01(soc / 100)
     } else {
-      let kWh = (lp.chargedEnergy ?? lp.sessionEnergy ?? 0) / 1000
-      metricValue = Format.fmtNumber(kWh, 1)
-      metricUnit = "kWh"
+      metric = Format.fmtWh(lp.chargedEnergy ?? lp.sessionEnergy ?? 0, .auto)
       fill = nil
     }
 
@@ -148,8 +145,7 @@ struct LoadpointVM {
       status: status,
       statusKey: status.labelKey(heating: heating),
       heating: heating,
-      metricValue: metricValue,
-      metricUnit: metricUnit,
+      metric: metric,
       fill: fill,
       power: splitValueUnit(Format.fmtW(lp.chargePower ?? 0, .auto)),
       currentMode: ChargeMode(rawValue: lp.mode ?? "").map(item),

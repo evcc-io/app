@@ -49,6 +49,17 @@ enum Format {
     number(value, decimals)
   }
 
+  static func fmtPercentage(_ value: Double, _ digits: Int = 0) -> String {
+    (value / 100).formatted(.percent.precision(.fractionLength(digits)).locale(locale))
+  }
+
+  // TODO: handle fahrenheit
+  static func fmtTemperature(_ value: Double) -> String {
+    Measurement(value: value, unit: UnitTemperature.celsius).formatted(
+      .measurement(width: .abbreviated, usage: .asProvided,
+                   numberFormatStyle: .number.precision(.fractionLength(1))).locale(locale))
+  }
+
   static func fmtW(_ watt: Double, _ format: PowerUnit = .kw, withUnit: Bool = true, digits: Int? = nil) -> String {
     var unit = format
     if unit == .auto {
@@ -86,9 +97,14 @@ enum Format {
   }
 }
 
-/// Splits a "<number> <unit>" string (e.g. "8,4 kW", "23,4 ct/kWh") into parts
-/// so the header can render the value large and the unit small.
+/// Splits a formatted value (e.g. "8,4 kW", "61 %", "61%", "23,4 ct/kWh") into
+/// number and unit so the unit can be set smaller.
+// ponytail: the unit always follows the number where it is styled apart, also in
+// locales that write it first ("%61"). Return its position if that matters.
 func splitValueUnit(_ s: String) -> (value: String, unit: String) {
-  guard let r = s.range(of: " ") else { return (s, "") }
-  return (String(s[..<r.lowerBound]), String(s[r.upperBound...]))
+  guard var start = s.firstIndex(where: \.isNumber), let end = s.lastIndex(where: \.isNumber) else { return (s, "") }
+  if start > s.startIndex, "-−+".contains(s[s.index(before: start)]) { start = s.index(before: start) }
+  var unit = s
+  unit.removeSubrange(start...end)
+  return (String(s[start...end]), unit.trimmingCharacters(in: .whitespaces))
 }

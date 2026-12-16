@@ -1,30 +1,27 @@
 import SwiftUI
 
-/// Site energy flow: production, consumption, grid, battery.
+/// Site energy flow: one row per source and consumer.
 struct OverviewPage: View {
   @ObservedObject var model: SiteModel
   /// Tap on the chargers or heaters row.
-  var onSelect: (_ heating: Bool) -> Void = { _ in }
+  let onSelect: (_ heating: Bool) -> Void
 
   var body: some View {
     Group {
       if let s = model.state {
         ScrollView {
-          VStack(spacing: 0) {
+          VStack(spacing: 6) {
             FlowRow(icon: "sun", color: .evccDarkGreen,
                     label: L.t("watch.flow.pv"), watts: s.pvPower ?? 0)
             if let soc = s.batterySoc {
               batteryRow(soc: soc, watts: s.batteryPower ?? 0)
             }
             gridRow(s.gridPower ?? 0)
-            Divider()
-            FlowRow(icon: "house.fill", symbol: true, label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
+            FlowRow(icon: "home", label: L.t("watch.flow.home"), watts: s.homePower ?? 0)
             loadpointsRow(s, heating: false)
             loadpointsRow(s, heating: true)
             StaleFooter(model: model)
           }
-          // Keeps the right-aligned values clear of the page indicator.
-          .padding(.trailing, 8)
         }
         .opacity(model.unreachable ? 0.5 : 1)
       } else if model.authFailed {
@@ -42,11 +39,9 @@ struct OverviewPage: View {
   // evcc: positive grid power = import, positive battery power = discharge.
   private func gridRow(_ watts: Double) -> some View {
     let export = watts < 0
-    return FlowRow(icon: "powersupply",
-                   color: export ? .evccYellow : .primary,
-                   label: L.t("watch.flow.grid"), watts: abs(watts),
-                   arrow: watts == 0 ? nil : export ? "↓" : "↑",
-                   spoken: watts == 0 ? nil : L.t(export ? "watch.flow.gridExport" : "watch.flow.gridImport"))
+    let label = watts == 0 ? "watch.flow.grid" : export ? "watch.flow.gridExport" : "watch.flow.gridImport"
+    return FlowRow(icon: "powersupply", color: export ? .evccYellow : .primary,
+                   label: L.t(label), watts: abs(watts))
   }
 
   // Chargers and heaters are one summed row each, left out when the site has none.
@@ -58,7 +53,7 @@ struct OverviewPage: View {
       Button {
         onSelect(heating)
       } label: {
-        FlowRow(icon: heating ? "flame.fill" : "car.fill", symbol: true,
+        FlowRow(icon: heating ? "heater" : "car",
                 label: L.plural(heating ? "watch.flow.heaters" : "watch.flow.loadpoints", lps.count),
                 watts: lps.reduce(0) { $0 + ($1.chargePower ?? 0) })
           .contentShape(Rectangle())
@@ -69,96 +64,66 @@ struct OverviewPage: View {
 
   // Below 50 W the battery counts as idle.
   private func batteryRow(soc: Double, watts: Double) -> some View {
-    let charge = watts < -50
-    let discharge = watts > 50
-    return FlowRow(icon: "battery", color: .evccDarkerGreen, label: L.t("watch.flow.battery"),
-                   watts: abs(watts), soc: soc,
-                   arrow: charge ? "↑" : discharge ? "↓" : nil,
-                   spoken: charge ? L.t("watch.flow.batteryCharge")
-                     : discharge ? L.t("watch.flow.batteryDischarge") : nil)
+    let label = watts < -50 ? "watch.flow.batteryCharge"
+      : watts > 50 ? "watch.flow.batteryDischarge" : "watch.flow.battery"
+    return FlowRow(icon: "battery", color: .evccDarkerGreen, label: L.t(label),
+                   watts: abs(watts), soc: soc)
   }
 }
 
-/// Energy flow icon of the web UI. The battery outline is filled to its charge level.
-struct FlowIcon: View {
-  let name: String
-  // Sources keep evcc icons (SF Symbols has no pylon), consumers use SF Symbols.
-  var symbol = false
-  var soc: Double? = nil
-
-  var body: some View {
-    Group {
-      if symbol {
-        Image(systemName: name).font(.system(size: 12, weight: .semibold))
-      } else {
-        Image(decorative: name)
-          .resizable()
-          .scaledToFit()
-          .overlay {
-            if let soc {
-              // Same geometry as the web UI's battery icon, on its 48 unit grid.
-              GeometryReader { geo in
-                let unit = geo.size.width / 48
-                let height = min(max(soc, 0), 100) * 0.22 * unit
-                Rectangle()
-                  .frame(width: 12 * unit, height: height)
-                  .position(x: 24 * unit, y: 38 * unit - height / 2)
-              }
-            }
-          }
-          .frame(width: 17, height: 17)
-      }
-    }
-    .frame(width: 18, height: 14)
-  }
-}
-
+/// Label above the value. Sources carry their energy color, consumers stay neutral.
 struct FlowRow: View {
   let icon: String
-  var symbol = false
-  // Sources carry their energy color, consumers stay neutral.
   var color: Color = .primary
   let label: String
   let watts: Double
-  // Battery: the charge level is the smaller value before the power.
+  // Battery: the charge level is the main value, the power follows smaller.
   var soc: Double? = nil
-  // Direction of the power. VoiceOver reads `spoken` in place of label and arrow.
-  var arrow: String? = nil
-  var spoken: String? = nil
 
-  // Rows at 0 W turn grey, icon included.
-  private var idle: Bool { watts == 0 }
-
-  private var power: some View {
-    let value = Format.fmtW(watts, .auto)
-    return Text([arrow, value].compactMap { $0 }.joined(separator: " "))
-      .monospacedDigit()
-      .fixedSize()
-      .accessibilityLabel(value)
+  // Energy flow icon of the web UI. The battery outline is filled to its charge level.
+  private var iconView: some View {
+    Image(decorative: icon)
+      .resizable()
+      .scaledToFit()
+      .overlay {
+        if let soc {
+          // Same geometry as the web UI's battery icon, on its 48 unit grid.
+          GeometryReader { geo in
+            let unit = geo.size.width / 48
+            let height = min(max(soc, 0), 100) * 0.22 * unit
+            Rectangle()
+              .frame(width: 12 * unit, height: height)
+              .position(x: 24 * unit, y: 38 * unit - height / 2)
+          }
+        }
+      }
+      .frame(width: 24, height: 24)
   }
 
-  // One line: the name gives way, the values never do.
   var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: 6) {
-      FlowIcon(name: icon, symbol: symbol, soc: soc)
+    // Rows at 0 W turn grey, the battery keeps showing its charge level.
+    let idle = watts == 0 && soc == nil
+    let power = Text(Format.fmtW(watts, .auto))
+    HStack(spacing: 8) {
+      iconView
         .foregroundStyle(idle ? Color.secondary : color)
-        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
-      Text(label)
-        .font(.footnote.weight(.medium))
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityLabel(spoken ?? label)
-      if let soc {
-        Text("\(Format.fmtNumber(soc, 0)) %")
+      VStack(alignment: .leading, spacing: 0) {
+        Text(label)
           .font(.footnote)
           .foregroundStyle(.secondary)
-          .monospacedDigit()
-          .fixedSize()
+          .lineLimit(1)
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+          (soc.map { Text(Format.fmtPercentage($0)) } ?? power)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(idle ? Color.secondary : Color.primary)
+          if soc != nil {
+            power.font(.footnote).foregroundStyle(.secondary)
+          }
+        }
+        .monospacedDigit()
       }
-      power.font(.caption2.weight(.semibold))
+      Spacer(minLength: 0)
     }
-    .frame(minHeight: 27)
-    .foregroundStyle(idle ? Color.secondary : Color.primary)
     .accessibilityElement(children: .combine)
   }
 }
