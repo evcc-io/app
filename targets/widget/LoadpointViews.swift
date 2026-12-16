@@ -103,7 +103,7 @@ struct LoadpointCard: View {
       (Text(vm.metricValue).font(.system(size: 30, weight: .bold))
         + Text(" \(vm.metricUnit)").font(.system(size: 14, weight: .bold)).foregroundColor(.secondary))
         .lineLimit(1).minimumScaleFactor(0.6)
-      if let fill = vm.fill {
+      if let fill = vm.barFill {
         ProgressBar(fill: fill, color: connected ? barColor : .bsGrayMedium,
                     striped: vm.status.active, stripe: barStripe,
                     track: scheme == .dark ? .bsGrayDeep : .progressTrackLight)

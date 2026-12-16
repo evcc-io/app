@@ -201,7 +201,7 @@ struct LoadpointPage: View {
           .minimumScaleFactor(0.6)
         Text(vm.metricUnit).font(.footnote).foregroundStyle(.secondary)
       }
-      if let fill = vm.fill {
+      if let fill = vm.barFill {
         ProgressBar(fill: fill, color: accent, striped: vm.status.active,
                     stripe: vm.heating ? .orangeStripe : .evccDarkerGreen,
                     track: accent.opacity(0.3), animated: true)

@@ -73,6 +73,8 @@ struct LoadpointVM {
   var metricValue: String { splitValueUnit(metric).value }
   var metricUnit: String { splitValueUnit(metric).unit }
   let fill: Double?  // 0…1 progress; nil = no bar (kWh-only)
+  /// Bar progress: charging without a known level fills the bar, as in the web UI.
+  var barFill: Double? { fill ?? (status.active ? 1 : nil) }
   let power: (value: String, unit: String)
   let currentMode: ModeItem?
   let modes: [ModeItem]

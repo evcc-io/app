@@ -5,7 +5,7 @@ module.exports = {
   displayName: "evcc",
   bundleIdentifier: ".watchkitapp",
   icon: "../../assets/icon-light.png",
-  deploymentTarget: "26.0",
+  deploymentTarget: "10.0",
   frameworks: ["SwiftUI", "WatchConnectivity", "WidgetKit"],
   // Also used as keychain access group, shared with the complication.
   entitlements: {
