@@ -56,7 +56,7 @@ Why: widgets, complications, sync and deep links all hold a server reference. A 
 
 ### Server switcher only with several servers
 
-With more than one synced server, the overview shows the server name and a list button that opens the server list. Neither shows on the other pages or with a single server. Picking a server returns to its overview. The list points to the phone app for adding servers. There is no swipe gesture for switching servers.
+With more than one synced server, the overview shows the server name and a list button that opens the server list. Both stay in place while the overview scrolls. Neither shows on the other pages or with a single server. Picking a server returns to its overview. The list points to the phone app for adding servers. There is no swipe gesture for switching servers.
 
 Why: most users have one server and should never see a picker. Switching is rare, and a sideways swipe for it would collide with the forecast paging and the system's back gesture, and could change the house being shown by accident.
 
