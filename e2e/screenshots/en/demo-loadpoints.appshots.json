@@ -1,0 +1,19 @@
+{
+  "frame": {
+    "textPosition": "top",
+    "background": "#000322",
+    "titleColor": "#13DC42",
+    "subtitleColor": "#FFFFFF"
+  },
+  "capture": {
+    "baseUrl": "http://localhost",
+    "screens": [
+      {
+        "name": "demo-loadpoints",
+        "path": "/",
+        "title": "solar charging",
+        "subtitle": "with existing hardware"
+      }
+    ]
+  }
+}

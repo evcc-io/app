@@ -8,7 +8,7 @@ import { useAppContext } from "../components/AppContext";
 import AppText from "components/AppText";
 import Button from "components/Button";
 import TextLink from "components/TextLink";
-import { useThemeColors } from "utils/theme";
+import { useAppColorScheme, useThemeColors } from "utils/theme";
 import { fetchOrGetTitle, verifyEvccServer } from "../utils/server";
 import { useTranslation } from "react-i18next";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -20,6 +20,7 @@ export default function OnboardingScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, "Onboarding">) {
   const { t } = useTranslation();
+  const colorScheme = useAppColorScheme();
   const colors = useThemeColors();
   const onboardingIconSvg: string | null =
     Constants.expoConfig?.extra?.["onboardingIconSvg"] ?? null;
@@ -47,6 +48,7 @@ export default function OnboardingScreen({
 
   return (
     <View
+      testID={`onboarding-${colorScheme}`}
       style={{
         flex: 1,
         paddingHorizontal: 24,
