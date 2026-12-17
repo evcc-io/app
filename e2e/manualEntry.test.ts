@@ -1,10 +1,20 @@
 import "detox";
 import { expect } from "detox";
-import { waitForWebview } from "./helper";
+import { tapAfterWaitFor, waitForWebview } from "./helper";
 
 describe("Manual entry", () => {
   beforeEach(async () => {
     await device.launchApp({ resetAppState: true });
+  });
+
+  it("shows the log button during onboarding and manual entry", async () => {
+    const logButton = by.id("shareLogs");
+    await waitFor(element(logButton)).toBeVisible().withTimeout(10000);
+
+    await tapAfterWaitFor(element(by.id("manualEntry")));
+    await waitFor(element(logButton.withAncestor(by.id("addServerScreen"))))
+      .toBeVisible()
+      .withTimeout(10000);
   });
 
   it("url only", async () => {

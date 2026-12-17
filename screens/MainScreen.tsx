@@ -15,6 +15,7 @@ import * as WebBrowser from "expo-web-browser";
 import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
+import ShareLogsButton from "components/ShareLogsButton";
 import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
 import { useThemeColors } from "utils/theme";
 import { useAppContext } from "../components/AppContext";
@@ -34,6 +35,7 @@ import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
+import { log } from "utils/log";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -149,6 +151,20 @@ export default function MainScreen({
       load.loading = true;
       setWebViewKey((k) => k + 1);
     }
+    if (result) {
+      const messages: Record<ConnectionProblem["type"], string> = {
+        offline: "Device is offline",
+        unreachable: "Server unreachable",
+        timeout: "Server connection timed out",
+        auth: "Server login failed",
+        rateLimited: "Server rate limit reached",
+        remoteOffline: "Remote evcc instance is offline",
+        websocket: "WebSocket connection failed",
+        httpError: "Server HTTP error",
+      };
+      const message = messages[result.type];
+      log(result.type === "httpError" ? `${message} (${result.status})` : message);
+    }
     setProblem(result);
 
     clearTimeout(checkTimerRef.current);
@@ -161,8 +177,14 @@ export default function MainScreen({
     check();
   }, [check]);
 
+  const retryManually = useCallback(() => {
+    log("Manual connection retry");
+    retry();
+  }, [retry]);
+
   // Switching servers starts disconnected; the WebView mounts once the server answers
   useEffect(() => {
+    log("Connecting to server");
     generationRef.current++;
     checkingRef.current = false;
     connectedRef.current = false;
@@ -177,6 +199,7 @@ export default function MainScreen({
 
   const setOnline = useCallback(() => {
     clearTimeout(checkTimerRef.current);
+    if (!connectedRef.current) log("Connected to server");
     connectedRef.current = true;
     attemptRef.current = 0;
     setIsConnected(true);
@@ -186,6 +209,7 @@ export default function MainScreen({
   const setOffline = useCallback(() => {
     setIsConnected(false);
     if (!connectedRef.current) return; // check loop already running
+    log("Disconnected from server");
     connectedRef.current = false;
     // the web UI retries brief drops itself, give it a moment
     checkTimerRef.current = setTimeout(check, 5000);
@@ -277,8 +301,8 @@ export default function MainScreen({
         }
         const name = await shareFileFromUrl(url, requestHeaders);
         if (name) setDownloadedFile(name);
-      } catch (e) {
-        console.log(`download failed for ${url}: ${e}`);
+      } catch (error) {
+        log("WebView download failed", String(error));
       }
     },
     [basicAuthCredential],
@@ -368,6 +392,7 @@ export default function MainScreen({
   );
 
   const onLoadStart = useCallback(() => {
+    log("WebView loading");
     loadRef.current.loading = true;
   }, []);
 
@@ -415,9 +440,22 @@ export default function MainScreen({
               applicationNameForUserAgent={USER_AGENT}
               onLoadStart={onLoadStart}
               onLoadEnd={onLoadEnd}
-              onError={setOffline}
-              onHttpError={setOffline}
-              onContentProcessDidTerminate={setOffline}
+              onLoad={() => log("WebView loaded")}
+              onError={({ nativeEvent }) => {
+                log("WebView failed to load", nativeEvent.description);
+                setOffline();
+              }}
+              onHttpError={({ nativeEvent }) => {
+                log(`WebView HTTP error (${nativeEvent.statusCode})`, nativeEvent.description);
+                setOffline();
+              }}
+              onContentProcessDidTerminate={() => {
+                log("WebView process terminated");
+                setOffline();
+              }}
+              onRenderProcessGone={() =>
+                log("WebView process terminated")
+              }
               onMessage={handleMessage}
               onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
               onOpenWindow={onOpenWindow}
@@ -471,7 +509,7 @@ export default function MainScreen({
             </View>
             {/* retrying early doesn't lift a rate limit */}
             {problem && problem.type !== "rateLimited" && (
-              <RetryLink probing={probing} onPress={retry} />
+              <RetryLink probing={probing} onPress={retryManually} />
             )}
           </View>
           <View
@@ -480,10 +518,19 @@ export default function MainScreen({
               paddingBottom: Math.max(insets.bottom, 32),
             }}
           >
-            <TextLink onPress={openSettings}>
+            <TextLink onPress={openSettings} testID="changeServerOffline">
               {t("servers.changeServer")}
             </TextLink>
           </View>
+          {!isConnected && (
+            <ShareLogsButton
+              style={{
+                position: "absolute",
+                top: insets.top + 16,
+                left: insets.left + 10,
+              }}
+            />
+          )}
         </Animated.View>
       </View>
     ),
@@ -498,7 +545,7 @@ export default function MainScreen({
       overlayHidden,
       problem,
       probing,
-      retry,
+      retryManually,
       onLoadStart,
       onLoadEnd,
       setOffline,
@@ -572,7 +619,7 @@ function RetryLink({
         testID={shown ? "connectionRetry" : undefined}
         onPress={press}
       >
-        {t("connection.retry")}
+        {t("Manual connection retry")}
       </TextLink>
     </Animated.View>
   );

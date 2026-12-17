@@ -3,6 +3,7 @@ import { t } from "i18next";
 import { getNetworkStateAsync } from "expo-network";
 import { USER_AGENT } from "./constants";
 import { NewServer } from "types";
+import { log } from "utils/log";
 
 const AXIOS_OPTIONS: AxiosRequestConfig = {
   timeout: 10000,
@@ -59,7 +60,8 @@ export async function probeServer(
       ...requestOptions(server),
       validateStatus: () => true,
     });
-  } catch {
+  } catch (error) {
+    log("Server connection check failed", String(error));
     // Android reports timeouts as generic network errors, so measure instead
     const timeout = Date.now() - start >= 0.9 * AXIOS_OPTIONS.timeout!;
     return { type: timeout ? "timeout" : "unreachable" };
@@ -95,8 +97,16 @@ export async function verifyEvccServer(server: NewServer) {
   try {
     response = await axios.get(server.url, options);
   } catch (error) {
-    console.log(String(error));
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
+    const status = axios.isAxiosError(error)
+      ? error.response?.status
+      : undefined;
+    log(
+      status
+        ? `Server verification failed (HTTP ${status})`
+        : "Server verification failed",
+      String(error),
+    );
+    if (status === 401) {
       if (!options.auth) {
         throw Object.assign(new Error(t("servers.manually.loginRequired")), {
           loginRequired: true,
@@ -112,11 +122,14 @@ export async function verifyEvccServer(server: NewServer) {
   const { data } = response;
   if (!data.includes("evcc-app-compatible")) {
     if (data.includes("evcc")) {
+      log("Incompatible evcc server");
       throw new Error(t("servers.manually.serverIncompatible"));
     } else {
+      log("Not an evcc server");
       throw new Error(t("servers.manually.checkAdress"));
     }
   }
+  log("Server verified");
   return finalUrl;
 }
 

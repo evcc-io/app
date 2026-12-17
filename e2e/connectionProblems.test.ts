@@ -130,6 +130,19 @@ describe("Connection problems", () => {
     await expectRecovery("remoteOffline");
   });
 
+  it("shows the log button on the loading and change server screens", async () => {
+    setMode("remoteOffline");
+    await device.launchApp({ newInstance: true });
+
+    const logButton = by.id("shareLogs");
+    await waitFor(element(logButton)).toBeVisible().withTimeout(10000);
+
+    await tapAfterWaitFor(element(by.id("changeServerOffline")));
+    await waitFor(element(logButton.withAncestor(by.id("switchServerScreen"))))
+      .toBeVisible()
+      .withTimeout(10000);
+  });
+
   it("login failed: no automatic retries", async () => {
     setMode("auth");
     await expectProblem("auth");
