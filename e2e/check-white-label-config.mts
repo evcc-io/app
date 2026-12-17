@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createInstance } from "i18next";
 import type { ExpoConfig } from "expo/config";
 import type { Envs } from "utils/envs";
 
@@ -80,6 +81,7 @@ const checks = {
     splash.dark.image,
     "./assets/splash-icon-dark.png",
   ],
+  EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH: [splash.imageWidth, undefined],
   EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT: [
     splash.backgroundColor,
     "#0FDE41",
@@ -98,10 +100,12 @@ for (const [key, [actual, fallback]] of Object.entries(checks)) {
   } else {
     assert.ok(override, `Missing ${key} from the test profile`);
     // Expo embeds the SVG contents rather than its path
-    const expected =
-      key === "EVCC_APP_CUSTOM_ONBOARDING_ICON"
-        ? readFileSync(override, "utf8")
-        : override;
+    let expected: string | number = override;
+    if (key === "EVCC_APP_CUSTOM_ONBOARDING_ICON") {
+      expected = readFileSync(override, "utf8");
+    } else if (key === "EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH") {
+      expected = Number(override);
+    }
     assert.equal(actual, expected, key);
   }
 }
@@ -126,6 +130,24 @@ assert.deepEqual(
   expectedAppGroups,
 );
 assert.deepEqual(widget.entitlements[appGroupEntitlement], expectedAppGroups);
+
+const appName = config.name;
+assert.ok(
+  config.ios?.infoPlist?.["NSLocalNetworkUsageDescription"]?.includes(appName),
+  "The iOS local network prompt must include the app name",
+);
+
+const t = await createInstance().init({
+  lng: "en",
+  resources: {
+    en: { translation: JSON.parse(readFileSync("i18n/en.json", "utf8")) },
+  },
+  interpolation: { defaultVariables: { appName } },
+});
+assert.equal(
+  t("connection.remoteOffline.hint"),
+  `Your ${appName} instance is not connected.`,
+);
 
 console.log(
   `White-label Expo config (${mode}): ${Object.keys(checks).length} variables checked`,

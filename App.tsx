@@ -5,6 +5,7 @@ import { Appearance } from "react-native";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { getLocales } from "expo-localization";
+import Constants from "expo-constants";
 
 import OnboardingScreen from "./screens/OnboardingScreen";
 import SearchServerScreen from "./screens/SearchServerScreen";
@@ -51,6 +52,9 @@ i18n.use(initReactI18next).init({
   lng: testLanguageTag ?? getLocales()[0].languageTag,
   fallbackLng: { zh: ["zh-Hans", "en"], default: ["en"] },
   returnEmptyString: false,
+  interpolation: {
+    defaultVariables: { appName: Constants.expoConfig?.name },
+  },
 });
 
 const hideSplash = () => {

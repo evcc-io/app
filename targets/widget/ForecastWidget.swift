@@ -43,14 +43,14 @@ struct SolarProvider: AppIntentTimelineProvider {
       return ForecastEntry(date: .now, state: .notConfigured, serverId: nil)
     }
     let state: WidgetState
-    // newer evcc versions send the timeseries as .forecast.solar and the rest as .forecast.solarDetails
-    let solar = "(.forecast|if (.solar|type)==\"array\" then .solarDetails+{timeseries:.solar} else .solar end)"
+    // newer evcc versions send the timeseries as .forecast.solar and the daily values as .forecast.solarDetails.days
+    let solar = "(.forecast|if (.solar|type)==\"array\" then {scale:.solarDetails.scale,tomorrow:.solarDetails.days[1],timeseries:.solar} else .solar end)"
     switch await ApiClient.fetch(
-      server, jq: "{adjusted:.solarAdjusted,solar:\(solar)}", as: SolarPayload.self)
+      server, jq: "{adjusted:.solarAdjusted,timezone:.timezone,solar:\(solar)}", as: SolarPayload.self)
     {
     case .success(let p):
       state = p.solar
-        .flatMap { SolarVM.build(solar: $0, adjusted: p.adjusted ?? false) }
+        .flatMap { SolarVM.build(solar: $0, adjusted: p.adjusted ?? false, timezone: p.timezone) }
         .map(WidgetState.solar) ?? .noData(.solar)
     case .noData: state = .noData(.solar)
     case .failure: state = .unreachable(.solar)
@@ -82,32 +82,25 @@ struct ForecastProvider: AppIntentTimelineProvider {
     }
     let state: WidgetState
     switch dataType {
-    case .price: state = await priceSeries(server, slotsJq: ".forecast.grid", type: .price)
-    case .feedin: state = await priceSeries(server, slotsJq: ".forecast.feedin", type: .feedin)
-    case .co2: state = await co2Series(server)
+    case .price: state = await series(server, slotsJq: ".forecast.grid", type: .price)
+    case .feedin: state = await series(server, slotsJq: ".forecast.feedin", type: .feedin)
+    case .co2: state = await series(server, slotsJq: ".forecast.co2", type: .co2)
     case .solar: state = .noData(.solar)  // solar has its own provider
     }
     return ForecastEntry(date: .now, state: state, serverId: server.id)
   }
 
-  // price + feed-in carry the site currency so evcc's price rules apply
-  private func priceSeries(_ server: StoredServer, slotsJq: String, type: ForecastDataType) async -> WidgetState {
-    switch await ApiClient.fetch(server, jq: "{currency:.currency,slots:\(slotsJq)}", as: SeriesPayload.self) {
+  // price + feed-in carry the site currency so evcc's price rules apply, CO₂ has none
+  private func series(_ server: StoredServer, slotsJq: String, type: ForecastDataType) async -> WidgetState {
+    let jq = "{currency:.currency,timezone:.timezone,slots:\(slotsJq)}"
+    switch await ApiClient.fetch(server, jq: jq, as: SeriesPayload.self) {
     case .success(let p):
       guard let slots = p.slots else { return .noData(type) }
-      return SeriesVM.build(from: slots, currency: p.currency ?? "EUR")
+      let currency = type == .co2 ? nil : p.currency ?? "EUR"
+      return SeriesVM.build(from: slots, currency: currency, timezone: p.timezone)
         .map { WidgetState.series($0, type) } ?? .noData(type)
     case .noData: return .noData(type)
     case .failure: return .unreachable(type)
-    }
-  }
-
-  private func co2Series(_ server: StoredServer) async -> WidgetState {
-    switch await ApiClient.fetch(server, jq: ".forecast.co2", as: [ForecastSlot].self) {
-    case .success(let slots):
-      return SeriesVM.build(from: slots, currency: nil).map { WidgetState.series($0, .co2) } ?? .noData(.co2)
-    case .noData: return .noData(.co2)
-    case .failure: return .unreachable(.co2)
     }
   }
 }

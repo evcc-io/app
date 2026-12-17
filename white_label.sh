@@ -16,6 +16,7 @@ export EVCC_APP_CUSTOM_WEB_FAVICON=./custom-assets/favicon.png
 export EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT=./custom-assets/splash-icon-light.png
 export EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT='#eff6ff'
 export EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK=./custom-assets/splash-icon-dark.png
+export EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH=180
 export EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK='#182440'
 export EVCC_APP_CUSTOM_ONBOARDING_ICON=./custom-assets/onboarding.svg
 export EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT='#2456a5'

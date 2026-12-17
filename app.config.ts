@@ -4,9 +4,10 @@ import { parse, resolve } from "node:path";
 import { AppJSONConfig, ConfigContext } from "expo/config";
 import { isFdroidBuild } from "scripts/buildType";
 import { SCHEME } from "utils/constants";
-import { Envs, getColorEnv, getEnv } from "utils/envs";
+import { Envs, getColorEnv, getEnv, getPositiveIntegerEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
+  const appName = getEnv(Envs.EVCC_APP_CUSTOM_NAME) ?? "evcc";
   const iosAppGroup =
     getEnv(Envs.EVCC_APP_CUSTOM_IOS_APP_GROUP) ?? "group.io.evcc.app";
   const onboardingIcon =
@@ -22,7 +23,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
   return {
     ...config,
     expo: {
-      name: getEnv(Envs.EVCC_APP_CUSTOM_NAME) ?? "evcc",
+      name: appName,
       slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG) ?? "evcc",
       scheme: SCHEME,
       description: "smart charging",
@@ -48,8 +49,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
           CFBundleLocalizations: ["de"],
           CFBundleDevelopmentRegion: "de",
           CFBundleAllowMixedLocalizations: true,
-          NSLocalNetworkUsageDescription:
-            "Die App benötigt Zugriff auf das lokale Netzwerk, um deine evcc Instanz zu finden.",
+          NSLocalNetworkUsageDescription: `Die App benötigt Zugriff auf das lokale Netzwerk, um deine ${appName} Instanz zu finden.`,
           NSAppTransportSecurity: {
             NSAllowsArbitraryLoads: true,
           },
@@ -86,6 +86,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
       plugins: [
         "./scripts/withWidgetAppGroup.ts",
         "@bacons/apple-targets",
+        ["./scripts/withIosWidgetStrings.ts"],
         ["./scripts/androidWidget/withAndroidWidget.ts"],
         ["./scripts/fdroid/configureFdroid.ts"],
         [
@@ -139,6 +140,9 @@ export default ({ config, projectRoot }: ConfigContext) => {
               getColorEnv(Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT) ??
               "#0FDE41",
             resizeMode: "contain",
+            imageWidth: getPositiveIntegerEnv(
+              Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH,
+            ),
             dark: {
               image:
                 getEnv(Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK) ??

@@ -20,11 +20,24 @@ export enum Envs {
   EVCC_APP_CUSTOM_THEME_PRIMARY_DARK = "EVCC_APP_CUSTOM_THEME_PRIMARY_DARK",
   EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT = "EVCC_APP_CUSTOM_SPLASH_IMAGE_LIGHT",
   EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK = "EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK",
+  EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH = "EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH",
   EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT = "EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT",
   EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK = "EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK",
 }
 
 export const getEnv = (key: Envs) => process.env[key] || undefined;
+
+export function getPositiveIntegerEnv(key: Envs) {
+  const value = getEnv(key);
+  if (value === undefined) return undefined;
+
+  const number = Number(value);
+  if (!Number.isSafeInteger(number) || number <= 0) {
+    throw new Error(`${key} must be a positive integer, got "${value}"`);
+  }
+
+  return number;
+}
 
 export function getColorEnv(key: Envs) {
   const value = getEnv(key);
