@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createInstance } from "i18next";
 import type { ExpoConfig } from "expo/config";
 import type { Envs } from "utils/envs";
 
@@ -102,6 +103,24 @@ for (const [key, [actual, fallback]] of Object.entries(checks)) {
     assert.equal(actual, expected, key);
   }
 }
+
+const appName = config.name;
+assert.ok(
+  config.ios?.infoPlist?.["NSLocalNetworkUsageDescription"]?.includes(appName),
+  "The iOS local network prompt must include the app name",
+);
+
+const t = await createInstance().init({
+  lng: "en",
+  resources: {
+    en: { translation: JSON.parse(readFileSync("i18n/en.json", "utf8")) },
+  },
+  interpolation: { defaultVariables: { appName } },
+});
+assert.equal(
+  t("connection.remoteOffline.hint"),
+  `Your ${appName} instance is not connected.`,
+);
 
 console.log(
   `White-label Expo config (${mode}): ${Object.keys(checks).length} variables checked`,

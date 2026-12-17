@@ -17,8 +17,8 @@
       "title": "Ze vill Versich"
     },
     "remoteOffline": {
-      "hint": "Deng evcc Instanz ass net verbonnen.",
-      "title": "evcc ass offline"
+      "hint": "Deng {{- appName}} Instanz ass net verbonnen.",
+      "title": "{{- appName}} ass offline"
     },
     "retry": "Nach eng Kéier probéieren",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "De Server äntwert net"
     },
     "unreachable": {
-      "hint": "Iwwerpréif däin Netzwierk an ob deng evcc Instanz leeft.",
+      "hint": "Iwwerpréif däin Netzwierk an ob deng {{- appName}} Instanz leeft.",
       "title": "Server net erreechbar"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Server beaarbechten",
     "manually": {
       "authenticationRequired": "Umellung néideg",
-      "checkAdress": "De Server schéngt keng evcc Instanz ze sinn. Iwwerpréif wgl. d'Adress.",
+      "checkAdress": "De Server schéngt keng {{- appName}} Instanz ze sinn. Iwwerpréif wgl. d'Adress.",
       "checkAndSave": "Iwwerpréiwen a späicheren",
       "loginRequired": "De Server verlaangt eng Umeldung.",
       "missingOrWrongAuthentication": "Fehlend oder falsch Umeldung",
       "password": "Passwuert",
       "qrcode": {
-        "invalid": "Keen validen evcc QR-Code.",
+        "invalid": "Keen validen {{- appName}} QR-Code.",
         "permissionDenied": "Accès op d'Kamera verweigert. An den Astellungen aktiveieren fir QR-Codes ze scannen.",
         "recognized": "QR-Code erkannt!",
         "scan": "QR-Code scannen",
@@ -58,7 +58,7 @@
         "scanning": "erkennen..."
       },
       "serverExistsAlready": "Dësen Server existéiert schon.",
-      "serverIncompatible": "D'evcc Instanz ass nach net App-kompatibel. Aktualiséier deng Installatioun.",
+      "serverIncompatible": "D'{{- appName}} Instanz ass nach net App-kompatibel. Aktualiséier deng Installatioun.",
       "serverNotAvailable": "Server net erreechbar. Iwwerpréif wgl. d'Adress.",
       "specify": "Adress manuell aginn",
       "title": "Titel",
@@ -75,7 +75,7 @@
       "hint": "Dëst dauert normalerweis e puer Sekonnen.",
       "inProgress": "Sichen …",
       "notAvailable": "D'Sich ass op auf dësem Gerät net méiglech. Benotz de manuellen Input.",
-      "nothingFound": "Et gouf keen evcc Server fonnt.",
+      "nothingFound": "Et gouf keen {{- appName}} Server fonnt.",
       "searching": "Siche no enger Verbindung ...",
       "selectHelper": "Wiel deen aus, mat deem s du dech verbanne wëlls.",
       "start": "Server fannen",
@@ -103,7 +103,7 @@
       "desc": "Server fir d'Viraussoen.",
       "loadpoint": "Opluedpunkt",
       "server": "Server",
-      "title": "evcc Viraussoen"
+      "title": "{{- appName}} Viraussoen"
     },
     "description": {
       "co2": "Virausgesote CO₂-Emissiounen.",
@@ -128,14 +128,14 @@
     "now": "elo",
     "setup": {
       "body": "Tippt fir e Server ze verbannen an e Datentyp auszewielen.",
-      "title": "evcc astellen"
+      "title": "{{- appName}} astellen"
     },
     "type": {
       "feedin": "Käschte vum Export an d'Netz",
       "price": "Käschte vum Import vum Netz"
     },
     "unreachable": {
-      "body": "Et war net méiglech, d'evcc-Instanz ze lueden.",
+      "body": "Et war net méiglech, d'{{- appName}}-Instanz ze lueden.",
       "title": "De Server ass net erreechbar"
     }
   }

@@ -17,8 +17,8 @@
       "title": "Príliš veľa pokusov"
     },
     "remoteOffline": {
-      "hint": "Vaša inštancia evcc nie je pripojená.",
-      "title": "evcc je offline"
+      "hint": "Vaša inštancia {{- appName}} nie je pripojená.",
+      "title": "{{- appName}} je offline"
     },
     "retry": "Skúsiť znova",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Server neodpovedá"
     },
     "unreachable": {
-      "hint": "Skontrolujte sieť a či vaša inštancia evcc beží.",
+      "hint": "Skontrolujte sieť a či vaša inštancia {{- appName}} beží.",
       "title": "Server nie je dostupný"
     },
     "websocket": {
@@ -35,7 +35,7 @@
     }
   },
   "main": {
-    "description": "Prehľadávajte svoju sieť a nájdite inštaláciu evcc.",
+    "description": "Prehľadávajte svoju sieť a nájdite inštaláciu {{- appName}}.",
     "title": "Nastavenie servera"
   },
   "servers": {
@@ -43,13 +43,13 @@
     "editServer": "Upraviť server",
     "manually": {
       "authenticationRequired": "Potrebná autorizácia",
-      "checkAdress": "Server pravdepodobne nieje instanciou evcc. Prosím skontrolujte adresu.",
+      "checkAdress": "Server pravdepodobne nieje instanciou {{- appName}}. Prosím skontrolujte adresu.",
       "checkAndSave": "Skontrolovať a uložiť",
       "loginRequired": "Server vyžaduje prihlásenie.",
       "missingOrWrongAuthentication": "Chýbajúce alebo nesprávne overenie",
       "password": "Heslo",
       "qrcode": {
-        "invalid": "Neplatný QR kód pre evcc.",
+        "invalid": "Neplatný QR kód pre {{- appName}}.",
         "permissionDenied": "Prístup ku kamere bol zamietnutý. Povoľte ho v nastaveniach na skenovanie QR kódov.",
         "recognized": "Zistený QR kód!",
         "scan": "Skenovať QR kód",
@@ -58,7 +58,7 @@
         "scanning": "zisťuje sa..."
       },
       "serverExistsAlready": "Tento server už existuje.",
-      "serverIncompatible": "Vaše evcc ešte nie je kompatibilné s Aplikáciou. Aktualizujte svoju inštaláciu.",
+      "serverIncompatible": "Vaše {{- appName}} ešte nie je kompatibilné s Aplikáciou. Aktualizujte svoju inštaláciu.",
       "serverNotAvailable": "Server nie je k dispozícii. Skontrolujte adresu.",
       "specify": "Zadajte adresu manuálne",
       "title": "Názov",
@@ -75,7 +75,7 @@
       "hint": "Zvyčajne to trvá niekoľko sekúnd.",
       "inProgress": "Hľadá sa …",
       "notAvailable": "Hľadanie nie je možné na tomto zariadení. Použite manuálny vstup.",
-      "nothingFound": "Nebol nájdený žiadny server evcc.",
+      "nothingFound": "Nebol nájdený žiadny server {{- appName}}.",
       "searching": "Hľadať pripojenie ...",
       "selectHelper": "Vyberte ten, ku ktorému sa chcete pripojiť.",
       "start": "Spustiť vyhľadávanie",
@@ -103,7 +103,7 @@
       "desc": "Server pre predpoveď.",
       "loadpoint": "Nabíjací bod",
       "server": "Server",
-      "title": "predpoveď evcc"
+      "title": "predpoveď {{- appName}}"
     },
     "description": {
       "co2": "Predpoveď emisií CO2.",
@@ -128,14 +128,14 @@
     "now": "teraz",
     "setup": {
       "body": "Kliknite na pripojenie servera a vyberte dátový typ.",
-      "title": "Nastaviť evcc"
+      "title": "Nastaviť {{- appName}}"
     },
     "type": {
       "feedin": "Cena exportu do siete",
       "price": "Cena za odber zo siete"
     },
     "unreachable": {
-      "body": "Nemohol načítať evcc inštanciu.",
+      "body": "Nemohol načítať {{- appName}} inštanciu.",
       "title": "Server nedostupný"
     }
   }

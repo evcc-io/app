@@ -17,8 +17,8 @@
       "title": "尝试次数过多"
     },
     "remoteOffline": {
-      "hint": "您的 evcc 实例未连接。",
-      "title": "evcc 已离线"
+      "hint": "您的 {{- appName}} 实例未连接。",
+      "title": "{{- appName}} 已离线"
     },
     "retry": "重试",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "服务器无响应"
     },
     "unreachable": {
-      "hint": "请检查网络以及 evcc 实例是否正在运行。",
+      "hint": "请检查网络以及 {{- appName}} 实例是否正在运行。",
       "title": "无法访问服务器"
     },
     "websocket": {
@@ -35,7 +35,7 @@
     }
   },
   "main": {
-    "description": "在你的网络中搜索以找到你的 evcc 安装。",
+    "description": "在你的网络中搜索以找到你的 {{- appName}} 安装。",
     "title": "设置服务器"
   },
   "servers": {
@@ -43,13 +43,13 @@
     "editServer": "编辑服务器",
     "manually": {
       "authenticationRequired": "需要认证",
-      "checkAdress": "此服务器不是 evcc 实例。请检查地址。",
+      "checkAdress": "此服务器不是 {{- appName}} 实例。请检查地址。",
       "checkAndSave": "检查并保存",
       "loginRequired": "服务器需要登录。",
       "missingOrWrongAuthentication": "缺少或不正确的认证",
       "password": "密码",
       "qrcode": {
-        "invalid": "不是有效的 evcc 二维码。",
+        "invalid": "不是有效的 {{- appName}} 二维码。",
         "permissionDenied": "相机访问被拒绝。请在设置中启用以扫描二维码。",
         "recognized": "已检测到二维码！",
         "scan": "扫描二维码",
@@ -58,7 +58,7 @@
         "scanning": "检测中..."
       },
       "serverExistsAlready": "此服务器已存在。",
-      "serverIncompatible": "此 evcc 实例尚未兼容应用。请更新你的安装。",
+      "serverIncompatible": "此 {{- appName}} 实例尚未兼容应用。请更新你的安装。",
       "serverNotAvailable": "服务器不可达。请检查地址。",
       "specify": "手动输入地址",
       "title": "标题",
@@ -103,7 +103,7 @@
       "desc": "用于预测的服务器。",
       "loadpoint": "充电点",
       "server": "服务器",
-      "title": "evcc 预测"
+      "title": "{{- appName}} 预测"
     },
     "description": {
       "co2": "预测 CO₂ 排放。",
@@ -127,14 +127,14 @@
     "now": "现在",
     "setup": {
       "body": "点击以连接服务器并选择数据类型。",
-      "title": "设置 evcc"
+      "title": "设置 {{- appName}}"
     },
     "type": {
       "feedin": "电网售电价格",
       "price": "电网购电价格"
     },
     "unreachable": {
-      "body": "无法加载 evcc 实例。",
+      "body": "无法加载 {{- appName}} 实例。",
       "title": "服务器不可达"
     }
   }

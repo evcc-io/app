@@ -17,8 +17,8 @@
       "title": "Demasiadas tentativas"
     },
     "remoteOffline": {
-      "hint": "A sua instalação evcc não está ligada.",
-      "title": "O evcc está offline"
+      "hint": "A sua instalação {{- appName}} não está ligada.",
+      "title": "O {{- appName}} está offline"
     },
     "retry": "Tentar novamente",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "O servidor não responde"
     },
     "unreachable": {
-      "hint": "Verifique a sua rede e se a instalação evcc está em execução.",
+      "hint": "Verifique a sua rede e se a instalação {{- appName}} está em execução.",
       "title": "Servidor inacessível"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Editar servidor",
     "manually": {
       "authenticationRequired": "Necessário Autenticação",
-      "checkAdress": "O servidor não parece ser uma instalação do evcc. Por favor, verifique o endereço.",
+      "checkAdress": "O servidor não parece ser uma instalação do {{- appName}}. Por favor, verifique o endereço.",
       "checkAndSave": "Verificar e guardar",
       "loginRequired": "O servidor requer início de sessão.",
       "missingOrWrongAuthentication": "Autenticação inexistente ou incorreta",
       "password": "Password",
       "qrcode": {
-        "invalid": "Este código QR não é um código do evcc válido.",
+        "invalid": "Este código QR não é um código do {{- appName}} válido.",
         "permissionDenied": "Acesso à câmara negado. Ative-o nas definições para ler códigos QR.",
         "recognized": "Foi detetado um código QR!",
         "scan": "Escaneie o código QR",
@@ -58,7 +58,7 @@
         "scanning": "a detetar..."
       },
       "serverExistsAlready": "Este servidor já existe.",
-      "serverIncompatible": "A instalação evcc ainda não é compatível com a aplicação. Atualize a sua instalação.",
+      "serverIncompatible": "A instalação {{- appName}} ainda não é compatível com a aplicação. Atualize a sua instalação.",
       "serverNotAvailable": "Servidor não encontrado. Por favor, verifique o endereço.",
       "specify": "Introduzir o endereço manualmente",
       "title": "Título",
@@ -103,7 +103,7 @@
       "desc": "Servidor para as previsões.",
       "loadpoint": "Ponto de carga",
       "server": "Servidor",
-      "title": "Previsões do evcc"
+      "title": "Previsões do {{- appName}}"
     },
     "description": {
       "co2": "Previsão das emissões de CO₂.",
@@ -128,14 +128,14 @@
     "now": "agora",
     "setup": {
       "body": "Toque para ligar a um servidor e selecionar um tipo de dados.",
-      "title": "Setup evcc"
+      "title": "Setup {{- appName}}"
     },
     "type": {
       "feedin": "Preço de venda à rede",
       "price": "Preço de importação da rede"
     },
     "unreachable": {
-      "body": "Não foi possível encontrar a instância evcc.",
+      "body": "Não foi possível encontrar a instância {{- appName}}.",
       "title": "Servidor inacessível"
     }
   }

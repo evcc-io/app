@@ -7,6 +7,7 @@ import { SCHEME } from "utils/constants";
 import { Envs, getColorEnv, getEnv, getPositiveIntegerEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
+  const appName = getEnv(Envs.EVCC_APP_CUSTOM_NAME) ?? "evcc";
   const onboardingIcon =
     getEnv(Envs.EVCC_APP_CUSTOM_ONBOARDING_ICON) ??
     "./assets/icon-trans-light.svg";
@@ -20,7 +21,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
   return {
     ...config,
     expo: {
-      name: getEnv(Envs.EVCC_APP_CUSTOM_NAME) ?? "evcc",
+      name: appName,
       slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG) ?? "evcc",
       scheme: SCHEME,
       description: "smart charging",
@@ -47,8 +48,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
           CFBundleLocalizations: ["de"],
           CFBundleDevelopmentRegion: "de",
           CFBundleAllowMixedLocalizations: true,
-          NSLocalNetworkUsageDescription:
-            "Die App benötigt Zugriff auf das lokale Netzwerk, um deine evcc Instanz zu finden.",
+          NSLocalNetworkUsageDescription: `Die App benötigt Zugriff auf das lokale Netzwerk, um deine ${appName} Instanz zu finden.`,
           NSAppTransportSecurity: {
             NSAllowsArbitraryLoads: true,
           },
@@ -84,6 +84,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
       },
       plugins: [
         "@bacons/apple-targets",
+        ["./scripts/withIosWidgetStrings.ts"],
         ["./scripts/androidWidget/withAndroidWidget.ts"],
         ["./scripts/fdroid/configureFdroid.ts"],
         [

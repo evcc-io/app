@@ -17,8 +17,8 @@
       "title": "Liiga palju katseid"
     },
     "remoteOffline": {
-      "hint": "Sinu evcc ei ole ühendatud.",
-      "title": "evcc on võrguühenduseta"
+      "hint": "Sinu {{- appName}} ei ole ühendatud.",
+      "title": "{{- appName}} on võrguühenduseta"
     },
     "retry": "Proovi uuesti",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Server ei vasta"
     },
     "unreachable": {
-      "hint": "Kontrolli oma võrku ja seda, et evcc töötab.",
+      "hint": "Kontrolli oma võrku ja seda, et {{- appName}} töötab.",
       "title": "Server ei ole kättesaadav"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Muuda serverit",
     "manually": {
       "authenticationRequired": "Autentimine on vajalik",
-      "checkAdress": "See server ei tundu olema elektrisõiduki sidekontroller. Palun kontrolli aadressi.",
+      "checkAdress": "See server ei tundu olevat {{- appName}}-i server. Palun kontrolli aadressi.",
       "checkAndSave": "Kontrolli ja salvesta",
       "loginRequired": "Server eeldb sisselogimist.",
       "missingOrWrongAuthentication": "Autentimine on puudu või vigane",
       "password": "Salasõna",
       "qrcode": {
-        "invalid": "Pole korrektne evcc QR-kood.",
+        "invalid": "Pole korrektne {{- appName}} QR-kood.",
         "permissionDenied": "Puudub õigus kasutada kaamerat. Et QR-koodide skaneerimine toimiks, palun luba see seadistustest.",
         "recognized": "QR-kood on tuvastatud!",
         "scan": "Skaneeri QR-koodi",
@@ -58,7 +58,7 @@
         "scanning": "tuvastan..."
       },
       "serverExistsAlready": "Selline server on juba olemas.",
-      "serverIncompatible": "See elektrisõiduki sidekontroller ei ühildu veel rakendusega. Palun proovi kas tema tarkvara uuendamine aitaks.",
+      "serverIncompatible": "See {{- appName}}-i server ei ühildu veel rakendusega. Palun uuenda serveri tarkvara.",
       "serverNotAvailable": "Server pole leitav. Palun kontrolli aadressi.",
       "specify": "Sisesta aadress käsitsi",
       "title": "Nimi",
@@ -103,7 +103,7 @@
       "desc": "Server ennustuse jaoks.",
       "loadpoint": "Laadimispunkt",
       "server": "Server",
-      "title": "evcc ennustus"
+      "title": "{{- appName}} ennustus"
     },
     "description": {
       "co2": "CO₂ heitmete ennustus.",
@@ -128,14 +128,14 @@
     "now": "praegu",
     "setup": {
       "body": "Klõpsa ühendamaks serveriga ja andmetüübi valimiseks.",
-      "title": "Seadista evcc-ühendus"
+      "title": "Seadista {{- appName}}-ühendus"
     },
     "type": {
       "feedin": "Võrku eksportimise hind",
       "price": "Võrgust importimise hind"
     },
     "unreachable": {
-      "body": "evcc serveri laadimine ei õnnestunud.",
+      "body": "{{- appName}} serveri laadimine ei õnnestunud.",
       "title": "Server pole leitav"
     }
   }
