@@ -17,8 +17,8 @@
       "title": "試行回数が多すぎます"
     },
     "remoteOffline": {
-      "hint": "evccインスタンスが接続されていません。",
-      "title": "evccはオフラインです"
+      "hint": "{{- appName}}インスタンスが接続されていません。",
+      "title": "{{- appName}}はオフラインです"
     },
     "retry": "再試行",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "サーバーが応答しません"
     },
     "unreachable": {
-      "hint": "ネットワークと、evccインスタンスが起動していることを確認してください。",
+      "hint": "ネットワークと、{{- appName}}インスタンスが起動していることを確認してください。",
       "title": "サーバーに到達できません"
     },
     "websocket": {
@@ -35,7 +35,7 @@
     }
   },
   "main": {
-    "description": "ネットワーク内を検索して、お使いのevccサーバーを見つけます。",
+    "description": "ネットワーク内を検索して、お使いの{{- appName}}サーバーを見つけます。",
     "title": "サーバーをセットアップ"
   },
   "servers": {
@@ -43,13 +43,13 @@
     "editServer": "サーバーを編集",
     "manually": {
       "authenticationRequired": "認証が必要です",
-      "checkAdress": "指定されたアドレスはevccサーバーではないようです。アドレスを確認してください。",
+      "checkAdress": "指定されたアドレスは{{- appName}}サーバーではないようです。アドレスを確認してください。",
       "checkAndSave": "確認して保存",
       "loginRequired": "サーバーにはログインが必要です。",
       "missingOrWrongAuthentication": "認証情報が不足しているか、正しくありません",
       "password": "パスワード",
       "qrcode": {
-        "invalid": "有効なevcc QRコードではありません。",
+        "invalid": "有効な{{- appName}} QRコードではありません。",
         "permissionDenied": "カメラへのアクセスが拒否されました。設定から許可して、QRコードをスキャンできるようにしてください。",
         "recognized": "QRコードが見つかりました!",
         "scan": "QRコードを読み取る",
@@ -58,7 +58,7 @@
         "scanning": "読み取り中…"
       },
       "serverExistsAlready": "このサーバーはすでに登録されています。",
-      "serverIncompatible": "指定されたevccサーバーはアプリに対応していません。最新バージョンにアップデートしてください。",
+      "serverIncompatible": "指定された{{- appName}}サーバーはアプリに対応していません。最新バージョンにアップデートしてください。",
       "serverNotAvailable": "サーバーに接続できません。アドレスを確認してください。",
       "specify": "アドレスを手動で入力",
       "title": "タイトル",
@@ -75,7 +75,7 @@
       "hint": "通常、数秒で完了します。",
       "inProgress": "検索中 …",
       "notAvailable": "このデバイスでは検索できません。手動で入力してください。",
-      "nothingFound": "evccサーバーが検出されませんでした。",
+      "nothingFound": "{{- appName}}サーバーが検出されませんでした。",
       "searching": "接続先を探しています…",
       "selectHelper": "接続するサーバーを選択してください。",
       "start": "検索開始",
@@ -103,7 +103,7 @@
       "desc": "予測を取得するサーバー。",
       "loadpoint": "充電ポイント",
       "server": "サーバー",
-      "title": "evcc予測"
+      "title": "{{- appName}}予測"
     },
     "description": {
       "co2": "CO₂排出量を予測します。",
@@ -127,14 +127,14 @@
     "now": "現在",
     "setup": {
       "body": "タップしてサーバーを接続し、データの種類を選択します。",
-      "title": "evccを設定"
+      "title": "{{- appName}}を設定"
     },
     "type": {
       "feedin": "売電単価",
       "price": "買電単価"
     },
     "unreachable": {
-      "body": "evccインスタンスを読み込めませんでした。",
+      "body": "{{- appName}}インスタンスを読み込めませんでした。",
       "title": "サーバーに接続できません"
     }
   }

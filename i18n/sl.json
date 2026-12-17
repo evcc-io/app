@@ -17,8 +17,8 @@
       "title": "Preveč poskusov"
     },
     "remoteOffline": {
-      "hint": "Vaša instanca evcc ni povezana.",
-      "title": "evcc je brez povezave"
+      "hint": "Vaša instanca {{- appName}} ni povezana.",
+      "title": "{{- appName}} je brez povezave"
     },
     "retry": "Poskusi znova",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Strežnik se ne odziva"
     },
     "unreachable": {
-      "hint": "Preverite omrežje in ali vaša instanca evcc deluje.",
+      "hint": "Preverite omrežje in ali vaša instanca {{- appName}} deluje.",
       "title": "Strežnik ni dosegljiv"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Uredi strežnik",
     "manually": {
       "authenticationRequired": "Potrebna je avtentikacija",
-      "checkAdress": "Na strežniku ni najdene evcc instance. Prosim, preverite naslov strežnika.",
+      "checkAdress": "Na strežniku ni najdene {{- appName}} instance. Prosim, preverite naslov strežnika.",
       "checkAndSave": "Preveri in shrani",
       "loginRequired": "Strežnik zahteva prijavo.",
       "missingOrWrongAuthentication": "Manjkajoča ali nepravilna avtentikacija",
       "password": "Geslo",
       "qrcode": {
-        "invalid": "To ni veljavna koda QR za evcc.",
+        "invalid": "To ni veljavna koda QR za {{- appName}}.",
         "permissionDenied": "Dostop do kamere zavrnjen. Omogočite ga v nastavitvah za skeniranje kod QR.",
         "recognized": "Koda QR zaznana!",
         "scan": "Skeniranje kode QR",
@@ -58,7 +58,7 @@
         "scanning": "zaznavanje..."
       },
       "serverExistsAlready": "Ta strežnik že obstaja.",
-      "serverIncompatible": "Instanca evcc še ni združljiva z aplikacijo. Prosim posodobite verzijo.",
+      "serverIncompatible": "Instanca {{- appName}} še ni združljiva z aplikacijo. Prosim posodobite verzijo.",
       "serverNotAvailable": "Strežnik ni na voljo. Preverite naslov.",
       "specify": "Ročni vnos naslova",
       "title": "Naziv",
@@ -103,7 +103,7 @@
       "desc": "Strežnik za napoved.",
       "loadpoint": "Polnilna točka",
       "server": "Strežnik",
-      "title": "Napoved evcc"
+      "title": "Napoved {{- appName}}"
     },
     "description": {
       "co2": "Napoved emisij CO₂.",
@@ -128,14 +128,14 @@
     "now": "zdaj",
     "setup": {
       "body": "Tapnite za povezavo strežnika in izbiro vrste podatkov.",
-      "title": "Nastavite evcc"
+      "title": "Nastavite {{- appName}}"
     },
     "type": {
       "feedin": "Cena oddaje v omrežje",
       "price": "Cena odjema iz omrežja"
     },
     "unreachable": {
-      "body": "Instance evcc ni bilo mogoče naložiti.",
+      "body": "Instance {{- appName}} ni bilo mogoče naložiti.",
       "title": "Strežnik ni dosegljiv"
     }
   }

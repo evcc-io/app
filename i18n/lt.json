@@ -17,8 +17,8 @@
       "title": "Per daug bandymų"
     },
     "remoteOffline": {
-      "hint": "Jūsų evcc egzempliorius neprisijungęs.",
-      "title": "evcc neprisijungęs"
+      "hint": "Jūsų {{- appName}} egzempliorius neprisijungęs.",
+      "title": "{{- appName}} neprisijungęs"
     },
     "retry": "Bandyti dar kartą",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Serveris neatsako"
     },
     "unreachable": {
-      "hint": "Patikrinkite tinklą ir ar veikia jūsų evcc egzempliorius.",
+      "hint": "Patikrinkite tinklą ir ar veikia jūsų {{- appName}} egzempliorius.",
       "title": "Serveris nepasiekiamas"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Redaguoti serverį",
     "manually": {
       "authenticationRequired": "Reikalingas autentifikavimas",
-      "checkAdress": "Atrodo, kad šis serveris nėra evcc serveris. Patikrinkite adresą.",
+      "checkAdress": "Atrodo, kad šis serveris nėra {{- appName}} serveris. Patikrinkite adresą.",
       "checkAndSave": "Patikrinti ir išsaugoti",
       "loginRequired": "Serveris reikalauja prisijungimo.",
       "missingOrWrongAuthentication": "Nėra autentifikavimo arba jis neteisingas",
       "password": "Slaptažodis",
       "qrcode": {
-        "invalid": "Tai nėra tinkamas evcc QR kodas.",
+        "invalid": "Tai nėra tinkamas {{- appName}} QR kodas.",
         "permissionDenied": "Programėlės nustatymuose suteikite leidimą naudoti kamerą, kad nuskaityti QR kodą.",
         "recognized": "QR kodas aptiktas!",
         "scan": "Nuskaityti QR Kodą",
@@ -58,7 +58,7 @@
         "scanning": "Tikrinama…"
       },
       "serverExistsAlready": "Toks serveris jau yra.",
-      "serverIncompatible": "Evcc egzempliorius dar nesuderinamas su programa. Atnaujinkite evcc.",
+      "serverIncompatible": "{{- appName}} egzempliorius dar nesuderinamas su programa. Atnaujinkite {{- appName}}.",
       "serverNotAvailable": "Serveris nepasiekiamas. Patikrinkite adresą.",
       "specify": "Įveskite adresą",
       "title": "Pavadinimas",
@@ -103,7 +103,7 @@
       "desc": "Serveris prognozei.",
       "loadpoint": "Įkroviklis",
       "server": "Serveris",
-      "title": "evcc Prognozė"
+      "title": "{{- appName}} Prognozė"
     },
     "description": {
       "co2": "Prognozuojami CO₂ išmetimai.",
@@ -128,14 +128,14 @@
     "now": "dabar",
     "setup": {
       "body": "Palieskite, kad prisijungtumėte prie serverio ir pasirinktumėte duomenų tipą.",
-      "title": "Nustatyti evcc"
+      "title": "Nustatyti {{- appName}}"
     },
     "type": {
       "feedin": "Tinklo eksporto kaina",
       "price": "Tinklo importo kaina"
     },
     "unreachable": {
-      "body": "Nepavyko įkelti evcc.",
+      "body": "Nepavyko įkelti {{- appName}}.",
       "title": "Serveris nepasiekiamas"
     }
   }

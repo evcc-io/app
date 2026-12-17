@@ -17,8 +17,8 @@
       "title": "Liian monta yritystä"
     },
     "remoteOffline": {
-      "hint": "evcc-instanssiasi ei ole yhdistetty.",
-      "title": "evcc on offline-tilassa"
+      "hint": "{{- appName}}-instanssiasi ei ole yhdistetty.",
+      "title": "{{- appName}} on offline-tilassa"
     },
     "retry": "Yritä uudelleen",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Palvelin ei vastaa"
     },
     "unreachable": {
-      "hint": "Tarkista verkkoyhteytesi ja että evcc-instanssisi on käynnissä.",
+      "hint": "Tarkista verkkoyhteytesi ja että {{- appName}}-instanssisi on käynnissä.",
       "title": "Palvelinta ei tavoiteta"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Muokkaa palvelinta",
     "manually": {
       "authenticationRequired": "Todennus vaaditaan",
-      "checkAdress": "Määritetty palvelin ei näytä olevan evcc-palvelin. Tarkista osoite.",
+      "checkAdress": "Määritetty palvelin ei näytä olevan {{- appName}}-palvelin. Tarkista osoite.",
       "checkAndSave": "Tarkista ja tallenna",
       "loginRequired": "Palvelin vaatii kirjautumisen.",
       "missingOrWrongAuthentication": "Todennus puuttuu tai virheellinen",
       "password": "Salasana",
       "qrcode": {
-        "invalid": "Ei pätevä evcc-QR-koodi.",
+        "invalid": "Ei pätevä {{- appName}}-QR-koodi.",
         "permissionDenied": "Kameraan ei pääsyä. Salli sen käyttö skannataksesi QR-koodeja.",
         "recognized": "QR-koodi tunnistettu!",
         "scan": "Lue QR-koodi",
@@ -58,7 +58,7 @@
         "scanning": "tunnistetaan..."
       },
       "serverExistsAlready": "Tämä palvelin on jo määritetty aiemmin.",
-      "serverIncompatible": "Evcc-palvelimen versiosi ei ole vielä sovellusyhteensopiva. Päivitä asennuksesi.",
+      "serverIncompatible": "{{- appName}}-palvelimen versiosi ei ole vielä sovellusyhteensopiva. Päivitä asennuksesi.",
       "serverNotAvailable": "Palvelin ei ole käytettävissä. Tarkista osoite.",
       "specify": "Anna osoite manuaalisesti",
       "title": "Nimi",
@@ -103,7 +103,7 @@
       "desc": "Ennusteen palvelin.",
       "loadpoint": "Latauspiste",
       "server": "Palvelin",
-      "title": "evcc-ennuste"
+      "title": "{{- appName}}-ennuste"
     },
     "description": {
       "co2": "CO₂-päästöjen ennuste.",
@@ -128,14 +128,14 @@
     "now": "nyt",
     "setup": {
       "body": "Napauta yhdistääksesi palvelimen ja valitaksesi tietotyypin.",
-      "title": "Määritä evcc"
+      "title": "Määritä {{- appName}}"
     },
     "type": {
       "feedin": "Sähkön myyntihinta",
       "price": "Sähkön ostohinta"
     },
     "unreachable": {
-      "body": "evcc-palvelua ei voitu ladata.",
+      "body": "{{- appName}}-palvelua ei voitu ladata.",
       "title": "Palvelin ei tavoitettavissa"
     }
   }

@@ -2,14 +2,14 @@
 
 Jetpack Glance counterpart of the iOS loadpoint widget (`targets/widget/`).
 
-- `kotlin/` — widget sources, copied into `android/app/src/main/java/io/evcc/android/widget/` at prebuild.
+- `kotlin/` — widget templates, generated into `android/app/src/main/java/<package-path>/widget/` at prebuild. `<package-path>` is the configured `android.package` with dots replaced by slashes. The Expo config plugin replaces `__ANDROID_PACKAGE__` in package declarations and imports; the templates are not meant to be compiled before prebuild.
   - `LoadpointWidget.kt` — Glance widget, mode buttons, reload, deep link into the app.
   - `LoadpointWidgetConfigActivity.kt` + `WidgetPreview.kt` — placement flow: pick server, pick loadpoint, live preview. Selection lives in the widget's Glance state.
   - `SharedStore.kt` — reads the server list `utils/widgetSync.ts` writes to `files/evcc-widget-servers.json`.
   - `ApiClient.kt`, `Format.kt`, `Theme.kt`, `ProgressBarRenderer.kt` — ports of the Swift equivalents.
 - `scripts/androidWidget/withAndroidWidget.ts` — Expo config plugin. Injects the Kotlin, widget info / preview / icon resources, manifest `<receiver>` + `<activity>`, Glance dependency and Compose compiler wiring. Registered in `app.config.ts`.
 
-Strings: shared widget strings come from `targets/widget/Localizable.xcstrings` (`npm run widget:strings`), the Android-only config Activity strings (`widget.androidConfig.*`) from `i18n/*.json`. The plugin turns both into `res/values-b+<locale>/strings.xml` at prebuild; nothing generated is committed.
+Strings: shared widget strings come from `targets/widget-strings.xcstrings` (`npm run widget:strings`), the Android-only config Activity strings (`widget.androidConfig.*`) from `i18n/*.json`. The plugin turns both into `res/values-b+<locale>/strings.xml` at prebuild.
 
 ## Build
 
