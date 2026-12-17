@@ -275,6 +275,8 @@ The example covers the app name and platform identifiers, Android launcher icons
 
 The onboarding SVG is rendered at 88 x 88 px inside the circle. Shapes without their own `fill` are tinted with the theme color; shapes with an explicit `fill` retain it.
 
+Set `EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH` to a positive integer to scale the splash image on Android and iOS in both light and dark mode (Expo defaults to 100). Transparent margins are included in this width. Keep the visible artwork inside Android's circular splash safe area to avoid clipping wide logos.
+
 For distribution, choose your own bundle/package identifiers and signing credentials. Set `EVCC_APP_CUSTOM_EXPO_SLUG`, `EVCC_APP_CUSTOM_EXPO_OWNER`, and `EVCC_APP_CUSTOM_EAS_PROJECT_ID` to the slug, account or organization, and ID of your own EAS project. Keep the same values in your EAS build profile so the cloud builder receives them as well. The iOS Liquid Glass icon, widget App Group, and URL scheme are not overridden by the branding profile; review those before distributing an independent iOS build. See [Maschga/app-publisher](https://github.com/Maschga/app-publisher) for an example of keeping branding assets and an Android EAS Build workflow in a separate repository.
 
 ### Testing white-label configuration

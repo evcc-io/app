@@ -4,7 +4,7 @@ import { parse, resolve } from "node:path";
 import { AppJSONConfig, ConfigContext } from "expo/config";
 import { isFdroidBuild } from "scripts/buildType";
 import { SCHEME } from "utils/constants";
-import { Envs, getColorEnv, getEnv } from "utils/envs";
+import { Envs, getColorEnv, getEnv, getPositiveIntegerEnv } from "utils/envs";
 
 export default ({ config, projectRoot }: ConfigContext) => {
   const onboardingIcon =
@@ -137,6 +137,9 @@ export default ({ config, projectRoot }: ConfigContext) => {
               getColorEnv(Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_LIGHT) ??
               "#0FDE41",
             resizeMode: "contain",
+            imageWidth: getPositiveIntegerEnv(
+              Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_WIDTH,
+            ),
             dark: {
               image:
                 getEnv(Envs.EVCC_APP_CUSTOM_SPLASH_IMAGE_DARK) ??
