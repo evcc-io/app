@@ -54,13 +54,12 @@ pager's page list. `Theme.kt`'s ARGB tokens are reused for both the tile
 string keys (`widget_mode_*`, `widget_lpstatus_*`, `widget_lpheat_*`,
 `widget_loadpoint_name`, `widget_unreachable_*`, `widget_noData_*`,
 `widget_config_*`) are reused from the widget's `Localizable.xcstrings`
-catalog, so no new translation work was needed for those. The new `wear.*`
-strings are compiled into that same catalog by `scripts/build-widget-strings.mts`
-(`npm run widget:strings`), same mechanism and sourcing the Apple Watch app
-uses for its `watch.*` keys: energy-flow labels (`wear.flow.*`) reuse the evcc
+catalog, so no new translation work was needed for those. The `watch.*`
+strings, shared with the Apple Watch app, are compiled into that same catalog by
+`scripts/build-widget-strings.mts` (`npm run widget:strings`): energy-flow labels (`watch.flow.*`) reuse the evcc
 daemon's own translations (`../evcc/i18n`, `main.energyflow.*`) instead of
 being re-translated here, so they're already in every locale evcc supports;
-only the truly app-only strings (`wear.empty.*`, `wear.modeFailed`) are
+only the truly app-only strings (`watch.empty.*`, `watch.modeFailed`) are
 authored by hand in `i18n/en.json` / `de.json` (then Weblate for the rest).
 `scripts/wearModule/withWearModule.ts`'s `loadTranslations()` just reads all
 of it straight out of the catalog, like the widget plugin does.

@@ -139,7 +139,7 @@
       "feedin": "Forecast grid export price."
     }
   },
-  "wear": {
+  "watch": {
     "empty": {
       "title": "No server",
       "body": "Add a server in the evcc app on your phone."
