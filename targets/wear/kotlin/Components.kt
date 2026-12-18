@@ -193,8 +193,8 @@ fun MessageScreen(
 @Composable
 fun EmptyStateScreen() {
     MessageScreen(
-        title = stringResource(R.string.wear_empty_title),
-        message = stringResource(R.string.wear_empty_body),
+        title = stringResource(R.string.watch_empty_title),
+        message = stringResource(R.string.watch_empty_body),
         icon = R.drawable.ic_phone,
     )
 }

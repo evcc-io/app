@@ -7094,7 +7094,7 @@
         }
       }
     },
-    "wear.flow.pv": {
+    "watch.flow.pv": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7267,7 +7267,7 @@
         }
       }
     },
-    "wear.flow.home": {
+    "watch.flow.home": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7440,7 +7440,7 @@
         }
       }
     },
-    "wear.flow.grid": {
+    "watch.flow.grid": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7458,13 +7458,13 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Distribuční síť"
+            "value": "Síť"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elnet"
+            "value": "Elnettet"
           }
         },
         "de": {
@@ -7590,7 +7590,7 @@
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "வலைவாய்"
+            "value": "கிரிட்"
           }
         },
         "tr": {
@@ -7613,7 +7613,7 @@
         }
       }
     },
-    "wear.flow.gridImport": {
+    "watch.flow.gridImport": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7786,7 +7786,7 @@
         }
       }
     },
-    "wear.flow.gridExport": {
+    "watch.flow.gridExport": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -7959,7 +7959,7 @@
         }
       }
     },
-    "wear.flow.chargers": {
+    "watch.flow.loadpoints": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8132,7 +8132,7 @@
         }
       }
     },
-    "wear.flow.heaters": {
+    "watch.flow.heaters": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8305,7 +8305,7 @@
         }
       }
     },
-    "wear.flow.battery": {
+    "watch.flow.battery": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8478,7 +8478,7 @@
         }
       }
     },
-    "wear.flow.batteryCharge": {
+    "watch.flow.batteryCharge": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8651,7 +8651,7 @@
         }
       }
     },
-    "wear.flow.batteryDischarge": {
+    "watch.flow.batteryDischarge": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8824,7 +8824,7 @@
         }
       }
     },
-    "wear.empty.title": {
+    "watch.empty.title": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -8997,7 +8997,7 @@
         }
       }
     },
-    "wear.empty.body": {
+    "watch.empty.body": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9170,7 +9170,7 @@
         }
       }
     },
-    "wear.modeFailed": {
+    "watch.modeFailed": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
@@ -9343,7 +9343,7 @@
         }
       }
     },
-    "wear.legacyHint": {
+    "watch.legacyHint": {
       "extractionState": "manual",
       "localizations": {
         "ar": {

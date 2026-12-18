@@ -28,7 +28,7 @@ object LoadpointTileLayout {
         is LoadpointTileState.Data -> dataLayout(context, state, contentWidth(device))
         LoadpointTileState.NoData -> TileCommon.messageLayout(context, context.getString(R.string.widget_noData_title))
         LoadpointTileState.Unreachable -> TileCommon.messageLayout(context, context.getString(R.string.widget_unreachable_title))
-        LoadpointTileState.NotConfigured -> TileCommon.messageLayout(context, context.getString(R.string.wear_empty_title))
+        LoadpointTileState.NotConfigured -> TileCommon.messageLayout(context, context.getString(R.string.watch_empty_title))
     }
 
     /** Widest block of this height that clears the round bezel. */

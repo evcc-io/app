@@ -95,29 +95,29 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
     repo: "app",
     key: "widget.description.feedin",
   },
-  // Wear OS companion app - energy flow labels from evcc, the rest from this
-  // app. Same sourcing as the Apple Watch app's "watch.flow.*" (evcc-io/app#349).
-  "wear.flow.pv": { repo: "evcc", key: "main.energyflow.pvProduction" },
-  "wear.flow.home": { repo: "evcc", key: "main.energyflow.homePower" },
-  "wear.flow.grid": { repo: "evcc", key: "energy.group.grid" },
-  "wear.flow.gridImport": { repo: "evcc", key: "main.energyflow.gridImport" },
-  "wear.flow.gridExport": { repo: "evcc", key: "main.energyflow.pvExport" },
+  // Watch apps (Apple Watch and Wear OS) - energy flow labels from evcc, the
+  // rest from this app.
+  "watch.flow.pv": { repo: "evcc", key: "main.energyflow.pvProduction" },
+  "watch.flow.home": { repo: "evcc", key: "main.energyflow.homePower" },
+  "watch.flow.grid": { repo: "evcc", key: "energy.sources.grid" },
+  "watch.flow.gridImport": { repo: "evcc", key: "main.energyflow.gridImport" },
+  "watch.flow.gridExport": { repo: "evcc", key: "main.energyflow.pvExport" },
   // "singular | plural", picked by device count on the watch
-  "wear.flow.chargers": { repo: "evcc", key: "main.energyflow.loadpoints" },
-  "wear.flow.heaters": { repo: "evcc", key: "main.energyflow.heaters" },
-  "wear.flow.battery": { repo: "evcc", key: "main.energyflow.battery" },
-  "wear.flow.batteryCharge": {
+  "watch.flow.loadpoints": { repo: "evcc", key: "main.energyflow.loadpoints" },
+  "watch.flow.heaters": { repo: "evcc", key: "main.energyflow.heaters" },
+  "watch.flow.battery": { repo: "evcc", key: "main.energyflow.battery" },
+  "watch.flow.batteryCharge": {
     repo: "evcc",
     key: "main.energyflow.batteryCharge",
   },
-  "wear.flow.batteryDischarge": {
+  "watch.flow.batteryDischarge": {
     repo: "evcc",
     key: "main.energyflow.batteryDischarge",
   },
-  "wear.empty.title": { repo: "app", key: "wear.empty.title" },
-  "wear.empty.body": { repo: "app", key: "wear.empty.body" },
-  "wear.modeFailed": { repo: "app", key: "wear.modeFailed" },
-  "wear.legacyHint": { repo: "app", key: "wear.legacyHint" },
+  "watch.empty.title": { repo: "app", key: "watch.empty.title" },
+  "watch.empty.body": { repo: "app", key: "watch.empty.body" },
+  "watch.modeFailed": { repo: "app", key: "watch.modeFailed" },
+  "watch.legacyHint": { repo: "app", key: "watch.legacyHint" },
 };
 
 // Labels for legacy servers (pre smart-mode redesign). evcc removed
