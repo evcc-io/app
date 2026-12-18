@@ -147,11 +147,11 @@
   "watch": {
     "empty": {
       "title": "No server",
-      "body": "Add a server in the evcc app on your iPhone."
+      "body": "Add a server in the evcc app on your phone."
     },
     "modeFailed": "Couldn't change the mode.",
     "auth": {
-      "body": "Wrong username or password. Update the server in the evcc app on your iPhone."
+      "body": "Wrong username or password. Update the server in the evcc app on your phone."
     },
     "readOnly": "Read only",
     "legacyHint": "Update evcc to change the mode."
