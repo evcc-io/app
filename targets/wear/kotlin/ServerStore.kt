@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -96,6 +97,17 @@ object ServerStore {
             p[SERVERS_JSON] = ServerCrypto.encrypt(serversJson)
             if (activeServerId.isNullOrEmpty()) p.remove(ACTIVE_SERVER_ID) else p[ACTIVE_SERVER_ID] = activeServerId
         }
+    }
+
+    // The loadpoint tile shows the loadpoint last opened in the app, per server.
+    private fun lastLoadpointKey(serverId: String) = intPreferencesKey("lastLoadpoint.$serverId")
+
+    /** API index of the loadpoint last opened in the app on [serverId], if any. */
+    suspend fun lastLoadpoint(context: Context, serverId: String): Int? =
+        context.wearDataStore.data.first()[lastLoadpointKey(serverId)]
+
+    suspend fun setLastLoadpoint(context: Context, serverId: String, index: Int) {
+        context.wearDataStore.edit { it[lastLoadpointKey(serverId)] = index }
     }
 
     suspend fun select(context: Context, serverId: String?) {

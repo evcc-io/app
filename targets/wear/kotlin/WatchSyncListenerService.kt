@@ -1,7 +1,6 @@
 package io.evcc.wear
 
 import android.util.Log
-import androidx.wear.tiles.TileService
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
@@ -34,7 +33,7 @@ class WatchSyncListenerService : WearableListenerService() {
                 runBlocking { ServerStore.applySync(applicationContext, serversJson, activeServerId) }
             }
         }
-        TileService.getUpdater(applicationContext).requestUpdate(ForecastTileService::class.java)
+        refreshSurfaces(applicationContext)
     }
 
     companion object {

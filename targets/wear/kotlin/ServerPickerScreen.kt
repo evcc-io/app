@@ -1,10 +1,9 @@
 package io.evcc.wear
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
@@ -26,7 +25,7 @@ fun ServerPickerScreen(servers: List<SyncedServer>, selectedId: String?, onSelec
                 onClick = { onSelect(server.id) },
                 label = { Text(server.displayTitle, maxLines = 2) },
                 icon = if (server.id == selectedId) {
-                    { Icon(Icons.Filled.Check, contentDescription = null) }
+                    { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
                 } else null,
                 colors = ChipDefaults.secondaryChipColors(),
             )
