@@ -20,12 +20,7 @@ const OUT = "./targets/widget/Localizable.xcstrings";
 const SOURCE_LANG = "en";
 
 // iOS string key  →  { repo, dotted source key }
-// `plural`: the source value is an i18next "singular | plural[ | many]"
-// string; pick the general-plural form instead of the raw value.
-const KEYS: Record<
-  string,
-  { repo: "evcc" | "app"; key: string; plural?: boolean }
-> = {
+const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   // type labels — reuse the evcc daemon translations (all locales)
   "widget.type.solar": { repo: "evcc", key: "forecast.type.solar" },
   "widget.type.co2": { repo: "evcc", key: "forecast.type.co2" },
@@ -104,18 +99,12 @@ const KEYS: Record<
   // app. Same sourcing as the Apple Watch app's "watch.flow.*" (evcc-io/app#349).
   "wear.flow.pv": { repo: "evcc", key: "main.energyflow.pvProduction" },
   "wear.flow.home": { repo: "evcc", key: "main.energyflow.homePower" },
-  // decision 15: always "Grid", direction is the arrow, not the label.
   "wear.flow.grid": { repo: "evcc", key: "energy.group.grid" },
-  "wear.flow.chargers": {
-    repo: "evcc",
-    key: "main.energyflow.loadpoints",
-    plural: true,
-  },
-  "wear.flow.heaters": {
-    repo: "evcc",
-    key: "main.energyflow.heaters",
-    plural: true,
-  },
+  "wear.flow.gridImport": { repo: "evcc", key: "main.energyflow.gridImport" },
+  "wear.flow.gridExport": { repo: "evcc", key: "main.energyflow.pvExport" },
+  // "singular | plural", picked by device count on the watch
+  "wear.flow.chargers": { repo: "evcc", key: "main.energyflow.loadpoints" },
+  "wear.flow.heaters": { repo: "evcc", key: "main.energyflow.heaters" },
   "wear.flow.battery": { repo: "evcc", key: "main.energyflow.battery" },
   "wear.flow.batteryCharge": {
     repo: "evcc",
@@ -125,10 +114,10 @@ const KEYS: Record<
     repo: "evcc",
     key: "main.energyflow.batteryDischarge",
   },
-  "wear.config.automatic": { repo: "evcc", key: "settings.language.auto" },
   "wear.empty.title": { repo: "app", key: "wear.empty.title" },
   "wear.empty.body": { repo: "app", key: "wear.empty.body" },
   "wear.modeFailed": { repo: "app", key: "wear.modeFailed" },
+  "wear.legacyHint": { repo: "app", key: "wear.legacyHint" },
 };
 
 // Labels for legacy servers (pre smart-mode redesign). evcc removed
@@ -224,14 +213,6 @@ function dig(obj: unknown, dotted: string): string | undefined {
   return typeof cur === "string" ? cur : undefined;
 }
 
-// "Charger | Chargers" -> "Chargers"; "a | b | {count} c" -> "c". Always a
-// fixed category label here (decision 11), never tied to an actual count.
-function pluralize(raw: string): string {
-  const parts = raw.split("|").map((p) => p.trim());
-  const picked = parts.length > 1 ? parts[1] : parts[0];
-  return picked.replace(/\{count\}\s*/g, "").trim();
-}
-
 // look up a key for a locale, falling back to the language part (e.g. nb-NO → nb)
 function lookup(
   repo: "evcc" | "app",
@@ -264,8 +245,7 @@ for (const [iosKey, src] of Object.entries(KEYS)) {
   }
   const localizations: Record<string, unknown> = {};
   for (const locale of locales) {
-    const raw = lookup(src.repo, src.key, locale) ?? en;
-    const value = src.plural ? pluralize(raw) : raw;
+    const value = lookup(src.repo, src.key, locale) ?? en;
     localizations[locale] = { stringUnit: { state: "translated", value } };
   }
   strings[iosKey] = { extractionState: "manual", localizations };

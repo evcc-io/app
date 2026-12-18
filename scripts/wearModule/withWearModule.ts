@@ -36,7 +36,8 @@ import path from "path";
  */
 
 const KOTLIN_SRC = "targets/wear/kotlin";
-const ICON_SRC = "targets/wear/icon"; // mipmap-*/ic_launcher[_round].png, resized from assets/icon-light.png
+const DRAWABLE_SRC = "targets/wear/drawable"; // evcc's energy flow icons as vector drawables
+const ICON_SRC = "targets/wear/icon"; // adaptive launcher icon, layers in targets/wear/drawable
 const WEAR_PACKAGE = "io.evcc.wear";
 // The Wear Data Layer only delivers cross-device events between apps sharing
 // the same package name and signing certificate (see "Security of
@@ -139,7 +140,6 @@ dependencies {
     implementation "androidx.wear.compose:compose-material:${WEAR.composeWear}"
     implementation "androidx.wear.compose:compose-foundation:${WEAR.composeWear}"
     implementation "androidx.compose.foundation:foundation:${WEAR.composeFoundation}"
-    implementation "androidx.compose.material:material-icons-extended:1.7.8"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:${WEAR.lifecycleCompose}"
     implementation "androidx.lifecycle:lifecycle-runtime-compose:${WEAR.lifecycleCompose}"
 
@@ -161,7 +161,7 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
         android:name=".WearApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/wear_app_name"
         android:theme="@android:style/Theme.DeviceDefault"
         android:usesCleartextTraffic="true">
@@ -178,6 +178,7 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault">
             <intent-filter>
@@ -187,45 +188,17 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
         </activity>
 
         <service
-            android:name=".ForecastTileService"
+            android:name=".LoadpointTileService"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:label="@string/widget_type_solar"
+            android:label="@string/widget_loadpoint_name"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tile_preview_solar" />
-        </service>
-
-        <service
-            android:name=".PriceTileService"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/widget_type_price"
-            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
-            <intent-filter>
-                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tile_preview_price" />
-        </service>
-
-        <service
-            android:name=".Co2TileService"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/widget_type_co2"
-            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
-            <intent-filter>
-                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
-            </intent-filter>
-            <meta-data
-                android:name="androidx.wear.tiles.PREVIEW"
-                android:resource="@drawable/tile_preview_co2" />
+                android:resource="@drawable/tile_preview_loadpoint" />
         </service>
 
         <activity
@@ -234,62 +207,36 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
             <intent-filter>
                 <action android:name="io.evcc.wear.COMPLICATION_CONFIG" />
                 <category android:name="android.support.wearable.complications.category.PROVIDER_CONFIG" />
+                <!-- Watch face editors start this implicitly; without DEFAULT it never resolves. -->
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
         <service
-            android:name=".SolarComplicationService"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/wear_flow_pv"
-            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
-            <intent-filter>
-                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
-            </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
-            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
-            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
-        </service>
-
-        <service
             android:name=".BatteryComplicationService"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/ic_evcc_battery_75"
             android:label="@string/wear_flow_battery"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
-            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
-            <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
-        </service>
-
-        <service
-            android:name=".GridComplicationService"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/wear_flow_grid"
-            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
-            <intent-filter>
-                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
-            </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
-            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="900" />
             <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
         </service>
 
         <service
             android:name=".LoadpointComplicationService"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/ic_evcc_lightning"
             android:label="@string/widget_loadpoint_name"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
             </intent-filter>
-            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="SHORT_TEXT" />
-            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="1800" />
+            <meta-data android:name="android.support.wearable.complications.SUPPORTED_TYPES" android:value="RANGED_VALUE,SHORT_TEXT" />
+            <meta-data android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS" android:value="900" />
             <meta-data android:name="android.support.wearable.complications.PROVIDER_CONFIG_ACTION" android:value="io.evcc.wear.COMPLICATION_CONFIG" />
         </service>
 
@@ -344,8 +291,6 @@ function loadTranslations(projectRoot: string): {
     "widget.mode.boost",
     "widget.mode.on",
     "widget.mode.smart",
-    "widget.mode.pv",
-    "widget.mode.minpv",
     "widget.mode.now",
     "widget.lpstatus.disconnected",
     "widget.lpstatus.connected",
@@ -356,29 +301,24 @@ function loadTranslations(projectRoot: string): {
     "widget.lpheat.waitForVehicle",
     "widget.lpheat.charging",
     "widget.noData.title",
-    "widget.noData.body",
     "widget.unreachable.title",
     "widget.unreachable.body",
     "widget.config.server",
     "widget.config.loadpoint",
-    "widget.solar.remaining",
-    "widget.solar.tomorrow",
-    "widget.now",
-    "widget.type.solar",
-    "widget.type.price",
-    "widget.type.co2",
     "wear.flow.pv",
     "wear.flow.home",
     "wear.flow.grid",
+    "wear.flow.gridImport",
+    "wear.flow.gridExport",
     "wear.flow.chargers",
     "wear.flow.heaters",
     "wear.flow.battery",
     "wear.flow.batteryCharge",
     "wear.flow.batteryDischarge",
-    "wear.config.automatic",
     "wear.empty.title",
     "wear.empty.body",
     "wear.modeFailed",
+    "wear.legacyHint",
   ];
   const translations: Translations = {};
   for (const key of sharedKeys) {
@@ -448,17 +388,8 @@ function writeStrings(
   }
 }
 
-// The Tiles API's PREVIEW meta-data only accepts a static drawable (no
-// per-request rendering), and the add-tile picker shows one generic entry
-// per app regardless (it uses the app's own icon/label there, not each
-// TileService's) - so this is only ever seen once a tile is actually
-// placed. These are pre-rendered PNG mockups (committed, not generated at
-// prebuild - same precedent as the launcher icon in targets/wear/icon/)
-// that reproduce each tile's real layout with sample values: black
-// background, same type sizes/weights as TileCommon.text, so the preview
-// reads as "what this tile looks like" instead of a flat color or a bare
-// icon.
-const TILE_PREVIEW_SRC = "targets/wear/tile-preview"; // tile_preview_{solar,price,co2}.png
+// Screenshot for the tile picker, which only accepts a static image.
+const TILE_PREVIEW_SRC = "targets/wear/tile-preview"; // tile_preview_loadpoint.png
 
 /** Scaffold android/wear/: build.gradle, AndroidManifest.xml, copy Kotlin,
  *  generate res/values*\/strings.xml. */
@@ -489,9 +420,19 @@ const withWearProject: ConfigPlugin = (config) =>
       const drawableDir = path.join(main, "res/drawable-nodpi");
       fs.mkdirSync(drawableDir, { recursive: true });
       const previewSrcDir = path.join(root, TILE_PREVIEW_SRC);
-      for (const f of fs.readdirSync(previewSrcDir).filter((f) => f.endsWith(".png"))) {
+      for (const f of fs
+        .readdirSync(previewSrcDir)
+        .filter((f) => f.endsWith(".png"))) {
         fs.copyFileSync(path.join(previewSrcDir, f), path.join(drawableDir, f));
       }
+
+      fs.cpSync(
+        path.join(root, DRAWABLE_SRC),
+        path.join(main, "res/drawable"),
+        {
+          recursive: true,
+        },
+      );
 
       const iconSrcDir = path.join(root, ICON_SRC);
       for (const bucket of fs.readdirSync(iconSrcDir)) {

@@ -77,14 +77,8 @@ enum class LpStatus(val active: Boolean) {
 
 data class Metric(val value: String, val unit: String, val fill: Double?)
 
-/** alwaysCharge exists since the smart-mode redesign; its presence tells new servers apart. */
+/** alwaysCharge exists since the smart-mode redesign. Older servers are read-only here. */
 fun smartModeServer(lp: Loadpoint): Boolean = lp.alwaysCharge != null
-
-fun modes(lp: Loadpoint): List<String> = when {
-    smartModeServer(lp) -> listOf("off", "smart", "now")
-    lp.chargerFeatureSwitchDevice -> listOf("off", "pv", "now")
-    else -> listOf("off", "pv", "minpv", "now")
-}
 
 fun alwaysChargeActive(lp: Loadpoint): Boolean = lp.alwaysCharge == "on" || lp.alwaysCharge == "once"
 
