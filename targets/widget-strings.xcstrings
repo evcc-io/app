@@ -7613,175 +7613,521 @@
         }
       }
     },
+    "wear.flow.gridImport": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvoz iz mreže"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odběr ze sítě"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import fra elnet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzbezug"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απορρόφηση από το δίκτυο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulutus sähköverkosta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import du réseau"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korištenje mreže"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hálózatból import"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uso della rete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買電"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import vum Netz"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iš tinklo"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tīkla patēriņš"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid import"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netafname"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z sieci"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importação da rede"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import zo siete"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odjem iz omrežja"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nätimport"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கட்டம் இறக்குமதி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şebekeden alım"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використання мережі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电网用电"
+          }
+        }
+      }
+    },
+    "wear.flow.gridExport": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvoz u mrežu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export do sítě"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksport til elnet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einspeisung"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έγχυση στο δίκτυο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sähköverkkoon vienti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export du surplus"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvoz u mrežu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hálózatba export"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immissione in rete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "売電"
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export an d'Stroumnetz"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinklo eksportas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atdeve tīklā"
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid export"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netinjectie"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksport do sieci"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injeção na Rede"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export do siete"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oddaja v omrežje"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nätexport"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கட்ட ஏற்றுமதி"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şebekeye ihracat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експорт мережі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出到电网"
+          }
+        }
+      }
+    },
     "wear.flow.chargers": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargers"
+            "value": "Charger | Chargers"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Punjač"
+            "value": "Punjač | Punjač | {count} punjača"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nabíječka"
+            "value": "Nabíječka | Nabíječka | {count} nabíječek"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opladere"
+            "value": "Oplader| Opladere"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ladepunkte"
+            "value": "Ladepunkt | Ladepunkte"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Φορτιστής"
+            "value": "Φορτιστής| Φορτιστής | {count} φορτιστές"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargers"
+            "value": "Charger | Chargers"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargers"
+            "value": "Charger | Chargers"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Latauslaitteet"
+            "value": "Latauslaite | Latauslaitteet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargeurs"
+            "value": "Chargeur | Chargeurs"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Punjač"
+            "value": "Punjač| Punjač | {count} punjača"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Töltő"
+            "value": "Töltő| Töltő | {count} töltő"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caricabatterie"
+            "value": "Caricabatterie| Caricabatterie | {count} caricabatterie"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "充電器"
+            "value": "充電器 | 充電器 | {count} 台の充電器"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wallbox"
+            "value": "Wallbox | Wallbox | {count} Wallboxen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įkrovikliai"
+            "value": "Įkroviklis | Įkrovikliai"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lādētāji"
+            "value": "Lādētājs | Lādētāji | {count} lādētāji"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chargers"
+            "value": "Charger | Chargers"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laders"
+            "value": "Lader | Laders"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbiornik energii"
+            "value": "Odbiornik energii| Odbiornik energii | {count} odbiorniki energii"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carregador"
+            "value": "Carregador | Carregador | {count} Carregadores"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nabíjačka"
+            "value": "Nabíjačka| Nabíjačka | {count} nabíjačiek"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polnilnice"
+            "value": "Polnilnica | Polnilnice"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "flera laddare"
+            "value": "Laddare | flera laddare"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "மின்னூட்டி"
+            "value": "Charger| மின்னூட்டி | {count} chargers"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doldurma cihazı"
+            "value": "Doldurma cihazı| Doldurma cihazı | {count} doldurma cihazları"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зарядний пристрій"
+            "value": "Зарядний пристрій| Зарядний пристрій | {count} зарядні пристрої"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "个充电点"
+            "value": "充电点 | {count} 个充电点 | {count} 个充电点"
           }
         }
       }
@@ -7792,169 +8138,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varmere"
+            "value": "Varmer | Varmere"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heizungen"
+            "value": "Heizung | Heizungen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lämmittimet"
+            "value": "Lämmitin | Lämmittimet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radiateurs"
+            "value": "Radiateur | Radiateurs"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riscaldatori"
+            "value": "Riscaldatore | Riscaldatori"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šildytuvai"
+            "value": "Šildytuvas | Šildytuvai"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sildītāji"
+            "value": "Sildītājs | Sildītāji | {count} sildītāji"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwarmers"
+            "value": "Verwarmer | Verwarmers"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogrevanje"
+            "value": "Ogrevanje | Ogrevanje"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "flera värmare"
+            "value": "Värmare | flera värmare"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Isıtıcılar"
+            "value": "Isıtıcı | Isıtıcılar"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heaters"
+            "value": "Heater | Heaters"
           }
         }
       }
@@ -8478,179 +8824,6 @@
         }
       }
     },
-    "wear.config.automatic": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic"
-          }
-        },
-        "bs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatski"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automaticky"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisk"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisch"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αυτόματο"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "vakio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatique"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatski"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatikus"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatico"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動的"
-          }
-        },
-        "lb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatesch"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatiškai"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automātiskais režīms"
-          }
-        },
-        "nb-NO": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisch"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatyczny"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automático"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatické"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Samodejno"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatisk"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "தானியங்கி"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автоматично"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动"
-          }
-        }
-      }
-    },
     "wear.empty.title": {
       "extractionState": "manual",
       "localizations": {
@@ -9166,6 +9339,179 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't change the mode."
+          }
+        }
+      }
+    },
+    "wear.legacyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere evcc, um den Modus zu ändern."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "lb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "nb-NO": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update evcc to change the mode."
           }
         }
       }

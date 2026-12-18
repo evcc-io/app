@@ -149,6 +149,7 @@
       "title": "No server",
       "body": "Add a server in the evcc app on your phone."
     },
-    "modeFailed": "Couldn't change the mode."
+    "modeFailed": "Couldn't change the mode.",
+    "legacyHint": "Update evcc to change the mode."
   }
 }

@@ -1,31 +1,25 @@
 package io.evcc.wear
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.EvStation
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListState
 import androidx.wear.compose.material.CircularProgressIndicator
+import androidx.wear.compose.material.MaterialTheme
 import kotlin.math.abs
 
 /**
- * Site overview: the energy-flow bar, then one row per value in the fixed
- * order production/battery/grid/consumption/chargers/heaters (docs/watch.md
- * decision 11). Chargers and heaters are always a single summed row each,
- * shown only when the site has a loadpoint of that kind; every row greys out
- * at ~0 W. Mirrors OverviewPage (Swift) in the iOS watch app (evcc-io/app#349).
+ * Site overview: one row per source and consumer. Chargers and heaters are one
+ * summed row each, left out when the site has none. Mirrors OverviewPage
+ * (Swift) in the iOS watch app.
  */
 @Composable
 fun OverviewScreen(
@@ -33,6 +27,10 @@ fun OverviewScreen(
     unreachable: Boolean,
     lastUpdateMillis: Long?,
     listState: ScalingLazyListState,
+    // Leaves room for the server chip above the first row.
+    serverChip: Boolean,
+    /** Tap on the chargers or heaters row. */
+    onSelect: (heating: Boolean) -> Unit,
 ) {
     if (site == null && !unreachable) {
         CircularProgressIndicator(progress = 0f, modifier = Modifier.fillMaxSize())
@@ -46,92 +44,80 @@ fun OverviewScreen(
         return
     }
 
+    // evcc: positive grid power = import, positive battery power = discharge.
     val grid = site.gridPower ?: 0.0
     val exporting = grid < 0
     val battery = site.batterySoc
     val batteryWatts = site.batteryPower ?: 0.0
     val activeLoadpoints = site.loadpoints.filter { !it.disabled }
-    val chargers = activeLoadpoints.filter { !it.chargerFeatureHeating }
-    val heaters = activeLoadpoints.filter { it.chargerFeatureHeating }
-    val loadpointsPower = activeLoadpoints.sumOf { it.chargePower ?: 0.0 }
+    val neutral = MaterialTheme.colors.onSurface
+    // Keeps the left-aligned rows clear of the round bezel.
+    val side = (LocalConfiguration.current.screenWidthDp * 0.13f).dp
 
     ScalingLazyColumn(
         modifier = Modifier.fillMaxSize().alpha(if (unreachable) 0.5f else 1f),
         state = listState,
+        autoCentering = null,
+        contentPadding = PaddingValues(start = side, end = side, top = if (serverChip) 68.dp else 36.dp, bottom = 40.dp),
     ) {
         item {
-            EnergyFlowBar(
-                pvPower = site.pvPower ?: 0.0,
-                homePower = site.homePower ?: 0.0,
-                gridPower = grid,
-                batteryPower = batteryWatts,
-                loadpointsPower = loadpointsPower,
-                modifier = Modifier.padding(vertical = 6.dp),
-            )
-        }
-        item {
-            FlowRow(Icons.Filled.WbSunny, Color(Theme.EVCC_GREEN), stringResource(R.string.wear_flow_pv), site.pvPower ?: 0.0)
+            FlowRow(R.drawable.ic_evcc_sun, Color(Theme.EVCC_GREEN), stringResource(R.string.wear_flow_pv), site.pvPower ?: 0.0)
         }
         if (battery != null) {
             item {
+                // Below 50 W the battery counts as idle.
                 val labelRes = when {
                     batteryWatts > 50 -> R.string.wear_flow_batteryDischarge
                     batteryWatts < -50 -> R.string.wear_flow_batteryCharge
                     else -> R.string.wear_flow_battery
                 }
-                // Decision 15: direction is the arrow next to the value, never the icon -
-                // "↓" when power flows from the battery, "↑" when it flows to it.
-                val arrow = when {
-                    batteryWatts > 50 -> "↓"
-                    batteryWatts < -50 -> "↑"
-                    else -> null
-                }
                 FlowRow(
-                    Icons.Filled.BatteryFull,
+                    R.drawable.ic_evcc_battery,
                     Color(Theme.EVCC_GREEN_DARKER),
                     stringResource(labelRes),
                     abs(batteryWatts),
-                    detail = "${Format.fmtNumber(battery, 0)} %",
-                    detailBeforeValue = true,
-                    arrow = arrow,
+                    soc = battery,
                 )
             }
         }
         item {
-            // Decision 15: always "Grid", direction is the arrow next to the value,
-            // never the label or the icon - "↓" from the grid, "↑" to the grid.
+            val labelRes = when {
+                grid == 0.0 -> R.string.wear_flow_grid
+                exporting -> R.string.wear_flow_gridExport
+                else -> R.string.wear_flow_gridImport
+            }
             FlowRow(
-                Icons.Filled.Bolt,
-                Color(if (exporting) Theme.EVCC_YELLOW else Theme.GRAY_MEDIUM),
-                stringResource(R.string.wear_flow_grid),
+                R.drawable.ic_evcc_grid,
+                if (exporting) Color(Theme.EVCC_YELLOW) else neutral,
+                stringResource(labelRes),
                 abs(grid),
-                arrow = if (exporting) "↑" else "↓",
             )
         }
-        item { FlowDivider() }
         item {
-            FlowRow(Icons.Filled.Home, Color(Theme.GRAY_MEDIUM), stringResource(R.string.wear_flow_home), site.homePower ?: 0.0)
+            FlowRow(R.drawable.ic_evcc_home, neutral, stringResource(R.string.wear_flow_home), site.homePower ?: 0.0)
         }
-        if (chargers.isNotEmpty()) {
+        for (heating in listOf(false, true)) {
+            val lps = activeLoadpoints.filter { it.chargerFeatureHeating == heating }
+            if (lps.isEmpty()) continue
             item {
                 FlowRow(
-                    Icons.Filled.EvStation,
-                    Color(Theme.EVCC_GREEN),
-                    stringResource(R.string.wear_flow_chargers),
-                    chargers.sumOf { it.chargePower ?: 0.0 },
-                )
-            }
-        }
-        if (heaters.isNotEmpty()) {
-            item {
-                FlowRow(
-                    Icons.Filled.Whatshot,
-                    Color(Theme.EVCC_ORANGE),
-                    stringResource(R.string.wear_flow_heaters),
-                    heaters.sumOf { it.chargePower ?: 0.0 },
+                    if (heating) R.drawable.ic_evcc_heater else R.drawable.ic_evcc_car,
+                    neutral,
+                    pluralLabel(
+                        stringResource(if (heating) R.string.wear_flow_heaters else R.string.wear_flow_chargers),
+                        lps.size,
+                    ),
+                    lps.sumOf { it.chargePower ?: 0.0 },
+                    modifier = Modifier.clickable { onSelect(heating) },
                 )
             }
         }
         item { StaleFooter(unreachable, lastUpdateMillis) }
     }
+}
+
+/** Picks the form for [count] from an i18next "singular | plural" string. */
+fun pluralLabel(raw: String, count: Int): String {
+    val forms = raw.split("|").map { it.trim() }
+    return forms[if (count == 1) 0 else forms.lastIndex]
 }

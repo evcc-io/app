@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * Per-instance complication config (docs/watch.md decision 5): each
  * complication slot can be pinned to a server and, for the loadpoint
- * complication, a loadpoint - both default to "Automatic" (null here).
+ * complication, a loadpoint. Null means the slot was never set up.
  * Keyed by the complication instance id Wear OS assigns per watch-face slot,
  * so two placements of the same complication type can point at different
  * servers/loadpoints. Plain SharedPreferences: a handful of small values,

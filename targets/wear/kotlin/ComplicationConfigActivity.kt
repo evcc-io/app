@@ -32,10 +32,10 @@ private const val EXTRA_CONFIG_COMPLICATION_ID = "android.support.wearable.compl
 private const val EXTRA_CONFIG_PROVIDER_COMPONENT = "android.support.wearable.complications.EXTRA_CONFIG_PROVIDER_COMPONENT"
 
 /**
- * Shared configuration screen for all four complications (docs/watch.md
- * decision 5): pick a server, or leave it "Automatic" (the phone's active
- * one); the loadpoint complication asks a second question, the loadpoint (or
- * "Automatic": first charging, else connected, else first). Declared once in
+ * Shared configuration screen for the complications (docs/watch.md
+ * decision 5): pick a server, then (loadpoint complication only) a
+ * loadpoint. No "Automatic" option: a complication always shows what was
+ * picked. Steps with a single choice are skipped. Declared once in
  * the manifest per complication service via the `PROVIDER_CONFIG_ACTION`
  * meta-data, all pointing at this same activity.
  */
@@ -73,18 +73,16 @@ private fun ComplicationConfigScreen(isLoadpoint: Boolean, onDone: (String?, Int
 
     LaunchedEffect(Unit) {
         servers = ServerStore.current(context).servers
+        // With a single server there is nothing to pick.
+        if (servers.size <= 1) {
+            val only = servers.firstOrNull()?.id
+            if (isLoadpoint) { chosenServerId = only; pickingLoadpoint = true } else onDone(only, null)
+        }
     }
 
     if (!pickingLoadpoint) {
         ScalingLazyColumn(modifier = Modifier.fillMaxSize()) {
             item { ListHeader { Text(stringResource(R.string.widget_config_server)) } }
-            item {
-                Chip(
-                    onClick = { if (isLoadpoint) { chosenServerId = null; pickingLoadpoint = true } else onDone(null, null) },
-                    label = { Text(stringResource(R.string.wear_config_automatic)) },
-                    colors = ChipDefaults.secondaryChipColors(),
-                )
-            }
             items(servers.size) { i ->
                 val server = servers[i]
                 Chip(
@@ -103,16 +101,11 @@ private fun ComplicationConfigScreen(isLoadpoint: Boolean, onDone: (String?, Int
                 val out = withContext(Dispatchers.IO) { ApiClient.site(s) }
                 (out as? FetchOutcome.Success)?.json?.let { SiteState.parse(it) }?.loadpoints?.filter { !it.disabled }
             } ?: emptyList()
+            // With a single loadpoint there is nothing to pick.
+            if (loadpoints.size == 1) onDone(chosenServerId, 0)
         }
         ScalingLazyColumn(modifier = Modifier.fillMaxSize()) {
             item { ListHeader { Text(stringResource(R.string.widget_config_loadpoint)) } }
-            item {
-                Chip(
-                    onClick = { onDone(chosenServerId, null) },
-                    label = { Text(stringResource(R.string.wear_config_automatic)) },
-                    colors = ChipDefaults.secondaryChipColors(),
-                )
-            }
             items(loadpoints.size) { i ->
                 val lp = loadpoints[i]
                 Chip(

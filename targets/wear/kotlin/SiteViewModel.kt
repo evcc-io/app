@@ -5,12 +5,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.wear.tiles.TileService
@@ -27,29 +21,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Last known site state per server, so a short outage - or relaunching the app -
- *  shows stale values with their age instead of an empty screen. */
-private object SiteCache {
-    private val Application.cacheDataStore: DataStore<Preferences> by preferencesDataStore(name = "evcc_wear_site_cache")
-    private fun jsonKey(id: String) = stringPreferencesKey("site.$id")
-    private fun atKey(id: String) = longPreferencesKey("site.$id.at")
-
-    suspend fun get(app: Application, serverId: String): Pair<SiteState, Long>? {
-        val p = app.cacheDataStore.data.first()
-        val json = p[jsonKey(serverId)] ?: return null
-        val at = p[atKey(serverId)] ?: return null
-        val state = SiteState.parse(json) ?: return null
-        return state to at
-    }
-
-    suspend fun set(app: Application, serverId: String, json: String) {
-        app.cacheDataStore.edit { p ->
-            p[jsonKey(serverId)] = json
-            p[atKey(serverId)] = System.currentTimeMillis()
-        }
-    }
-}
 
 /**
  * Polls the selected server (see [ServerStore]) every 10s while the app is in
@@ -80,9 +51,9 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, ServerStore.State(emptyList(), null, null))
 
     private var pollJob: Job? = null
-    private var currentServerId: String? = null
+    private val currentServerId = MutableStateFlow<String?>(null)
     private var active = false
-    private var reloadedTile = false
+    private var reloadedSurfaces = false
 
     init {
         viewModelScope.launch {
@@ -94,26 +65,61 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
     fun setActive(isActive: Boolean) {
         if (active == isActive) return
         active = isActive
+        if (isActive) reloadedSurfaces = false
         restartPolling(serverState.value.selected)
     }
 
     fun selectServer(id: String?) {
-        viewModelScope.launch { ServerStore.select(getApplication(), id) }
+        viewModelScope.launch {
+            ServerStore.select(getApplication(), id)
+            refreshSurfaces(getApplication())
+        }
+    }
+
+    private val _openLoadpoint = MutableStateFlow<Int?>(null)
+
+    /** API index of the loadpoint page to show, or [OVERVIEW]. */
+    val openLoadpoint: StateFlow<Int?> = _openLoadpoint
+    fun openLoadpointDone() { _openLoadpoint.value = null }
+
+    /** A tap on the tile or a complication, which may be set to another server. */
+    fun open(serverId: String?, loadpoint: Int) {
+        viewModelScope.launch {
+            if (serverId != null) {
+                if (ServerStore.current(getApplication()).selected?.id != serverId) {
+                    ServerStore.select(getApplication(), serverId)
+                    refreshSurfaces(getApplication())
+                }
+                currentServerId.first { it == serverId }
+            }
+            _openLoadpoint.value = loadpoint
+        }
+    }
+
+    /** The loadpoint tile follows the loadpoint page last opened. */
+    fun loadpointOpened(index: Int) {
+        val server = serverState.value.selected ?: return
+        viewModelScope.launch {
+            if (ServerStore.lastLoadpoint(getApplication(), server.id) == index) return@launch
+            ServerStore.setLastLoadpoint(getApplication(), server.id, index)
+            TileService.getUpdater(getApplication()).requestUpdate(LoadpointTileService::class.java)
+        }
     }
 
     private fun restartPolling(server: SyncedServer?) {
         pollJob?.cancel()
         if (server == null) {
-            currentServerId = null
+            currentServerId.value = null
             _site.value = null
             _unreachable.value = false
             return
         }
-        if (server.id != currentServerId) {
-            currentServerId = server.id
+        if (server.id != currentServerId.value) {
+            currentServerId.value = server.id
+            _site.value = null // never the previous server's loadpoints
             _pendingModes.value = emptyMap()
             _unreachable.value = false
-            reloadedTile = false
+            reloadedSurfaces = false
             viewModelScope.launch {
                 val cached = SiteCache.get(getApplication(), server.id)
                 _site.value = cached?.first
@@ -130,9 +136,9 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun refresh(server: SyncedServer) {
-        if (server.id != currentServerId) return
+        if (server.id != currentServerId.value) return
         val outcome = withContext(Dispatchers.IO) { ApiClient.site(server) }
-        if (server.id != currentServerId) return
+        if (server.id != currentServerId.value) return
         when (outcome) {
             is FetchOutcome.Success -> {
                 val parsed = SiteState.parse(outcome.json)
@@ -141,9 +147,9 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
                     _lastUpdate.value = System.currentTimeMillis()
                     _unreachable.value = false
                     SiteCache.set(getApplication(), server.id, outcome.json)
-                    if (!reloadedTile) {
-                        reloadedTile = true
-                        TileService.getUpdater(getApplication()).requestUpdate(ForecastTileService::class.java)
+                    if (!reloadedSurfaces) {
+                        reloadedSurfaces = true
+                        refreshSurfaces(getApplication())
                     }
                 } else {
                     _unreachable.value = true
@@ -161,7 +167,7 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
         vibrate(success = ok)
         if (ok) {
             refresh(server)
-            TileService.getUpdater(getApplication()).requestUpdate(ForecastTileService::class.java)
+            refreshSurfaces(getApplication())
         } else {
             _modeFailed.value = true
         }
@@ -178,6 +184,7 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
         vibrate(success = ok)
         if (ok) {
             refresh(server)
+            refreshSurfaces(getApplication())
         } else {
             _modeFailed.value = true
         }
@@ -201,6 +208,7 @@ class SiteViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        const val OVERVIEW = -1
         private const val POLL_INTERVAL_MS = 10_000L
     }
 }

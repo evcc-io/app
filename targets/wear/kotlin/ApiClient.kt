@@ -114,18 +114,6 @@ object ApiClient {
     /** GET the site overview (production, consumption, grid, battery, loadpoints). */
     fun site(server: SyncedServer): FetchOutcome = fetch(server, SiteState.JQ)
 
-    /** GET the solar forecast (today remaining, tomorrow), see Forecast.kt. */
-    fun forecast(server: SyncedServer): FetchOutcome = fetch(server, Forecast.SOLAR_JQ)
-
-    /** GET solar + price + co2 forecasts in one call, for the forecast page. */
-    fun forecastAll(server: SyncedServer): FetchOutcome = fetch(server, Forecast.ALL_JQ)
-
-    /** GET the grid import price forecast, for the price tile. */
-    fun priceForecast(server: SyncedServer): FetchOutcome = fetch(server, Forecast.PRICE_JQ)
-
-    /** GET the CO2 forecast, for the CO2 tile. */
-    fun co2Forecast(server: SyncedServer): FetchOutcome = fetch(server, Forecast.CO2_JQ)
-
     /** POST to an API path, e.g. "/api/loadpoints/1/mode/pv". Returns success. */
     fun post(server: SyncedServer, path: String): Boolean {
         if (backedOff(server)) return false
