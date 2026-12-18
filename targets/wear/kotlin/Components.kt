@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.Icon
+import androidx.wear.compose.material.LocalContentColor
+import androidx.wear.compose.material.LocalTextStyle
 import androidx.wear.compose.material.MaterialTheme
 import androidx.wear.compose.material.Text
 import java.text.DateFormat
@@ -104,17 +108,26 @@ fun FlowRow(
 }
 
 /** One mode-selector chip. Opaque background so a translucent fill wouldn't
- *  pick up the page's tinted background (ported rule from the iOS layout). */
+ *  pick up the page's tinted background (ported rule from the iOS layout).
+ *  Long names shrink, then shorten; the ∞ for always charge always stays. */
 @Composable
-fun ModeChip(label: String, selected: Boolean, accent: Color, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun ModeChip(label: String, alwaysCharge: Boolean, selected: Boolean, accent: Color, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Chip(
         onClick = onClick,
         enabled = enabled,
         label = {
-            Text(
-                label, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-            )
+            val style = LocalTextStyle.current.copy(color = LocalContentColor.current, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.sp)
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                BasicText(
+                    label,
+                    style = style,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 13.sp, stepSize = 0.5.sp),
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (alwaysCharge) Text("∞", style = style)
+            }
         },
         colors = if (selected) {
             ChipDefaults.chipColors(backgroundColor = accent, contentColor = Color.Black)

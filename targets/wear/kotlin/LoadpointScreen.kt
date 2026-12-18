@@ -113,7 +113,8 @@ fun LoadpointScreen(
                     val selected = mode == currentMode
                     val togglesAlwaysCharge = selected && mode == "smart"
                     ModeChip(
-                        label = modeLabel(mode, loadpoint, selected && alwaysChargeOn),
+                        label = modeLabel(LocalContext.current, mode, loadpoint, showAlwaysCharge = false),
+                        alwaysCharge = togglesAlwaysCharge && alwaysChargeOn,
                         selected = selected,
                         accent = accent,
                         enabled = !unreachable,
@@ -143,10 +144,6 @@ private fun RowScope.ValueWithUnit(value: String, unit: String, style: TextStyle
         modifier = Modifier.alignByBaseline(),
     )
 }
-
-@Composable
-private fun modeLabel(mode: String, lp: Loadpoint, showAlwaysCharge: Boolean): String =
-    modeLabel(LocalContext.current, mode, lp, showAlwaysCharge)
 
 fun modeLabel(context: Context, mode: String, lp: Loadpoint, showAlwaysCharge: Boolean): String {
     val res = when (mode) {
