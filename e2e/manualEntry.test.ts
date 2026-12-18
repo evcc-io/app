@@ -17,6 +17,17 @@ describe("Manual entry", () => {
       .withTimeout(10000);
   });
 
+  it("exports the startup log from onboarding", async () => {
+    const exportedLogs = element(by.id("exportedLogs"));
+    await expect(exportedLogs).not.toExist();
+
+    await tapAfterWaitFor(element(by.id("shareLogs")));
+
+    await waitFor(exportedLogs)
+      .toHaveText(/^\S+Z App started\n[\s\S]*$/)
+      .withTimeout(10000);
+  });
+
   it("url only", async () => {
     await element(by.id("manualEntry")).tap();
 
