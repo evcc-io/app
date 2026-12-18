@@ -5,6 +5,21 @@ import { NativeElement } from "detox/detox";
 
 const TIMEOUT = 20000; // twenty seconds
 
+export async function expectSharedFile(
+  trigger: () => Promise<unknown>,
+  expected: { text: string | RegExp; name?: string },
+) {
+  const contents = element(by.id("sharedFileContents"));
+  await expect(contents).not.toExist();
+
+  await trigger();
+
+  await waitFor(contents).toHaveText(expected.text).withTimeout(TIMEOUT);
+  if (expected.name !== undefined) {
+    await expect(element(by.id("sharedFileName"))).toHaveText(expected.name);
+  }
+}
+
 /**
  * Detox marks the WebView as ready before its content has fully loaded.
  * This method compensates for that timing issue by ensuring the inner

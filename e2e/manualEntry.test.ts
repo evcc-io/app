@@ -1,6 +1,6 @@
 import "detox";
 import { expect } from "detox";
-import { tapAfterWaitFor, waitForWebview } from "./helper";
+import { expectSharedFile, tapAfterWaitFor, waitForWebview } from "./helper";
 
 describe("Manual entry", () => {
   beforeEach(async () => {
@@ -18,14 +18,10 @@ describe("Manual entry", () => {
   });
 
   it("exports the startup log from onboarding", async () => {
-    const exportedLogs = element(by.id("exportedLogs"));
-    await expect(exportedLogs).not.toExist();
-
-    await tapAfterWaitFor(element(by.id("shareLogs")));
-
-    await waitFor(exportedLogs)
-      .toHaveText(/^\S+Z App started\n[\s\S]*$/)
-      .withTimeout(10000);
+    await expectSharedFile(() => tapAfterWaitFor(element(by.id("shareLogs"))), {
+      name: "evcc-app-logs.txt",
+      text: /^\S+Z App started\n[\s\S]*$/,
+    });
   });
 
   it("url only", async () => {

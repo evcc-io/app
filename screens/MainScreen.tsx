@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Animated,
   View,
-  Text,
   Platform,
   BackHandler,
   AppState,
@@ -16,6 +15,7 @@ import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
 import ShareLogsButton from "components/ShareLogsButton";
+import SharedFileMarker from "components/SharedFileMarker";
 import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
 import { useThemeColors } from "utils/theme";
 import { useAppContext } from "../components/AppContext";
@@ -30,7 +30,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "types";
 import CookieManager from "@preeternal/react-native-cookie-manager";
 import { encode } from "base-64";
-import { shareFileFromUrl } from "utils/shareFile";
+import { shareFileFromUrl, type SharedFile } from "utils/shareFile";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
@@ -72,7 +72,7 @@ export default function MainScreen({
     loading: false,
     endedAt: 0,
   });
-  const [downloadedFile, setDownloadedFile] = useState<string | null>(null);
+  const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
 
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
   const loadFade = useRef(new Animated.Value(isConnected ? 0 : 1)).current;
@@ -299,8 +299,7 @@ export default function MainScreen({
           requestHeaders["Authorization"] =
             `Basic ${encode(`${username}:${password}`)}`;
         }
-        const name = await shareFileFromUrl(url, requestHeaders);
-        if (name) setDownloadedFile(name);
+        setDownloadedFile(await shareFileFromUrl(url, requestHeaders));
       } catch (error) {
         log("WebView download failed", String(error));
       }
@@ -567,11 +566,7 @@ export default function MainScreen({
   return (
     <>
       {LayoutMemoized}
-      {testingEnvironment() && downloadedFile ? (
-        <Text testID="downloadCompleted" style={styles.downloadMarker}>
-          {downloadedFile}
-        </Text>
-      ) : null}
+      <SharedFileMarker file={downloadedFile} />
     </>
   );
 }
@@ -633,10 +628,5 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 1,
-  },
-  // invisible marker that lets e2e tests assert a download finished
-  downloadMarker: {
-    position: "absolute",
-    opacity: 0,
   },
 });
