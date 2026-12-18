@@ -168,7 +168,7 @@ fun WearApp(
             }
             Chip(
                 onClick = { viewModel.modeFailedAcknowledged() },
-                label = { Text(stringResource(R.string.wear_modeFailed)) },
+                label = { Text(stringResource(R.string.watch_modeFailed)) },
                 colors = ChipDefaults.chipColors(backgroundColor = Color(Theme.EVCC_ORANGE)),
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
             )

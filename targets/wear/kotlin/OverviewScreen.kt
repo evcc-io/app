@@ -61,15 +61,15 @@ fun OverviewScreen(
         contentPadding = PaddingValues(start = side, end = side, top = if (serverChip) 68.dp else 36.dp, bottom = 40.dp),
     ) {
         item {
-            FlowRow(R.drawable.ic_evcc_sun, Color(Theme.EVCC_GREEN), stringResource(R.string.wear_flow_pv), site.pvPower ?: 0.0)
+            FlowRow(R.drawable.ic_evcc_sun, Color(Theme.EVCC_GREEN), stringResource(R.string.watch_flow_pv), site.pvPower ?: 0.0)
         }
         if (battery != null) {
             item {
                 // Below 50 W the battery counts as idle.
                 val labelRes = when {
-                    batteryWatts > 50 -> R.string.wear_flow_batteryDischarge
-                    batteryWatts < -50 -> R.string.wear_flow_batteryCharge
-                    else -> R.string.wear_flow_battery
+                    batteryWatts > 50 -> R.string.watch_flow_batteryDischarge
+                    batteryWatts < -50 -> R.string.watch_flow_batteryCharge
+                    else -> R.string.watch_flow_battery
                 }
                 FlowRow(
                     R.drawable.ic_evcc_battery,
@@ -82,9 +82,9 @@ fun OverviewScreen(
         }
         item {
             val labelRes = when {
-                grid == 0.0 -> R.string.wear_flow_grid
-                exporting -> R.string.wear_flow_gridExport
-                else -> R.string.wear_flow_gridImport
+                grid == 0.0 -> R.string.watch_flow_grid
+                exporting -> R.string.watch_flow_gridExport
+                else -> R.string.watch_flow_gridImport
             }
             FlowRow(
                 R.drawable.ic_evcc_grid,
@@ -94,7 +94,7 @@ fun OverviewScreen(
             )
         }
         item {
-            FlowRow(R.drawable.ic_evcc_home, neutral, stringResource(R.string.wear_flow_home), site.homePower ?: 0.0)
+            FlowRow(R.drawable.ic_evcc_home, neutral, stringResource(R.string.watch_flow_home), site.homePower ?: 0.0)
         }
         for (heating in listOf(false, true)) {
             val lps = activeLoadpoints.filter { it.chargerFeatureHeating == heating }
@@ -104,7 +104,7 @@ fun OverviewScreen(
                     if (heating) R.drawable.ic_evcc_heater else R.drawable.ic_evcc_car,
                     neutral,
                     pluralLabel(
-                        stringResource(if (heating) R.string.wear_flow_heaters else R.string.wear_flow_chargers),
+                        stringResource(if (heating) R.string.watch_flow_heaters else R.string.watch_flow_loadpoints),
                         lps.size,
                     ),
                     lps.sumOf { it.chargePower ?: 0.0 },

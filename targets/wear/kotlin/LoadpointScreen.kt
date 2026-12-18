@@ -93,7 +93,7 @@ fun LoadpointScreen(
         StaleFooter(unreachable, lastUpdateMillis)
         if (!smartModeServer(loadpoint)) {
             Text(
-                stringResource(R.string.wear_legacyHint),
+                stringResource(R.string.watch_legacyHint),
                 style = MaterialTheme.typography.caption1,
                 color = MaterialTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,

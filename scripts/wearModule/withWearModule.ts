@@ -15,11 +15,10 @@ import path from "path";
  * `expo prebuild` stays the only step: this plugin scaffolds android/wear/,
  * wires settings.gradle, copies the Kotlin sources from targets/wear/kotlin,
  * and generates res/values*\/strings.xml from the #255 widget's
- * Localizable.xcstrings catalog. All `wear.*` keys - including the app-only
- * ones - are compiled into that catalog by `npm run widget:strings`
- * (scripts/build-widget-strings.mts), same mechanism the Apple Watch app
- * uses for its `watch.*` keys (evcc-io/app#349): energy-flow labels are
- * reused from the evcc daemon's own translations (`../evcc/i18n`,
+ * Localizable.xcstrings catalog. The `watch.*` keys, shared with the Apple
+ * Watch app (evcc-io/app#349), are compiled into that catalog by
+ * `npm run widget:strings` (scripts/build-widget-strings.mts): energy-flow
+ * labels are reused from the evcc daemon's own translations (`../evcc/i18n`,
  * `main.energyflow.*`) rather than re-translated here, so they stay in all
  * the locales evcc already supports instead of just en/de.
  *
@@ -47,7 +46,7 @@ const WEAR_PACKAGE = "io.evcc.wear";
 // files need touching.
 const WEAR_APPLICATION_ID = "io.evcc.android";
 const WEAR_DIR = "android/wear"; // gitignored like android/, regenerated
-const XCSTRINGS = "targets/widget/Localizable.xcstrings"; // shared mode/status labels (#255) + wear.* (this app)
+const XCSTRINGS = "targets/widget/Localizable.xcstrings"; // shared mode/status labels (#255) + watch.* (watch apps)
 const APP_I18N = "i18n"; // only used to enumerate the locales this app ships
 
 // Pin against the versions Wear OS 4 (API 33+) / protolayout need. Bump together.
@@ -216,7 +215,7 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
             android:name=".BatteryComplicationService"
             android:exported="true"
             android:icon="@drawable/ic_evcc_battery_75"
-            android:label="@string/wear_flow_battery"
+            android:label="@string/watch_flow_battery"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -282,8 +281,8 @@ function loadTranslations(projectRoot: string): {
     >;
   };
   // Only the keys the wear app actually renders - mode/status labels, loadpoint
-  // name, the shared "unreachable"/"no data" messages, and the app's own
-  // wear.* strings (also baked into the catalog - see build-widget-strings.mts).
+  // name, the shared "unreachable"/"no data" messages, and the watch
+  // apps' watch.* strings (also baked into the catalog - see build-widget-strings.mts).
   const sharedKeys = [
     "widget.loadpoint.name",
     "widget.mode.off",
@@ -305,20 +304,20 @@ function loadTranslations(projectRoot: string): {
     "widget.unreachable.body",
     "widget.config.server",
     "widget.config.loadpoint",
-    "wear.flow.pv",
-    "wear.flow.home",
-    "wear.flow.grid",
-    "wear.flow.gridImport",
-    "wear.flow.gridExport",
-    "wear.flow.chargers",
-    "wear.flow.heaters",
-    "wear.flow.battery",
-    "wear.flow.batteryCharge",
-    "wear.flow.batteryDischarge",
-    "wear.empty.title",
-    "wear.empty.body",
-    "wear.modeFailed",
-    "wear.legacyHint",
+    "watch.flow.pv",
+    "watch.flow.home",
+    "watch.flow.grid",
+    "watch.flow.gridImport",
+    "watch.flow.gridExport",
+    "watch.flow.loadpoints",
+    "watch.flow.heaters",
+    "watch.flow.battery",
+    "watch.flow.batteryCharge",
+    "watch.flow.batteryDischarge",
+    "watch.empty.title",
+    "watch.empty.body",
+    "watch.modeFailed",
+    "watch.legacyHint",
   ];
   const translations: Translations = {};
   for (const key of sharedKeys) {
