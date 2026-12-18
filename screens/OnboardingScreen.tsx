@@ -14,6 +14,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { NewServer, RootStackParamList } from "types";
 import ScanQRCodeButton from "components/ScanQRCodeButton";
 import StatusCircle from "components/StatusCircle";
+import ShareLogsButton from "components/ShareLogsButton";
 
 // the evcc logo bolt (assets/icon-trans-light.svg), recolorable
 function EvccBolt({ size, color }: { size: number; color: string }) {
@@ -58,12 +59,15 @@ export default function OnboardingScreen({
     <View
       style={{
         flex: 1,
-        paddingHorizontal: 24,
         backgroundColor: colors.background,
       }}
     >
       <SafeAreaView style={{ flex: 1 }}>
+        <ShareLogsButton
+          style={{ alignSelf: "flex-start", marginTop: 16, marginLeft: 10 }}
+        />
         <ScrollView
+          style={{ marginHorizontal: 24 }}
           contentContainerStyle={{
             flexGrow: 1,
             width: "100%",

@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AddServerParams, RootStackParamList } from "types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { testingEnvironment } from "helper/launchArguments";
+import { log } from "utils/log";
 
 export interface QrCodeData {
   title: string;
@@ -131,6 +132,7 @@ export default function QRCodeCameraScreen({
                         qrcodeUrl.hostname === "server" &&
                         url
                       ) {
+                        log("Server QR code detected");
                         showStatus(
                           t("servers.manually.qrcode.recognized"),
                           "success",
@@ -144,13 +146,14 @@ export default function QRCodeCameraScreen({
                           required: !!username || !!password,
                         });
                       } else {
+                        log("Invalid server QR code");
                         showStatus(
                           t("servers.manually.qrcode.invalid"),
                           "error",
                         );
                       }
-                    } catch (e) {
-                      console.log("Error parsing qr code data: ", e);
+                    } catch (error) {
+                      log("Invalid server QR code", String(error));
                       showStatus(t("servers.manually.qrcode.invalid"), "error");
                     }
                   }

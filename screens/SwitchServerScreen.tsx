@@ -46,9 +46,10 @@ export default function SwitchServerScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView testID="switchServerScreen" style={{ flex: 1 }}>
         <Header
           title={t("servers.switchServer.title")}
+          showLogButton
           showDone
           onDone={() => {
             navigation.getParent()?.goBack();

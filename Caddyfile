@@ -24,7 +24,10 @@
 		@hasCookie header_regexp Cookie ".*testauth=letmein.*"
 		handle @hasCookie {
 			header Content-Type "text/csv"
-			respond "cookie,present\ntestauth,letmein\n" 200
+			respond <<CSV
+				cookie,present
+				testauth,letmein
+				CSV
 		}
 		respond 401
 	}

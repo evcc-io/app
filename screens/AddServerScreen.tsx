@@ -70,6 +70,7 @@ function AddServerScreen({
     () => (
       <Header
         title={t("servers.switchServer.addServer")}
+        showLogButton
         showBack={isNested}
         onBack={() => {
           if (navigation.canGoBack()) {
@@ -89,7 +90,7 @@ function AddServerScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView testID="addServerScreen" style={{ flex: 1 }}>
         <KeyboardAwareScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"

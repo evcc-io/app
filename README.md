@@ -93,6 +93,12 @@ Navigates to the loadpoints page. `lp` focuses the loadpoint with that 1-based n
 evcc://loadpoint?lp=<number>&server=<id>
 ```
 
+## App logs
+
+Tap the document icon in the upper left of the welcome, manual server entry, loading or **Change Server** screen. It opens the system share sheet with a snapshot named `evcc-app-logs.txt`, even when the evcc server is unreachable.
+
+The app keeps up to 128 KiB of recent log entries in its private storage across restarts. Logs contain timestamps, event names, HTTP status codes and error messages. Error messages may contain server addresses or other sensitive details, so review the file before sharing it. Nothing is uploaded automatically. These are companion app logs, not logs from the evcc server.
+
 ## Self-signed certificates
 
 To reach evcc behind a TLS proxy that uses a private CA, install the root CA on the device and connect via `https://…`. The certificate must have a SAN matching the hostname or IP you connect to. Plain-HTTP setups keep working unchanged.
