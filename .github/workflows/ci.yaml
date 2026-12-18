@@ -68,6 +68,10 @@ jobs:
           if ! xcrun simctl list runtimes | grep -q "iOS"; then
             sudo xcodebuild -downloadPlatform iOS
           fi
+          # the app embeds the Apple Watch app, which builds against watchOS
+          if ! xcrun simctl list runtimes | grep -q "watchOS"; then
+            sudo xcodebuild -downloadPlatform watchOS
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
