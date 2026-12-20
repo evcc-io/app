@@ -70,7 +70,6 @@ function AddServerScreen({
     () => (
       <Header
         title={t("servers.switchServer.addServer")}
-        showLogButton
         showBack={isNested}
         onBack={() => {
           if (navigation.canGoBack()) {

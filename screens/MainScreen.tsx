@@ -521,7 +521,7 @@ export default function MainScreen({
               {t("servers.changeServer")}
             </TextLink>
           </View>
-          {!isConnected && (
+          {!overlayHidden && (
             <ShareLogsButton
               style={{
                 position: "absolute",

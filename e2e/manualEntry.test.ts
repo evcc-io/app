@@ -7,14 +7,17 @@ describe("Manual entry", () => {
     await device.launchApp({ resetAppState: true });
   });
 
-  it("shows the log button during onboarding and manual entry", async () => {
+  it("shows the log button during onboarding but not manual entry", async () => {
     const logButton = by.id("shareLogs");
     await waitFor(element(logButton)).toBeVisible().withTimeout(10000);
 
     await tapAfterWaitFor(element(by.id("manualEntry")));
-    await waitFor(element(logButton.withAncestor(by.id("addServerScreen"))))
+    await waitFor(element(by.id("addServerScreen")))
       .toBeVisible()
       .withTimeout(10000);
+    await expect(
+      element(logButton.withAncestor(by.id("addServerScreen"))),
+    ).not.toExist();
   });
 
   it("exports the startup log from onboarding", async () => {
