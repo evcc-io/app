@@ -86,4 +86,19 @@ enum LoadpointTitles {
     return true
   }
 }
+
+/// Servers with a home battery, written by the watch app for the battery presets.
+enum BatteryServers {
+  private static var defaults: UserDefaults? { UserDefaults(suiteName: "group.io.evcc.app") }
+  private static func key(_ serverId: String) -> String { "hasBattery.\(serverId)" }
+
+  static func contains(_ serverId: String) -> Bool { defaults?.bool(forKey: key(serverId)) == true }
+
+  /// True when it changed.
+  static func set(_ hasBattery: Bool, serverId: String) -> Bool {
+    guard hasBattery != contains(serverId) else { return false }
+    defaults?.set(hasBattery, forKey: key(serverId))
+    return true
+  }
+}
 #endif

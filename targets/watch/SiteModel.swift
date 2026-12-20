@@ -110,11 +110,12 @@ final class SiteModel: ObservableObject {
         complicationKey = key
         WidgetCenter.shared.reloadAllTimelines()
       }
-      // The complication picker offers one preset per loadpoint, by name.
+      // The complication picker offers one preset per loadpoint, by name, and per battery.
       let titles = Dictionary(uniqueKeysWithValues: (s.loadpoints ?? []).active.map {
         (String($0.offset + 1), $0.element.title?.trimmingCharacters(in: .whitespaces) ?? "")
       })
-      if LoadpointTitles.set(titles, serverId: server.id) {
+      let titlesChanged = LoadpointTitles.set(titles, serverId: server.id)
+      if BatteryServers.set(s.batterySoc != nil, serverId: server.id) || titlesChanged {
         WidgetCenter.shared.invalidateConfigurationRecommendations()
       }
     case .noData, .failure:

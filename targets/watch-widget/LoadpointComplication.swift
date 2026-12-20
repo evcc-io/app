@@ -6,6 +6,7 @@ import WidgetKit
 struct EvccWatchWidgetBundle: WidgetBundle {
   var body: some Widget {
     LoadpointComplication()
+    BatteryComplication()
   }
 }
 
@@ -158,9 +159,9 @@ struct ComplicationView: View {
       default: rectangular(vm, stale: stale)
       }
     case .unreachable:
-      placeholder("wifi.slash", L.t("widget.unreachable.title"))
+      ComplicationPlaceholder(symbol: "wifi.slash", text: L.t("widget.unreachable.title"))
     case .notConfigured:
-      placeholder("iphone", L.t("watch.empty.title"))
+      ComplicationPlaceholder(symbol: "iphone", text: L.t("watch.empty.title"))
     }
   }
 
@@ -191,18 +192,6 @@ struct ComplicationView: View {
     }
   }
 
-  // 270° arc filled to the value. Drawn by hand: the system's open gauge only
-  // marks the value with a dot, its filled one is a closed ring.
-  private func arc(_ value: Double, color: Color) -> some View {
-    let line = StrokeStyle(lineWidth: 5, lineCap: .round)
-    return ZStack {
-      Circle().trim(from: 0, to: 0.75).stroke(color.opacity(0.3), style: line)
-      Circle().trim(from: 0, to: 0.75 * value).stroke(color, style: line).widgetAccentable()
-    }
-    .rotationEffect(.degrees(135))
-    .padding(2.5)
-  }
-
   // Charge level as an arc with the mark in its gap. Without a charge level
   // the charged energy takes the place of the arc.
   @ViewBuilder
@@ -210,7 +199,7 @@ struct ComplicationView: View {
     let color = stale ? Color.bsGrayMedium : accent(vm)
     let disconnected = vm.status == .disconnected
     if vm.fill != nil || disconnected {
-      arc(disconnected ? 0 : vm.fill ?? 0, color: color)
+      ComplicationArc(value: disconnected ? 0 : vm.fill ?? 0, color: color)
         .overlay {
           Text(disconnected ? "–" : vm.metricValue)
             .font(.system(size: 20, weight: .bold))
@@ -270,20 +259,6 @@ struct ComplicationView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  @ViewBuilder
-  private func placeholder(_ symbol: String, _ text: String) -> some View {
-    if family == .accessoryInline {
-      Label(text, systemImage: symbol)
-    } else {
-      VStack(spacing: 2) {
-        Image(systemName: symbol)
-        if family == .accessoryRectangular {
-          Text(text).font(.caption).lineLimit(2)
-        }
-      }
-    }
-  }
-
   private func name(_ vm: LoadpointVM) -> String {
     vm.title.isEmpty ? L.t("widget.loadpoint.name") : vm.title
   }
@@ -320,6 +295,42 @@ struct ComplicationView: View {
       Label(text, systemImage: symbol)
     } else {
       Text(text)
+    }
+  }
+}
+
+/// 270° arc filled to the value. Drawn by hand: the system's open gauge only
+/// marks the value with a dot, its filled one is a closed ring.
+struct ComplicationArc: View {
+  let value: Double
+  let color: Color
+
+  var body: some View {
+    let line = StrokeStyle(lineWidth: 5, lineCap: .round)
+    ZStack {
+      Circle().trim(from: 0, to: 0.75).stroke(color.opacity(0.3), style: line)
+      Circle().trim(from: 0, to: 0.75 * value).stroke(color, style: line).widgetAccentable()
+    }
+    .rotationEffect(.degrees(135))
+    .padding(2.5)
+  }
+}
+
+struct ComplicationPlaceholder: View {
+  let symbol: String
+  let text: String
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    if family == .accessoryInline {
+      Label(text, systemImage: symbol)
+    } else {
+      VStack(spacing: 2) {
+        Image(systemName: symbol)
+        if family == .accessoryRectangular {
+          Text(text).font(.caption).lineLimit(2)
+        }
+      }
     }
   }
 }
