@@ -5,7 +5,7 @@ import WidgetKit
 /// Home battery charge level. Picked as a preset per server with a battery,
 /// unset means the first server.
 struct BatteryComplicationIntent: WidgetConfigurationIntent {
-  static var title: LocalizedStringResource = "watch.flow.battery"
+  static var title: LocalizedStringResource = "watch.homeBattery"
 
   @Parameter(title: "widget.config.server") var server: String?
 
@@ -42,7 +42,7 @@ struct BatteryProvider: AppIntentTimelineProvider {
   func recommendations() -> [AppIntentRecommendation<BatteryComplicationIntent>] {
     let servers = WatchServerStore.servers()
     return servers.filter { BatteryServers.contains($0.id) }.map { server in
-      var name = L.t("watch.flow.battery")
+      var name = L.t("watch.homeBattery")
       if servers.count > 1 { name += " · \(server.displayTitle)" }
       return AppIntentRecommendation(intent: BatteryComplicationIntent(server: server.id), description: name)
     }
@@ -79,7 +79,7 @@ struct BatteryComplication: Widget {
         .widgetURL(entry.url)
         .containerBackground(.fill.tertiary, for: .widget)
     }
-    .configurationDisplayName(LocalizedStringResource("watch.flow.battery"))
+    .configurationDisplayName(LocalizedStringResource("watch.homeBattery"))
     .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
   }
 }
@@ -119,14 +119,14 @@ struct BatteryComplicationView: View {
             ProgressView(value: fill).tint(color).widgetAccentable()
           }
       case .accessoryInline:
-        Label("\(value) · \(L.t("watch.flow.battery"))", systemImage: symbol)
+        Label("\(value) · \(L.t("watch.homeBattery"))", systemImage: symbol)
       default:
         VStack(alignment: .leading, spacing: 6) {
           HStack(alignment: .firstTextBaseline, spacing: 4) {
             if stale {
               Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(color)
             }
-            Text(L.t("watch.flow.battery"))
+            Text(L.t("watch.homeBattery"))
               .font(.footnote.weight(.semibold))
               .lineLimit(1)
               .frame(maxWidth: .infinity, alignment: .leading)
