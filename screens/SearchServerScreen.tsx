@@ -173,13 +173,12 @@ export default function SearchServerScreen({
 
   return (
     <View
-      testID="searchServerScreen"
       style={{
         flex: 1,
         backgroundColor: colors.background,
       }}
     >
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView testID="searchServerScreen" style={{ flex: 1 }}>
         <ShareLogsButton
           style={{ alignSelf: "flex-start", marginTop: 16, marginLeft: 10 }}
         />
