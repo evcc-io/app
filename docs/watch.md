@@ -123,6 +123,8 @@ Complications are not live, see [widgets.md](widgets.md) decision 3. They lead w
 
 On Wear OS both complications show icon and value with a level filled to the charge level. The watch face decides the form: a ring, a curved bar along the edge, or icon and value alone. They update every 15 minutes, when the app is opened and after a mode change. A tap on the battery opens the overview of that server. While the server does not answer, the last value stays and the offline icon replaces the device icon.
 
+On watchOS the home battery complication comes in the same four forms as the loadpoint complication, with the charge level as the filled part of the ring, the curved bar in the corner or the bar in the rectangular form. A tap opens the overview of that server. A server without a battery shows a dash.
+
 ### Loadpoint complication
 
 The loadpoint complication comes in every form the watch face offers: circular, corner, rectangular and inline. A tap opens the app on that server and loadpoint. A bolt marks charging and is absent otherwise; the circular form shows a vehicle or heater symbol in its place when idle. The inline form puts the numbers before the name.
@@ -133,7 +135,7 @@ Why: these are fixed symbols rather than the loadpoint's own icon, because evcc'
 
 ### Picked per server and loadpoint
 
-On watchOS the complication picker lists one loadpoint complication per server and loadpoint, each rendered with that loadpoint's current values and named "Loadpoint · Server" (the server only with several servers). There are no separate settings and no "Automatic" option, a complication always names what it shows. Disabled loadpoints are left out. The home battery complication is offered once per server. While no server is known, the picker shows a fixed example: a vehicle with its charge level, charging.
+On watchOS the complication picker lists one loadpoint complication per server and loadpoint, each rendered with that loadpoint's current values and named "Loadpoint · Server" (the server only with several servers). There are no separate settings and no "Automatic" option, a complication always names what it shows. Disabled loadpoints are left out. The home battery complication is offered once per server that has a battery. While no server is known, the picker shows a fixed example: a vehicle with its charge level, charging.
 
 Why: picking a rendered example is quicker than filling in two settings. The list is built from what the watch app last saw, so a server has to be opened on the watch once before its loadpoints are offered.
 
