@@ -215,7 +215,7 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
             android:name=".BatteryComplicationService"
             android:exported="true"
             android:icon="@drawable/ic_evcc_battery_75"
-            android:label="@string/watch_flow_battery"
+            android:label="@string/watch_homeBattery"
             android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
             <intent-filter>
                 <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
@@ -312,6 +312,7 @@ function loadTranslations(projectRoot: string): {
     "watch.flow.loadpoints",
     "watch.flow.heaters",
     "watch.flow.battery",
+    "watch.homeBattery",
     "watch.flow.batteryCharge",
     "watch.flow.batteryDischarge",
     "watch.empty.title",

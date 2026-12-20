@@ -25,7 +25,7 @@ class BatteryComplicationService : SuspendingComplicationDataSourceService() {
     private fun gauge(type: ComplicationType, soc: Double, stale: Boolean = false, tapAction: PendingIntent? = null) =
         ComplicationCommon.gauge(
             this, type, soc / 100, Format.fmtPercentage(soc), batteryIcon(soc),
-            getString(R.string.watch_flow_battery), stale, tapAction,
+            getString(R.string.watch_homeBattery), stale, tapAction,
         )
 
     /** Battery outline filled to the charge level, same geometry as in [FlowRow]. */

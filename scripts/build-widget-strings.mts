@@ -106,6 +106,8 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   "watch.flow.loadpoints": { repo: "evcc", key: "main.energyflow.loadpoints" },
   "watch.flow.heaters": { repo: "evcc", key: "main.energyflow.heaters" },
   "watch.flow.battery": { repo: "evcc", key: "main.energyflow.battery" },
+  // The complication stands alone, next to the watch's own battery.
+  "watch.homeBattery": { repo: "evcc", key: "onboarding.item.battery" },
   "watch.flow.batteryCharge": {
     repo: "evcc",
     key: "main.energyflow.batteryCharge",
