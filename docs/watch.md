@@ -125,6 +125,8 @@ On Wear OS both complications show icon and value with a level filled to the cha
 
 On watchOS the home battery complication comes in the same four forms as the loadpoint complication, with the charge level as the filled part of the ring, the curved bar in the corner or the bar in the rectangular form. A tap opens the overview of that server. A server without a battery shows a dash.
 
+On both platforms it is named "Home battery", the glossary term, where the overview says "Battery". On a watch face a plain "Battery" reads as the watch's own.
+
 ### Loadpoint complication
 
 The loadpoint complication comes in every form the watch face offers: circular, corner, rectangular and inline. A tap opens the app on that server and loadpoint. A bolt marks charging and is absent otherwise; the circular form shows a vehicle or heater symbol in its place when idle. The inline form puts the numbers before the name.
