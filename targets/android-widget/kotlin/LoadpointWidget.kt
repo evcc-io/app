@@ -1,4 +1,4 @@
-package io.evcc.android.widget
+package __ANDROID_PACKAGE__.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
@@ -55,11 +55,13 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
-import io.evcc.android.R
+import __ANDROID_PACKAGE__.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private fun deepLinkAction(uri: String): Action = actionStartActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+private fun deepLinkAction(context: Context, uri: String): Action = actionStartActivity(
+    Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(context.packageName),
+)
 
 /**
  * Loadpoint home-screen widget, Android counterpart of LoadpointWidget.swift /
@@ -262,7 +264,7 @@ class LoadpointWidget : GlanceAppWidget() {
             )
         } else {
             val (serverId, lpIndex) = resolved!!
-            deepLinkAction("evcc://loadpoint?lp=${lpIndex + 1}" + (serverId?.let { "&server=$it" } ?: ""))
+            deepLinkAction(context, "evcc://loadpoint?lp=${lpIndex + 1}" + (serverId?.let { "&server=$it" } ?: ""))
         }
         // launcher cells vary in height; cap the card and center it in the cell
         val size = LocalSize.current

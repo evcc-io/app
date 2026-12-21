@@ -17,8 +17,8 @@
       "title": "Túl sok próbálkozás"
     },
     "remoteOffline": {
-      "hint": "Az evcc példányod nincs csatlakoztatva.",
-      "title": "Az evcc offline"
+      "hint": "Az {{- appName}} példányod nincs csatlakoztatva.",
+      "title": "Az {{- appName}} offline"
     },
     "retry": "Újra",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "A szerver nem válaszol"
     },
     "unreachable": {
-      "hint": "Ellenőrizd a hálózatot, és hogy az evcc példányod fut-e.",
+      "hint": "Ellenőrizd a hálózatot, és hogy az {{- appName}} példányod fut-e.",
       "title": "A szerver nem érhető el"
     },
     "websocket": {
@@ -35,7 +35,7 @@
     }
   },
   "main": {
-    "description": "Keresse meg hálózatán az evcc telepítését.",
+    "description": "Keresse meg hálózatán az {{- appName}} telepítését.",
     "title": "Szerver beállítása"
   },
   "servers": {
@@ -43,13 +43,13 @@
     "editServer": "Szerver szerkesztése",
     "manually": {
       "authenticationRequired": "Hitelesítés szükséges",
-      "checkAdress": "A szerver nem tűnik evcc példánynak. Kérjük, ellenőrizze a címet.",
+      "checkAdress": "A szerver nem tűnik {{- appName}} példánynak. Kérjük, ellenőrizze a címet.",
       "checkAndSave": "Ellenőrizze és mentse el",
       "loginRequired": "A szerver bejelentkezést igényel.",
       "missingOrWrongAuthentication": "Hiányzó vagy helytelen hitelesítés",
       "password": "Jelszó",
       "qrcode": {
-        "invalid": "Érvénytelen evcc QR-kód.",
+        "invalid": "Érvénytelen {{- appName}} QR-kód.",
         "permissionDenied": "A kamerához való hozzáférés megtagadva. A QR-kódok beolvasásához engedélyezze a beállításokban.",
         "recognized": "QR-kód felismerve!",
         "scan": "QR-kód beolvasása",
@@ -58,7 +58,7 @@
         "scanning": "felismerés..."
       },
       "serverExistsAlready": "Ez a szerver már létezik.",
-      "serverIncompatible": "Az evcc példány még nem kompatibilis az alkalmazással. Frissítse a telepítést.",
+      "serverIncompatible": "Az {{- appName}} példány még nem kompatibilis az alkalmazással. Frissítse a telepítést.",
       "serverNotAvailable": "A szerver nem elérhető. Kérjük, ellenőrizze a címet.",
       "specify": "Cím kézi beírása",
       "title": "Megnevezés",
@@ -75,7 +75,7 @@
       "hint": "Ez általában néhány másodpercet vesz igénybe.",
       "inProgress": "Keresés …",
       "notAvailable": "A keresés ezen az eszközön nem lehetséges. Használja a kézi bevitelt.",
-      "nothingFound": "Nem található evcc szerver.",
+      "nothingFound": "Nem található {{- appName}} szerver.",
       "searching": "Kapcsolat keresése ...",
       "selectHelper": "Válassza ki, amelyikhez csatlakozni szeretne.",
       "start": "Keresés indítása",
@@ -103,7 +103,7 @@
       "desc": "Az előrejelzéshez használt szerver.",
       "loadpoint": "Töltőpont",
       "server": "Szerver",
-      "title": "evcc előrejelzés"
+      "title": "{{- appName}} előrejelzés"
     },
     "description": {
       "co2": "CO₂-kibocsátás előrejelzése.",
@@ -127,14 +127,14 @@
     "now": "most",
     "setup": {
       "body": "Koppintson a szerver csatlakoztatásához és az adattípus kiválasztásához.",
-      "title": "evcc beállítása"
+      "title": "{{- appName}} beállítása"
     },
     "type": {
       "feedin": "Hálózati betáplálási ár",
       "price": "Hálózati vételezési ár"
     },
     "unreachable": {
-      "body": "Az evcc példány nem tölthető be.",
+      "body": "Az {{- appName}} példány nem tölthető be.",
       "title": "A szerver nem elérhető"
     }
   }

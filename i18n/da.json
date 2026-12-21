@@ -17,8 +17,8 @@
       "title": "For mange forsøg"
     },
     "remoteOffline": {
-      "hint": "Din evcc-instans er ikke forbundet.",
-      "title": "evcc er offline"
+      "hint": "Din {{- appName}}-instans er ikke forbundet.",
+      "title": "{{- appName}} er offline"
     },
     "retry": "Prøv igen",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Server svarer ikke"
     },
     "unreachable": {
-      "hint": "Tjek dit netværk, og at din evcc-instans kører.",
+      "hint": "Tjek dit netværk, og at din {{- appName}}-instans kører.",
       "title": "Server ikke tilgængelig"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Rediger server",
     "manually": {
       "authenticationRequired": "Godkendelse påkrævet",
-      "checkAdress": "Serveren ser ikke ud til at være en evcc-instans. Tjek venligst adressen.",
+      "checkAdress": "Serveren ser ikke ud til at være en {{- appName}}-instans. Tjek venligst adressen.",
       "checkAndSave": "Bekræft og gem",
       "loginRequired": "Serveren kræver login.",
       "missingOrWrongAuthentication": "Manglende eller forkert godkendelse",
       "password": "Kodeord",
       "qrcode": {
-        "invalid": "Det er ikke en gyldig evcc QR kode.",
+        "invalid": "Det er ikke en gyldig {{- appName}} QR kode.",
         "permissionDenied": "Kamera ikke tilgængelig. Aktivér kamera i indstillinger for at scanne QR-koder.",
         "recognized": "QR code fundet!",
         "scan": "Scan QR Kode",
@@ -58,7 +58,7 @@
         "scanning": "Scanner..."
       },
       "serverExistsAlready": "Serveren findes allerede.",
-      "serverIncompatible": "evcc-installeringen er endnu ikke app-kompatibel. Opdater din installation.",
+      "serverIncompatible": "{{- appName}}-installeringen er endnu ikke app-kompatibel. Opdater din installation.",
       "serverNotAvailable": "Server er ikke tilgængelig. Check venligst adressen.",
       "specify": "Indtast adressen manuelt",
       "title": "Titel",
@@ -103,7 +103,7 @@
       "desc": "Server til prognosen.",
       "loadpoint": "Ladepunkt",
       "server": "Server",
-      "title": "evcc-prognose"
+      "title": "{{- appName}}-prognose"
     },
     "description": {
       "co2": "Prognose for CO₂-emissioner.",
@@ -128,14 +128,14 @@
     "now": "nu",
     "setup": {
       "body": "Tryk for at forbinde en server og vælge en datatype.",
-      "title": "Opsæt evcc"
+      "title": "Opsæt {{- appName}}"
     },
     "type": {
       "feedin": "Elnet eksport pris",
       "price": "Elnet import pris"
     },
     "unreachable": {
-      "body": "Kunne ikke indlæse evcc-instansen.",
+      "body": "Kunne ikke indlæse {{- appName}}-instansen.",
       "title": "Server ikke tilgængelig"
     }
   }

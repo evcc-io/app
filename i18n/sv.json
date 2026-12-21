@@ -17,8 +17,8 @@
       "title": "För många försök"
     },
     "remoteOffline": {
-      "hint": "Din evcc-instans är inte ansluten.",
-      "title": "evcc är offline"
+      "hint": "Din {{- appName}}-instans är inte ansluten.",
+      "title": "{{- appName}} är offline"
     },
     "retry": "Försök igen",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Servern svarar inte"
     },
     "unreachable": {
-      "hint": "Kontrollera ditt nätverk och att din evcc-instans körs.",
+      "hint": "Kontrollera ditt nätverk och att din {{- appName}}-instans körs.",
       "title": "Servern kan inte nås"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Ändra server",
     "manually": {
       "authenticationRequired": "Registrering krävs",
-      "checkAdress": "Servern verkar inte vara en evcc-instans. Vänligen kolla adressen.",
+      "checkAdress": "Servern verkar inte vara en {{- appName}}-instans. Vänligen kolla adressen.",
       "checkAndSave": "Kolla och spara",
       "loginRequired": "Servern kräver inloggning.",
       "missingOrWrongAuthentication": "Saknad eller inkorrekt registrering",
       "password": "Lösenord",
       "qrcode": {
-        "invalid": "Ej giltig evcc QR-kod.",
+        "invalid": "Ej giltig {{- appName}} QR-kod.",
         "permissionDenied": "Kamera ej tillgänglig. Aktivera i inställningar för att skanna QR-kod.",
         "recognized": "QR-kod upptäckt!",
         "scan": "Skanna QR-kod",
@@ -58,7 +58,7 @@
         "scanning": "söker..."
       },
       "serverExistsAlready": "Servern finns sedan tidigare.",
-      "serverIncompatible": "Evcc-versionen är inte app-kompatibel. Uppgradera din installation.",
+      "serverIncompatible": "{{- appName}}-versionen är inte app-kompatibel. Uppgradera din installation.",
       "serverNotAvailable": "Servern är inte tillgänglig. Vänligen kolla adressen.",
       "specify": "Ange adress",
       "title": "Titel",
@@ -103,7 +103,7 @@
       "desc": "Server för prognosen.",
       "loadpoint": "Laddplats",
       "server": "Server",
-      "title": "evcc-prognos"
+      "title": "{{- appName}}-prognos"
     },
     "description": {
       "co2": "Prognos för CO₂-utsläpp.",
@@ -128,14 +128,14 @@
     "now": "nu",
     "setup": {
       "body": "Tryck för att ansluta en server och välja en datatyp.",
-      "title": "Konfigurera evcc"
+      "title": "Konfigurera {{- appName}}"
     },
     "type": {
       "feedin": "Exportpris till elnät",
       "price": "Importpris från elnät"
     },
     "unreachable": {
-      "body": "Kunde inte ladda evcc-instansen.",
+      "body": "Kunde inte ladda {{- appName}}-instansen.",
       "title": "Servern kan inte nås"
     }
   }

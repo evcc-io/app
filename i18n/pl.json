@@ -17,8 +17,8 @@
       "title": "Zbyt wiele prób"
     },
     "remoteOffline": {
-      "hint": "Twoja instancja evcc nie jest połączona.",
-      "title": "evcc jest offline"
+      "hint": "Twoja instancja {{- appName}} nie jest połączona.",
+      "title": "{{- appName}} jest offline"
     },
     "retry": "Spróbuj ponownie",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Serwer nie odpowiada"
     },
     "unreachable": {
-      "hint": "Sprawdź sieć i czy Twoja instancja evcc jest uruchomiona.",
+      "hint": "Sprawdź sieć i czy Twoja instancja {{- appName}} jest uruchomiona.",
       "title": "Serwer niedostępny"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Edytuj serwer",
     "manually": {
       "authenticationRequired": "Uwierzytelnienie wymagane",
-      "checkAdress": "Wygląda na to że na serwerze evcc nie występuje. Proszę sprawdzić adres.",
+      "checkAdress": "Wygląda na to że na serwerze {{- appName}} nie występuje. Proszę sprawdzić adres.",
       "checkAndSave": "Sprawdź i zachowaj",
       "loginRequired": "Serwer wymaga logowania.",
       "missingOrWrongAuthentication": "Brak lub błędne uwierzytelnienie",
       "password": "Hasło",
       "qrcode": {
-        "invalid": "To nie jest prawidłowy kod QR evcc.",
+        "invalid": "To nie jest prawidłowy kod QR {{- appName}}.",
         "permissionDenied": "Odmówiono dostępu do aparatu. Włącz go w ustawieniach, aby skanować kody QR.",
         "recognized": "QR kod wykryty!",
         "scan": "Zeskanuj kod QR",
@@ -58,7 +58,7 @@
         "scanning": "wykrywanie..."
       },
       "serverExistsAlready": "Ten serwer już istnieje.",
-      "serverIncompatible": "Instancja evcc nie jest jeszcze kompatybilna z aplikacją. Zaktualizuj instalację.",
+      "serverIncompatible": "Instancja {{- appName}} nie jest jeszcze kompatybilna z aplikacją. Zaktualizuj instalację.",
       "serverNotAvailable": "Serwer niedostępny. Proszę sprawdzić adres.",
       "specify": "Wprowadź adres ręcznie",
       "title": "Tytuł",
@@ -103,7 +103,7 @@
       "desc": "Serwer dla prognozy.",
       "loadpoint": "Punkt obciążenia",
       "server": "Serwer",
-      "title": "Prognoza evcc"
+      "title": "Prognoza {{- appName}}"
     },
     "description": {
       "co2": "Prognoza emisji CO₂.",
@@ -128,14 +128,14 @@
     "now": "teraz",
     "setup": {
       "body": "Stuknij, aby połączyć serwer i wybrać typ danych.",
-      "title": "Skonfiguruj evcc"
+      "title": "Skonfiguruj {{- appName}}"
     },
     "type": {
       "feedin": "Cena do sieci",
       "price": "Cena z sieci"
     },
     "unreachable": {
-      "body": "Nie udało się wczytać instancji evcc.",
+      "body": "Nie udało się wczytać instancji {{- appName}}.",
       "title": "Serwer niedostępny"
     }
   }

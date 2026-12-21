@@ -17,8 +17,8 @@
       "title": "Zu viele Versuche"
     },
     "remoteOffline": {
-      "hint": "Deine evcc-Instanz ist nicht verbunden.",
-      "title": "evcc ist offline"
+      "hint": "Deine {{- appName}}-Instanz ist nicht verbunden.",
+      "title": "{{- appName}} ist offline"
     },
     "retry": "Erneut versuchen",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Server antwortet nicht"
     },
     "unreachable": {
-      "hint": "Prüfe dein Netzwerk und ob deine evcc-Instanz läuft.",
+      "hint": "Prüfe dein Netzwerk und ob deine {{- appName}}-Instanz läuft.",
       "title": "Server nicht erreichbar"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Server bearbeiten",
     "manually": {
       "authenticationRequired": "Anmeldung erforderlich",
-      "checkAdress": "Der Server scheint keine evcc Instanz zu sein. Bitte prüfe die Adresse.",
+      "checkAdress": "Der Server scheint keine {{- appName}} Instanz zu sein. Bitte prüfe die Adresse.",
       "checkAndSave": "Prüfen und speichern",
       "loginRequired": "Server erfordert Anmeldung.",
       "missingOrWrongAuthentication": "Fehlende oder falsche Anmeldung",
       "password": "Passwort",
       "qrcode": {
-        "invalid": "Kein gültiger evcc QR-Code.",
+        "invalid": "Kein gültiger {{- appName}} QR-Code.",
         "permissionDenied": "Kamerazugriff verweigert. Aktiviere ihn in den Einstellungen, um QR-Codes zu scannen.",
         "recognized": "QR-Code erkannt!",
         "scan": "QR-Code scannen",
@@ -58,7 +58,7 @@
         "scanning": "erkennung..."
       },
       "serverExistsAlready": "Dieser Server existiert bereits.",
-      "serverIncompatible": "Die evcc Instanz ist noch nicht App-kompatibel. Aktualisiere deine Installation.",
+      "serverIncompatible": "Die {{- appName}} Instanz ist noch nicht App-kompatibel. Aktualisiere deine Installation.",
       "serverNotAvailable": "Server nicht erreichbar. Bitte prüfe die Adresse.",
       "specify": "Adresse manuell eingeben",
       "title": "Titel",
@@ -103,7 +103,7 @@
       "desc": "Server der Vorhersage.",
       "loadpoint": "Ladepunkt",
       "server": "Server",
-      "title": "evcc Vorhersage"
+      "title": "{{- appName}} Vorhersage"
     },
     "description": {
       "co2": "Vorhergesagte CO₂-Emissionen.",
@@ -128,14 +128,14 @@
     "now": "jetzt",
     "setup": {
       "body": "Tippen, um Server zu verbinden und einen Datentyp zu wählen.",
-      "title": "evcc einrichten"
+      "title": "{{- appName}} einrichten"
     },
     "type": {
       "feedin": "Einspeisevergütung",
       "price": "Netzbezugspreis"
     },
     "unreachable": {
-      "body": "evcc-Instanz konnte nicht geladen werden.",
+      "body": "{{- appName}}-Instanz konnte nicht geladen werden.",
       "title": "Server nicht erreichbar"
     }
   }
