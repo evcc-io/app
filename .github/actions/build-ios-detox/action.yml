@@ -23,7 +23,8 @@ runs:
       env:
         # Use the Google mirror for Hermes tarballs
         ENTERPRISE_REPOSITORY: https://maven-central.storage-download.googleapis.com/maven2
-      run: npx expo prebuild --platform ios --clean
+      # expo prebuild exits 0 even when pod install fails
+      run: npx expo prebuild --platform ios --clean && test -d ios/evcc.xcworkspace
 
     - name: Build Detox framework cache
       shell: bash
