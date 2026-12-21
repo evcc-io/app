@@ -1,5 +1,5 @@
 /**
- * Generates targets/widget/Localizable.xcstrings (a String Catalog) for the iOS
+ * Generates targets/widget-strings.xcstrings (a String Catalog) for the iOS
  * widget extension by compiling strings from TWO community-translated sources:
  *
  *   - ../evcc/i18n  — the evcc daemon's translations (forecast type labels etc.)
@@ -16,7 +16,7 @@ import path from "path";
 
 const APP_I18N = "./i18n";
 const EVCC_I18N = "../evcc/i18n";
-const OUT = "./targets/widget/Localizable.xcstrings";
+const OUT = "./targets/widget-strings.xcstrings";
 const SOURCE_LANG = "en";
 
 // iOS string key  →  { repo, dotted source key }

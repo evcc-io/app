@@ -106,6 +106,7 @@ Most folders are self-explanatory (`screens/`, `components/`, `utils/`, `i18n/`,
 
 - `lint` — `npm run lint`
 - `fastlane-validate` — store metadata sanity-checks
+- `white-label-config` — checks evcc defaults and white-label overrides in the resolved Expo config without building or launching the app
 - `ios-detox` — full iOS prebuild + Detox run on `depot-macos-26`
 - `android-build` → `android-test` — Android prebuild, then Detox on an emulator (API 35, 2 shards)
 

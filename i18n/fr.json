@@ -17,8 +17,8 @@
       "title": "Trop de tentatives"
     },
     "remoteOffline": {
-      "hint": "Votre instance evcc n'est pas connectée.",
-      "title": "evcc est hors ligne"
+      "hint": "Votre instance {{- appName}} n'est pas connectée.",
+      "title": "{{- appName}} est hors ligne"
     },
     "retry": "Réessayer",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Le serveur ne répond pas"
     },
     "unreachable": {
-      "hint": "Vérifiez votre réseau et que votre instance evcc est en cours d'exécution.",
+      "hint": "Vérifiez votre réseau et que votre instance {{- appName}} est en cours d'exécution.",
       "title": "Serveur injoignable"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Modifier le serveur",
     "manually": {
       "authenticationRequired": "Authentification requise",
-      "checkAdress": "Le serveur ne semble pas être une instance evcc. Veuillez vérifier l'adresse.",
+      "checkAdress": "Le serveur ne semble pas être une instance {{- appName}}. Veuillez vérifier l'adresse.",
       "checkAndSave": "Vérifier et sauvegarder",
       "loginRequired": "Le serveur nécessite une connexion.",
       "missingOrWrongAuthentication": "Authentification manquante ou incorrecte",
       "password": "Mot de passe",
       "qrcode": {
-        "invalid": "Ce QR code EVCC n'est pas valide.",
+        "invalid": "Ce QR code {{- appName}} n'est pas valide.",
         "permissionDenied": "Accès à l'appareil photo refusé. Activez-le dans les paramètres pour scanner les QR codes.",
         "recognized": "QR code détecté !",
         "scan": "Scannez le QR code",
@@ -58,7 +58,7 @@
         "scanning": "détection en cours..."
       },
       "serverExistsAlready": "Ce serveur existe déjà.",
-      "serverIncompatible": "L'instance evcc n'est pas encore compatible avec l'application. Mettez à jour votre installation.",
+      "serverIncompatible": "L'instance {{- appName}} n'est pas encore compatible avec l'application. Mettez à jour votre installation.",
       "serverNotAvailable": "Le serveur n'est pas disponible. Veuillez vérifier l'adresse.",
       "specify": "Entrer l'adresse manuellement",
       "title": "Titre",
@@ -103,7 +103,7 @@
       "desc": "Serveur fournissant les prévisions.",
       "loadpoint": "Point de charge",
       "server": "Serveur",
-      "title": "Prévisions evcc"
+      "title": "Prévisions {{- appName}}"
     },
     "description": {
       "co2": "Prévision des émissions de CO₂.",
@@ -128,14 +128,14 @@
     "now": "maintenant",
     "setup": {
       "body": "Cliquez pour se connecter à un serveur et choisir un type de données.",
-      "title": "Configuration evcc"
+      "title": "Configuration {{- appName}}"
     },
     "type": {
       "feedin": "Prix d’export vers le réseau",
       "price": "Prix d’import du réseau"
     },
     "unreachable": {
-      "body": "Impossible de charger l’instance d’evcc.",
+      "body": "Impossible de charger l’instance d’{{- appName}}.",
       "title": "Serveur indisponible"
     }
   }

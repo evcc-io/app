@@ -11,7 +11,7 @@
     },
     "unreachable": {
       "title": "Server not reachable",
-      "hint": "Check your network and that your evcc instance is running."
+      "hint": "Check your network and that your {{- appName}} instance is running."
     },
     "timeout": {
       "title": "Server not responding",
@@ -26,8 +26,8 @@
       "hint": "The server is temporarily blocking requests."
     },
     "remoteOffline": {
-      "title": "evcc is offline",
-      "hint": "Your evcc instance is not connected."
+      "title": "{{- appName}} is offline",
+      "hint": "Your {{- appName}} instance is not connected."
     },
     "websocket": {
       "title": "WebSocket connection failed",
@@ -51,12 +51,12 @@
     },
     "manually": {
       "authenticationRequired": "Authentication required",
-      "checkAdress": "The server does not appear to be an evcc instance. Please check the address.",
+      "checkAdress": "The server does not appear to be an {{- appName}} instance. Please check the address.",
       "checkAndSave": "Check and save",
       "loginRequired": "Server requires login.",
       "missingOrWrongAuthentication": "Missing or incorrect authentication",
       "password": "Password",
-      "serverIncompatible": "The evcc instance is not yet app-compatible. Update your installation.",
+      "serverIncompatible": "The {{- appName}} instance is not yet app-compatible. Update your installation.",
       "serverNotAvailable": "Server not available. Please check the address.",
       "specify": "Enter address manually",
       "user": "User",
@@ -65,7 +65,7 @@
         "scanOnboarding": "Set up via QR code",
         "scanPrefill": "Fill in via QR code",
         "recognized": "QR code detected!",
-        "invalid": "Not a valid evcc QR code.",
+        "invalid": "Not a valid {{- appName}} QR code.",
         "permissionDenied": "Camera access denied. Enable it in settings to scan QR codes.",
         "scanning": "detecting..."
       },
@@ -104,14 +104,14 @@
     },
     "unreachable": {
       "title": "Server unreachable",
-      "body": "Could not load the evcc instance."
+      "body": "Could not load the {{- appName}} instance."
     },
     "setup": {
-      "title": "Set up evcc",
+      "title": "Set up {{- appName}}",
       "body": "Tap to connect a server and pick a data type."
     },
     "config": {
-      "title": "evcc Forecast",
+      "title": "{{- appName}} Forecast",
       "desc": "Server for the forecast.",
       "server": "Server",
       "loadpoint": "Loadpoint"

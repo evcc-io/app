@@ -17,8 +17,8 @@
       "title": "Te veel pogingen"
     },
     "remoteOffline": {
-      "hint": "Je evcc-instantie is niet verbonden.",
-      "title": "evcc is offline"
+      "hint": "Je {{- appName}}-instantie is niet verbonden.",
+      "title": "{{- appName}} is offline"
     },
     "retry": "Opnieuw proberen",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Server reageert niet"
     },
     "unreachable": {
-      "hint": "Controleer je netwerk en of je evcc-instantie actief is.",
+      "hint": "Controleer je netwerk en of je {{- appName}}-instantie actief is.",
       "title": "Server niet bereikbaar"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Server bewerken",
     "manually": {
       "authenticationRequired": "Authenticatie vereist",
-      "checkAdress": "De server lijkt geen evcc server te zijn. Controleer het adres.",
+      "checkAdress": "De server lijkt geen {{- appName}} server te zijn. Controleer het adres.",
       "checkAndSave": "Controleren en opslaan",
       "loginRequired": "Server vereist inloggen.",
       "missingOrWrongAuthentication": "Ontbrekende of foutieve authenticatie",
       "password": "Wachtwoord",
       "qrcode": {
-        "invalid": "Ongeldige evcc QR-code.",
+        "invalid": "Ongeldige {{- appName}} QR-code.",
         "permissionDenied": "Camera toegang geweigerd. Zet deze aan in instellingen om de QR-code te scannen.",
         "recognized": "QR-code gedetecteerd!",
         "scan": "Scan QR-code",
@@ -58,7 +58,7 @@
         "scanning": "detecteren..."
       },
       "serverExistsAlready": "Deze server is al aanwezig.",
-      "serverIncompatible": "De evcc server is nog niet app-compatible. Update uw installatie.",
+      "serverIncompatible": "De {{- appName}} server is nog niet app-compatible. Update uw installatie.",
       "serverNotAvailable": "Server onbereikbaar. Controleer het adres.",
       "specify": "Adres handmatig invoeren",
       "title": "Titel",
@@ -75,7 +75,7 @@
       "hint": "Dit duurt meestal enkele seconden.",
       "inProgress": "Zoeken …",
       "notAvailable": "De zoekfunctie is niet beschikbaar op dit apparaat. Gebruik de handmatige invoer.",
-      "nothingFound": "Geen evcc server gevonden.",
+      "nothingFound": "Geen {{- appName}} server gevonden.",
       "searching": "Zoeken naar verbinding ...",
       "selectHelper": "Selecteer de server waarmee u wilt verbinden.",
       "start": "Server zoeken",
@@ -103,7 +103,7 @@
       "desc": "Server voor de verwachting.",
       "loadpoint": "Laadpunt",
       "server": "Server",
-      "title": "evcc verwachting"
+      "title": "{{- appName}} verwachting"
     },
     "description": {
       "co2": "Verwachting CO₂-emissies.",
@@ -128,14 +128,14 @@
     "now": "nu",
     "setup": {
       "body": "Tik om te verbinden met een server en een datatype te kiezen.",
-      "title": "Configureer evcc"
+      "title": "Configureer {{- appName}}"
     },
     "type": {
       "feedin": "Netstroom prijs voor injectie",
       "price": "Netstroom prijs voor import"
     },
     "unreachable": {
-      "body": "Kan de evcc instantie niet laden.",
+      "body": "Kan de {{- appName}} instantie niet laden.",
       "title": "Server onbereikbaar"
     }
   }

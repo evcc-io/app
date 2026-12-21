@@ -4159,169 +4159,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the evcc instance."
+            "value": "Could not load the {{- appName}} instance."
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije moguće učitati evcc instancu."
+            "value": "Nije moguće učitati {{- appName}} instancu."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instanci evcc se nepodařilo načíst."
+            "value": "Instanci {{- appName}} se nepodařilo načíst."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke indlæse evcc-instansen."
+            "value": "Kunne ikke indlæse {{- appName}}-instansen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc-Instanz konnte nicht geladen werden."
+            "value": "{{- appName}}-Instanz konnte nicht geladen werden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Δεν ήταν δυνατή η φόρτωση της εγκατάστασης evcc."
+            "value": "Δεν ήταν δυνατή η φόρτωση της εγκατάστασης {{- appName}}."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the evcc instance."
+            "value": "Could not load the {{- appName}} instance."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc serveri laadimine ei õnnestunud."
+            "value": "{{- appName}} serveri laadimine ei õnnestunud."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc-palvelua ei voitu ladata."
+            "value": "{{- appName}}-palvelua ei voitu ladata."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger l’instance d’evcc."
+            "value": "Impossible de charger l’instance d’{{- appName}}."
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije moguće učitati evcc instancu."
+            "value": "Nije moguće učitati {{- appName}} instancu."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az evcc példány nem tölthető be."
+            "value": "Az {{- appName}} példány nem tölthető be."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare l'istanza evcc."
+            "value": "Impossibile caricare l'istanza {{- appName}}."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "evccインスタンスを読み込めませんでした。"
+            "value": "{{- appName}}インスタンスを読み込めませんでした。"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Et war net méiglech, d'evcc-Instanz ze lueden."
+            "value": "Et war net méiglech, d'{{- appName}}-Instanz ze lueden."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko įkelti evcc."
+            "value": "Nepavyko įkelti {{- appName}}."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neizdevās ielādēt evcc instanci."
+            "value": "Neizdevās ielādēt {{- appName}} instanci."
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load the evcc instance."
+            "value": "Could not load the {{- appName}} instance."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan de evcc instantie niet laden."
+            "value": "Kan de {{- appName}} instantie niet laden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się wczytać instancji evcc."
+            "value": "Nie udało się wczytać instancji {{- appName}}."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível encontrar a instância evcc."
+            "value": "Não foi possível encontrar a instância {{- appName}}."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nemohol načítať evcc inštanciu."
+            "value": "Nemohol načítať {{- appName}} inštanciu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instance evcc ni bilo mogoče naložiti."
+            "value": "Instance {{- appName}} ni bilo mogoče naložiti."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunde inte ladda evcc-instansen."
+            "value": "Kunde inte ladda {{- appName}}-instansen."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc நிகழ்வை ஏற்ற முடியவில்லை."
+            "value": "{{- appName}} நிகழ்வை ஏற்ற முடியவில்லை."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc örneği yüklenemedi."
+            "value": "{{- appName}} örneği yüklenemedi."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не вдалося завантажити екземпляр evcc."
+            "value": "Не вдалося завантажити екземпляр {{- appName}}."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法加载 evcc 实例。"
+            "value": "无法加载 {{- appName}} 实例。"
           }
         }
       }
@@ -4332,169 +4332,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up evcc"
+            "value": "Set up {{- appName}}"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Postavi evcc"
+            "value": "Postavi {{- appName}}"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastavit evcc"
+            "value": "Nastavit {{- appName}}"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opsæt evcc"
+            "value": "Opsæt {{- appName}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc einrichten"
+            "value": "{{- appName}} einrichten"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ρύθμιση evcc"
+            "value": "Ρύθμιση {{- appName}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up evcc"
+            "value": "Set up {{- appName}}"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seadista evcc-ühendus"
+            "value": "Seadista {{- appName}}-ühendus"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Määritä evcc"
+            "value": "Määritä {{- appName}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuration evcc"
+            "value": "Configuration {{- appName}}"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Postavi evcc"
+            "value": "Postavi {{- appName}}"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc beállítása"
+            "value": "{{- appName}} beállítása"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configura evcc"
+            "value": "Configura {{- appName}}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "evccを設定"
+            "value": "{{- appName}}を設定"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc astellen"
+            "value": "{{- appName}} astellen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nustatyti evcc"
+            "value": "Nustatyti {{- appName}}"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iestatīt evcc"
+            "value": "Iestatīt {{- appName}}"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set up evcc"
+            "value": "Set up {{- appName}}"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configureer evcc"
+            "value": "Configureer {{- appName}}"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skonfiguruj evcc"
+            "value": "Skonfiguruj {{- appName}}"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup evcc"
+            "value": "Setup {{- appName}}"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastaviť evcc"
+            "value": "Nastaviť {{- appName}}"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nastavite evcc"
+            "value": "Nastavite {{- appName}}"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfigurera evcc"
+            "value": "Konfigurera {{- appName}}"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc ஐ அமைக்கவும்"
+            "value": "{{- appName}} ஐ அமைக்கவும்"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc'yi kur"
+            "value": "{{- appName}}'yi kur"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Налаштувати evcc"
+            "value": "Налаштувати {{- appName}}"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设置 evcc"
+            "value": "设置 {{- appName}}"
           }
         }
       }
@@ -4678,169 +4678,169 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Forecast"
+            "value": "{{- appName}} Forecast"
           }
         },
         "bs": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc prognoza"
+            "value": "{{- appName}} prognoza"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc předpověď"
+            "value": "{{- appName}} předpověď"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc-prognose"
+            "value": "{{- appName}}-prognose"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Vorhersage"
+            "value": "{{- appName}} Vorhersage"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Πρόγνωση evcc"
+            "value": "Πρόγνωση {{- appName}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Forecast"
+            "value": "{{- appName}} Forecast"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc ennustus"
+            "value": "{{- appName}} ennustus"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc-ennuste"
+            "value": "{{- appName}}-ennuste"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prévisions evcc"
+            "value": "Prévisions {{- appName}}"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc prognoza"
+            "value": "{{- appName}} prognoza"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc előrejelzés"
+            "value": "{{- appName}} előrejelzés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previsioni evcc"
+            "value": "Previsioni {{- appName}}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc予測"
+            "value": "{{- appName}}予測"
           }
         },
         "lb": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Viraussoen"
+            "value": "{{- appName}} Viraussoen"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Prognozė"
+            "value": "{{- appName}} Prognozė"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Prognoze"
+            "value": "{{- appName}} Prognoze"
           }
         },
         "nb-NO": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Forecast"
+            "value": "{{- appName}} Forecast"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc verwachting"
+            "value": "{{- appName}} verwachting"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prognoza evcc"
+            "value": "Prognoza {{- appName}}"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previsões do evcc"
+            "value": "Previsões do {{- appName}}"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "predpoveď evcc"
+            "value": "predpoveď {{- appName}}"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Napoved evcc"
+            "value": "Napoved {{- appName}}"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc-prognos"
+            "value": "{{- appName}}-prognos"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc முன்னறிவிப்பு"
+            "value": "{{- appName}} முன்னறிவிப்பு"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc Tahmini"
+            "value": "{{- appName}} Tahmini"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прогноз evcc"
+            "value": "Прогноз {{- appName}}"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "evcc 预测"
+            "value": "{{- appName}} 预测"
           }
         }
       }

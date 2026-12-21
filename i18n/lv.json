@@ -17,8 +17,8 @@
       "title": "Pārāk daudz mēģinājumu"
     },
     "remoteOffline": {
-      "hint": "Jūsu evcc eksemplārs nav savienots.",
-      "title": "evcc ir bezsaistē"
+      "hint": "Jūsu {{- appName}} eksemplārs nav savienots.",
+      "title": "{{- appName}} ir bezsaistē"
     },
     "retry": "Mēģiniet vēlreiz",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Serveris neatbild"
     },
     "unreachable": {
-      "hint": "Pārbaudiet savu tīklu un to, vai jūsu evcc eksemplārs darbojas.",
+      "hint": "Pārbaudiet savu tīklu un to, vai jūsu {{- appName}} eksemplārs darbojas.",
       "title": "Nevar sasniegt serveri"
     },
     "websocket": {
@@ -43,13 +43,13 @@
     "editServer": "Rediģēt serveri",
     "manually": {
       "authenticationRequired": "Nepieciešama autentifikācija",
-      "checkAdress": "Serveris nešķiet esam evcc instance. Lūdzu pārbaudiet adresi.",
+      "checkAdress": "Serveris nešķiet esam {{- appName}} instance. Lūdzu pārbaudiet adresi.",
       "checkAndSave": "Pārbaudīt un saglabāt",
       "loginRequired": "Serverim nepieciešama pieteikšanās.",
       "missingOrWrongAuthentication": "Trūkstoša vai nepareiza autentifikācija",
       "password": "Parole",
       "qrcode": {
-        "invalid": "Nederīgs evcc QR kods.",
+        "invalid": "Nederīgs {{- appName}} QR kods.",
         "permissionDenied": "Kameras piekļuve liegta. Iespējojiet to iestatījumos QR kodu skenēšanai.",
         "recognized": "QR kods atpazīts!",
         "scan": "Skenēt QR kodu",
@@ -58,7 +58,7 @@
         "scanning": "atpazīst..."
       },
       "serverExistsAlready": "Šis serveris jau pastāv.",
-      "serverIncompatible": "evcc instance vēl nav saderīga ar lietotni. Atjauniniet instalāciju.",
+      "serverIncompatible": "{{- appName}} instance vēl nav saderīga ar lietotni. Atjauniniet instalāciju.",
       "serverNotAvailable": "Serveris nav pieejams. Lūdzu pārbaudiet adresi.",
       "specify": "Ievadiet adresi manuāli",
       "title": "Nosaukums",
@@ -103,7 +103,7 @@
       "desc": "Prognozes serveris.",
       "loadpoint": "Slodzes punkts",
       "server": "Serveris",
-      "title": "evcc Prognoze"
+      "title": "{{- appName}} Prognoze"
     },
     "description": {
       "co2": "Prognozēt CO₂ emisijas.",
@@ -128,14 +128,14 @@
     "now": "tagad",
     "setup": {
       "body": "Pieskarieties, lai izveidotu savienojumu ar serveri un izvēlētos datu tipu.",
-      "title": "Iestatīt evcc"
+      "title": "Iestatīt {{- appName}}"
     },
     "type": {
       "feedin": "Tīkla pārdošanas cena",
       "price": "Tīkla iepirkuma cena"
     },
     "unreachable": {
-      "body": "Neizdevās ielādēt evcc instanci.",
+      "body": "Neizdevās ielādēt {{- appName}} instanci.",
       "title": "Serveris nav pieejams"
     }
   }

@@ -17,8 +17,8 @@
       "title": "Previše pokušaja"
     },
     "remoteOffline": {
-      "hint": "Vaša evcc instanca nije povezana.",
-      "title": "evcc nije na mreži"
+      "hint": "Vaša {{- appName}} instanca nije povezana.",
+      "title": "{{- appName}} nije na mreži"
     },
     "retry": "Pokušaj ponovno",
     "timeout": {
@@ -26,7 +26,7 @@
       "title": "Poslužitelj ne odgovara"
     },
     "unreachable": {
-      "hint": "Provjerite mrežu i radi li vaša evcc instanca.",
+      "hint": "Provjerite mrežu i radi li vaša {{- appName}} instanca.",
       "title": "Poslužitelj nije dostupan"
     },
     "websocket": {
@@ -35,7 +35,7 @@
     }
   },
   "main": {
-    "description": "Pretraživanje mreže u potrazi za evcc instalacijom.",
+    "description": "Pretraživanje mreže u potrazi za {{- appName}} instalacijom.",
     "title": "Postavi poslužitelj"
   },
   "servers": {
@@ -43,13 +43,13 @@
     "editServer": "Uredi poslužitelj",
     "manually": {
       "authenticationRequired": "Potrebna je prijava",
-      "checkAdress": "Na poslužitelju nije pronađen evcc. Provjerite adresu.",
+      "checkAdress": "Na poslužitelju nije pronađen {{- appName}}. Provjerite adresu.",
       "checkAndSave": "Provjeri i spremi",
       "loginRequired": "Poslužitelj zahtijeva prijavu.",
       "missingOrWrongAuthentication": "Nepostojeća ili netočna prijava",
       "password": "Lozinka",
       "qrcode": {
-        "invalid": "Nije valjani evcc QR kod.",
+        "invalid": "Nije valjani {{- appName}} QR kod.",
         "permissionDenied": "Pristup kameri je odbijen. Omogućite ga u postavkama za skeniranje QR kodova.",
         "recognized": "QR kod je prepoznat!",
         "scan": "Skeniraj QR kod",
@@ -58,7 +58,7 @@
         "scanning": "prepoznavanje..."
       },
       "serverExistsAlready": "Ovaj poslužitelj već postoji.",
-      "serverIncompatible": "Ova evcc instanca ne podržava aplikaciju. Ažurirajte svoju evcc instalaciju.",
+      "serverIncompatible": "Ova {{- appName}} instanca ne podržava aplikaciju. Ažurirajte svoju {{- appName}} instalaciju.",
       "serverNotAvailable": "Poslužitelj nije dostupan. Provjerite adresu.",
       "specify": "Ručno unesite adresu",
       "title": "Naziv",
@@ -75,7 +75,7 @@
       "hint": "Ovo obično traje nekoliko sekundi.",
       "inProgress": "Pretraživanje …",
       "notAvailable": "Pretraživanje nije moguće na ovom uređaju. Upotrijebite ručni unos.",
-      "nothingFound": "Evcc poslužitelj nije pronađen.",
+      "nothingFound": "{{- appName}} poslužitelj nije pronađen.",
       "searching": "Traženje točke za povezivanje...",
       "selectHelper": "Odaberite onaj na koji se želite povezati.",
       "start": "Pokreni traženje",
@@ -103,7 +103,7 @@
       "desc": "Poslužitelj za prognozu.",
       "loadpoint": "Mjesto punjenja",
       "server": "Poslužitelj",
-      "title": "evcc prognoza"
+      "title": "{{- appName}} prognoza"
     },
     "description": {
       "co2": "Prognoza emisija CO₂.",
@@ -127,14 +127,14 @@
     "now": "sada",
     "setup": {
       "body": "Dodirnite za povezivanje poslužitelja i odabir vrste podataka.",
-      "title": "Postavi evcc"
+      "title": "Postavi {{- appName}}"
     },
     "type": {
       "feedin": "Cijena izvoza u mrežu",
       "price": "Cijena uvoza iz mreže"
     },
     "unreachable": {
-      "body": "Nije moguće učitati evcc instancu.",
+      "body": "Nije moguće učitati {{- appName}} instancu.",
       "title": "Poslužitelj nije dostupan"
     }
   }
