@@ -215,11 +215,16 @@ jobs:
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Install Android CMake
+      - name: Setup Android SDK
         # Install before parallel Gradle tasks try to provision the same SDK package
-        run: |
-          sdkmanager "cmake;3.22.1"
-          "$ANDROID_HOME/cmake/3.22.1/bin/cmake" --version
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        with:
+          packages: "cmake;3.22.1"
+
+      - name: Verify Android CMake
+        run: '"$ANDROID_HOME/cmake/3.22.1/bin/cmake" --version'
 
       - name: Build
         # emulator only needs x86_64; skip the other three ABIs' native builds
