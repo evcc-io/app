@@ -1,20 +1,14 @@
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Pressable, StyleProp, ViewStyle } from "react-native";
-import IconDescription from "@material-symbols/svg-400/rounded/description.svg";
+import { Alert, Pressable } from "react-native";
+import AppText from "components/AppText";
 import SharedFileMarker from "components/SharedFileMarker";
-import { useThemeColors } from "utils/theme";
 import { log } from "utils/log";
 import type { SharedFile } from "utils/shareFile";
 import { shareLogs } from "utils/shareLogs";
 
-export default function ShareLogsButton({
-  style,
-}: {
-  style?: StyleProp<ViewStyle>;
-}) {
+export default function ShareLogsButton() {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   const sharing = useRef(false);
   const [exportedLogs, setExportedLogs] = useState<SharedFile>();
 
@@ -35,20 +29,22 @@ export default function ShareLogsButton({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t("logs.share")}
+        accessibilityHint={t("logs.share")}
         onPress={onPress}
         testID="shareLogs"
-        style={[
-          {
-            width: 44,
-            height: 44,
-            alignItems: "center",
-            justifyContent: "center",
-          },
-          style,
-        ]}
+        style={{
+          minHeight: 48,
+          justifyContent: "center",
+          paddingHorizontal: 8,
+        }}
       >
-        <IconDescription width={24} height={24} fill={colors.textHint} />
+        <AppText
+          color="hint"
+          variant="c1"
+          style={{ textDecorationLine: "underline" }}
+        >
+          {t("logs.diagnostics")}
+        </AppText>
       </Pressable>
       <SharedFileMarker file={exportedLogs} />
     </>

@@ -35,6 +35,7 @@
     }
   },
   "logs": {
+    "diagnostics": "Diagnose",
     "share": "App-Logs teilen",
     "shareFailed": "App-Logs konnten nicht geteilt werden"
   },

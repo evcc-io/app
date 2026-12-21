@@ -39,6 +39,7 @@
     }
   },
   "logs": {
+    "diagnostics": "Diagnostics",
     "share": "Share app logs",
     "shareFailed": "Could not share app logs"
   },

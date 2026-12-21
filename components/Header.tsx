@@ -2,7 +2,6 @@ import { View, Pressable } from "react-native";
 import IconClose from "@material-symbols/svg-400/rounded/close.svg";
 import IconBack from "@material-symbols/svg-400/rounded/arrow_back_ios_new.svg";
 import AppText from "components/AppText";
-import ShareLogsButton from "components/ShareLogsButton";
 import { useAppColorScheme, useThemeColors } from "utils/theme";
 
 // round dismiss bubble, like native iOS sheets
@@ -50,7 +49,6 @@ interface HeaderProps {
   doneTestID?: string;
   showBack?: boolean;
   onBack?: () => void;
-  showLogButton?: boolean;
 }
 
 export default function Header({
@@ -60,9 +58,7 @@ export default function Header({
   doneTestID,
   showBack,
   onBack,
-  showLogButton,
 }: HeaderProps) {
-  const titleInset = showBack && showLogButton ? 112 : 64;
   return (
     <View
       style={{
@@ -77,8 +73,8 @@ export default function Header({
         pointerEvents="none"
         style={{
           position: "absolute",
-          left: titleInset,
-          right: titleInset,
+          left: 64,
+          right: 64,
           alignItems: "center",
         }}
       >
@@ -86,7 +82,7 @@ export default function Header({
           {title}
         </AppText>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View>
         {showBack ? (
           <Pressable
             onPress={onBack}
@@ -95,9 +91,6 @@ export default function Header({
             <BackIcon />
           </Pressable>
         ) : null}
-        {showLogButton && (
-          <ShareLogsButton style={{ marginLeft: showBack ? 0 : 10 }} />
-        )}
       </View>
       <View>
         {showDone ? (

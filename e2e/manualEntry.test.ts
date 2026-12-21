@@ -1,30 +1,10 @@
 import "detox";
 import { expect } from "detox";
-import { expectSharedFile, tapAfterWaitFor, waitForWebview } from "./helper";
+import { waitForWebview } from "./helper";
 
 describe("Manual entry", () => {
   beforeEach(async () => {
     await device.launchApp({ resetAppState: true });
-  });
-
-  it("shows the log button during onboarding but not manual entry", async () => {
-    const logButton = by.id("shareLogs");
-    await waitFor(element(logButton)).toBeVisible().withTimeout(10000);
-
-    await tapAfterWaitFor(element(by.id("manualEntry")));
-    await waitFor(element(by.id("addServerScreen")))
-      .toBeVisible()
-      .withTimeout(10000);
-    await expect(
-      element(logButton.withAncestor(by.id("addServerScreen"))),
-    ).not.toExist();
-  });
-
-  it("exports the startup log from onboarding", async () => {
-    await expectSharedFile(() => tapAfterWaitFor(element(by.id("shareLogs"))), {
-      name: "evcc-app-logs.txt",
-      text: /^\S+Z App started\n[\s\S]*$/,
-    });
   });
 
   it("url only", async () => {

@@ -13,11 +13,6 @@ describe("server discovery (mdns)", () => {
     await waitFor(element(by.id("searchConnect")))
       .toExist()
       .withTimeout(10000);
-    await waitFor(
-      element(by.id("shareLogs").withAncestor(by.id("searchServerScreen"))),
-    )
-      .toBeVisible()
-      .withTimeout(10000);
     await element(by.id("searchConnect")).tap();
 
     await waitForWebview();

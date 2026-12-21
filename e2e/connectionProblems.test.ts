@@ -3,7 +3,12 @@ import http from "http";
 import net from "net";
 import { expect } from "detox";
 import { expect as jestExpect } from "@jest/globals";
-import { launchWithDeepLink, tapAfterWaitFor, waitForWebview } from "./helper";
+import {
+  expectSharedFile,
+  launchWithDeepLink,
+  tapAfterWaitFor,
+  waitForWebview,
+} from "./helper";
 
 // Stands in for evcc.cloud: proxies to the local evcc, or fails the way the
 // cloud proxy and the evcc tunnel do.
@@ -130,17 +135,26 @@ describe("Connection problems", () => {
     await expectRecovery("remoteOffline");
   });
 
-  it("shows the log button on the loading and change server screens", async () => {
+  it("exports diagnostics from the version footer when offline", async () => {
     setMode("remoteOffline");
     await device.launchApp({ newInstance: true });
 
     const logButton = by.id("shareLogs");
-    await waitFor(element(logButton)).toBeVisible().withTimeout(10000);
+    const changeServer = element(by.id("changeServerOffline"));
+    await waitFor(changeServer).toBeVisible().withTimeout(10000);
+    await expect(element(logButton)).not.toExist();
 
-    await tapAfterWaitFor(element(by.id("changeServerOffline")));
-    await waitFor(element(logButton.withAncestor(by.id("switchServerScreen"))))
-      .toBeVisible()
-      .withTimeout(10000);
+    await tapAfterWaitFor(changeServer);
+    await expectSharedFile(
+      () =>
+        tapAfterWaitFor(
+          element(logButton.withAncestor(by.id("switchServerFooter"))),
+        ),
+      {
+        name: "evcc-app-logs.txt",
+        text: /^\S+Z App started\n[\s\S]*$/,
+      },
+    );
   });
 
   it("login failed: no automatic retries", async () => {

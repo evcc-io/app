@@ -14,7 +14,6 @@ import * as WebBrowser from "expo-web-browser";
 import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
-import ShareLogsButton from "components/ShareLogsButton";
 import SharedFileMarker from "components/SharedFileMarker";
 import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
 import { useThemeColors } from "utils/theme";
@@ -521,15 +520,6 @@ export default function MainScreen({
               {t("servers.changeServer")}
             </TextLink>
           </View>
-          {!overlayHidden && (
-            <ShareLogsButton
-              style={{
-                position: "absolute",
-                top: insets.top + 16,
-                left: insets.left + 10,
-              }}
-            />
-          )}
         </Animated.View>
       </View>
     ),

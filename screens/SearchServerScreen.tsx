@@ -18,7 +18,6 @@ import ServerCard from "components/ServerCard";
 import ServerEntry from "components/ServerEntry";
 import SearchPulse from "components/SearchPulse";
 import StatusCircle from "components/StatusCircle";
-import ShareLogsButton from "components/ShareLogsButton";
 import { useThemeColors } from "utils/theme";
 import { testingEnvironment } from "helper/launchArguments";
 import { log } from "utils/log";
@@ -179,9 +178,6 @@ export default function SearchServerScreen({
       }}
     >
       <SafeAreaView testID="searchServerScreen" style={{ flex: 1 }}>
-        <ShareLogsButton
-          style={{ alignSelf: "flex-start", marginTop: 16, marginLeft: 10 }}
-        />
         <ScrollView
           style={{ marginHorizontal: 24 }}
           contentContainerStyle={{
