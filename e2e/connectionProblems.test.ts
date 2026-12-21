@@ -145,6 +145,7 @@ describe("Connection problems", () => {
     await expect(element(logButton)).not.toExist();
 
     await tapAfterWaitFor(changeServer);
+    const platform = device.getPlatform();
     await expectSharedFile(
       () =>
         tapAfterWaitFor(
@@ -152,7 +153,9 @@ describe("Connection problems", () => {
         ),
       {
         name: "evcc-app-logs.txt",
-        text: /^\S+Z App started\n[\s\S]*$/,
+        text: new RegExp(
+          `^App: evcc\nApp ID: io\\.evcc\\.${platform}\n\n\\S+Z App started\n[\\s\\S]*$`,
+        ),
       },
     );
   });
