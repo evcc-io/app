@@ -154,7 +154,15 @@ describe("Connection problems", () => {
       {
         name: "evcc-app-logs.txt",
         text: new RegExp(
-          `^App: evcc\nApp ID: io\\.evcc\\.${platform}\n\n\\S+Z App started\n[\\s\\S]*$`,
+          [
+            `^App ID: io\\.evcc\\.${platform}`,
+            "App version: \\d+\\.\\d+\\.\\d+[^\\n]*",
+            `OS: ${platform} \\d+[^\\n]*`,
+            "Device: (?:phone|tablet)[^\\n]*",
+            `Screen: [\\d.]+ x [\\d.]+ ${platform === "ios" ? "pt" : "dp"} \\([\\d.]+x\\)`,
+            "",
+            "\\S+Z App started\n[\\s\\S]*$",
+          ].join("\n"),
         ),
       },
     );

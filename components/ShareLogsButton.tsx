@@ -38,11 +38,7 @@ export default function ShareLogsButton() {
           paddingHorizontal: 8,
         }}
       >
-        <AppText
-          color="hint"
-          variant="c1"
-          style={{ textDecorationLine: "underline" }}
-        >
+        <AppText color="hint" variant="c1">
           {t("logs.diagnostics")}
         </AppText>
       </Pressable>
