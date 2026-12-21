@@ -79,6 +79,9 @@ export default function SwitchServerScreen({
               {APP_VERSION}
             </AppText>
           </TouchableOpacity>
+          <AppText color="hint" variant="c1" aria-hidden>
+            ·
+          </AppText>
           <ShareLogsButton />
         </View>
       </SafeAreaView>
