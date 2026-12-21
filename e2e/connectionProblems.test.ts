@@ -139,33 +139,31 @@ describe("Connection problems", () => {
     setMode("remoteOffline");
     await device.launchApp({ newInstance: true });
 
-    const logButton = by.id("shareLogs");
+    const logButton = element(by.id("shareLogs"));
     const changeServer = element(by.id("changeServerOffline"));
     await waitFor(changeServer).toBeVisible().withTimeout(10000);
-    await expect(element(logButton)).not.toExist();
+    await expect(logButton).not.toExist();
 
     await tapAfterWaitFor(changeServer);
+    await waitFor(element(by.id("switchServerScreen")))
+      .toBeVisible()
+      .withTimeout(10000);
+
     const platform = device.getPlatform();
-    await expectSharedFile(
-      () =>
-        tapAfterWaitFor(
-          element(logButton.withAncestor(by.id("switchServerFooter"))),
-        ),
-      {
-        name: "evcc-app-logs.txt",
-        text: new RegExp(
-          [
-            `^App ID: io\\.evcc\\.${platform}`,
-            "App version: \\d+\\.\\d+\\.\\d+[^\\n]*",
-            `OS: ${platform} \\d+[^\\n]*`,
-            "Device: (?:phone|tablet)[^\\n]*",
-            `Screen: [\\d.]+ x [\\d.]+ ${platform === "ios" ? "pt" : "dp"} \\([\\d.]+x\\)`,
-            "",
-            "\\S+Z App started\n[\\s\\S]*$",
-          ].join("\n"),
-        ),
-      },
-    );
+    await expectSharedFile(() => tapAfterWaitFor(logButton), {
+      name: "evcc-app-logs.txt",
+      text: new RegExp(
+        [
+          `^App ID: io\\.evcc\\.${platform}`,
+          "App version: \\d+\\.\\d+\\.\\d+[^\\n]*",
+          `OS: ${platform} \\d+[^\\n]*`,
+          "Device: (?:phone|tablet)[^\\n]*",
+          `Screen: [\\d.]+ x [\\d.]+ ${platform === "ios" ? "pt" : "dp"} \\([\\d.]+x\\)`,
+          "",
+          "\\S+Z App started\n[\\s\\S]*$",
+        ].join("\n"),
+      ),
+    });
   });
 
   it("login failed: no automatic retries", async () => {
