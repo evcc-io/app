@@ -1,0 +1,28 @@
+name: Create Documentation Issue
+permissions: {}
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  create-docs-issue:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.base.repo.full_name == github.event.pull_request.head.repo.full_name &&
+      contains(github.event.pull_request.labels.*.name, 'needs documentation')
+    steps:
+      - name: Create Docs Issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          github-token: ${{ secrets.DOCS_ISSUE_TOKEN }}
+          script: |
+            const { title, html_url } = context.payload.pull_request;
+            await github.rest.issues.create({
+              owner: 'evcc-io',
+              repo: 'docs',
+              title: `Document: ${title}`,
+              body: `We need to document the new feature introduced in this PR: ${html_url}`
+            });
