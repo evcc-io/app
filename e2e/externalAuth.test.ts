@@ -1,5 +1,11 @@
 import "detox";
-import { byWebDataTestId, tapWebAfterWaitFor, waitForWebview } from "./helper";
+import {
+  byWebDataTestId,
+  launchWithDeepLink,
+  tapAfterWaitFor,
+  tapWebAfterWaitFor,
+  waitForWebview,
+} from "./helper";
 
 /**
  * localhost:7090 is a Caddy stand-in for an auth proxy (oauth2-proxy,
@@ -9,13 +15,12 @@ import { byWebDataTestId, tapWebAfterWaitFor, waitForWebview } from "./helper";
  */
 describe("External auth", () => {
   it("logs in through the proxy inside the webview", async () => {
-    await device.launchApp({
-      url: "evcc://server?url=http://localhost:7090&title=Proxy",
-      resetAppState: true,
-    });
+    await launchWithDeepLink(
+      "evcc://server?url=http://localhost:7090&title=Proxy",
+    );
 
-    await element(by.id("serverFormExternalAuth")).tap();
-    await element(by.id("serverFormCheckAndSave")).tap();
+    await tapAfterWaitFor(element(by.id("serverFormExternalAuth")));
+    await tapAfterWaitFor(element(by.id("serverFormCheckAndSave")));
 
     // login page from the other origin rendered in the webview, not the browser
     await tapWebAfterWaitFor(byWebDataTestId("fakeLogin"));
