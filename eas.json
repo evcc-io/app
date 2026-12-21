@@ -16,10 +16,21 @@
       }
     },
     "production": {
+      "node": "26.13.0",
       "autoIncrement": false
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6478510176"
+      }
+    },
+    "beta": {
+      "extends": "production",
+      "android": {
+        "track": "alpha"
+      }
+    }
   }
 }

@@ -44,16 +44,27 @@ enum SharedStore {
     return all.first
   }
 
-  /// Resolve the server selected in the widget config, falling back to the active one.
+  /// Resolve the server selected in the widget config. Only a widget without a
+  /// selection follows the active one; a removed server is not replaced.
   static func server(id: String?) -> StoredServer? {
     guard let id, !id.isEmpty else { return defaultServer() }
-    return servers().first(where: { $0.id == id }) ?? defaultServer()
+    return servers().first(where: { $0.id == id })
   }
 
   /// Timestamp of the last mode change made from the widget, so the loadpoint
   /// provider can schedule quick follow-up reloads (vehicles react slowly).
   static func markModeChanged() {
     defaults?.set(Date().timeIntervalSince1970, forKey: "lastModeChange")
+  }
+
+  /// Last successful loadpoint fetch, shown (marked stale) when a fetch fails.
+  static func cacheLoadpoint(_ lp: Loadpoint, serverId: String, index: Int) {
+    defaults?.set(try? JSONEncoder().encode(lp), forKey: "loadpoint.\(serverId).\(index)")
+  }
+
+  static func cachedLoadpoint(serverId: String, index: Int) -> Loadpoint? {
+    guard let data = defaults?.data(forKey: "loadpoint.\(serverId).\(index)") else { return nil }
+    return try? JSONDecoder().decode(Loadpoint.self, from: data)
   }
 
   static func secondsSinceModeChange() -> TimeInterval? {

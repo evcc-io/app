@@ -3,6 +3,41 @@
     "description": "Let's connect to your server.",
     "title": "Welcome"
   },
+  "connection": {
+    "retry": "Try again",
+    "offline": {
+      "title": "No network",
+      "hint": "Your device is offline. Connect to WiFi or mobile data."
+    },
+    "unreachable": {
+      "title": "Server not reachable",
+      "hint": "Check your network and that your {{- appName}} instance is running."
+    },
+    "timeout": {
+      "title": "Server not responding",
+      "hint": "No response from the server."
+    },
+    "auth": {
+      "title": "Login failed",
+      "hint": "Wrong username or password. Update the credentials via Change Server."
+    },
+    "rateLimited": {
+      "title": "Too many attempts",
+      "hint": "The server is temporarily blocking requests."
+    },
+    "remoteOffline": {
+      "title": "{{- appName}} is offline",
+      "hint": "Your {{- appName}} instance is not connected."
+    },
+    "websocket": {
+      "title": "WebSocket connection failed",
+      "hint": "The page loads, but the WebSocket doesn't connect. Check your reverse proxy settings."
+    },
+    "httpError": {
+      "title": "Server error (HTTP {{status}})",
+      "hint": "The server responded unexpectedly."
+    }
+  },
   "servers": {
     "changeServer": "Change Server",
     "switchServer": {
@@ -11,13 +46,14 @@
     },
     "manually": {
       "authenticationRequired": "Authentication required",
-      "checkAdress": "The server does not appear to be an evcc instance. Please check the address.",
+      "checkAdress": "The server does not appear to be an {{- appName}} instance. Please check the address.",
       "checkAndSave": "Check and save",
       "externalAuth": "Login via reverse proxy",
       "externalAuthHint": "For SSO/OAuth proxies (e.g. Authentik, Authelia, oauth2-proxy). The login page opens inside the app. Google sign-in does not work in embedded browsers.",
+      "loginRequired": "Server requires login.",
       "missingOrWrongAuthentication": "Missing or incorrect authentication",
       "password": "Password",
-      "serverIncompatible": "The evcc instance is not yet app-compatible. Update your installation.",
+      "serverIncompatible": "The {{- appName}} instance is not yet app-compatible. Update your installation.",
       "serverNotAvailable": "Server not available. Please check the address.",
       "specify": "Enter address manually",
       "user": "User",
@@ -26,7 +62,7 @@
         "scanOnboarding": "Set up via QR code",
         "scanPrefill": "Fill in via QR code",
         "recognized": "QR code detected!",
-        "invalid": "Not a valid evcc QR code.",
+        "invalid": "Not a valid {{- appName}} QR code.",
         "permissionDenied": "Camera access denied. Enable it in settings to scan QR codes.",
         "scanning": "detecting..."
       },
@@ -65,14 +101,14 @@
     },
     "unreachable": {
       "title": "Server unreachable",
-      "body": "Could not load the evcc instance."
+      "body": "Could not load the {{- appName}} instance."
     },
     "setup": {
-      "title": "Set up evcc",
+      "title": "Set up {{- appName}}",
       "body": "Tap to connect a server and pick a data type."
     },
     "config": {
-      "title": "evcc Forecast",
+      "title": "{{- appName}} Forecast",
       "desc": "Server for the forecast.",
       "server": "Server",
       "loadpoint": "Loadpoint"

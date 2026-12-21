@@ -1,10 +1,11 @@
-package io.evcc.android.widget
+package __ANDROID_PACKAGE__.widget
 
 import android.util.Base64
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
 
 sealed interface FetchOutcome {
     data class Success(val json: String) : FetchOutcome
@@ -22,7 +23,28 @@ object ApiClient {
 
     private fun base(server: StoredServer): String = server.url.trimEnd('/')
 
-    private fun authorize(conn: HttpURLConnection, server: StoredServer) {
+    // evcc blocks remote logins after 10 failures per minute: after a 401/429,
+    // pause requests to that server for a minute instead of adding to it
+    private val backoffUntil = ConcurrentHashMap<String, Long>()
+
+    private fun backoffKey(server: StoredServer) = "${base(server)}|${server.username}"
+
+    private fun backedOff(server: StoredServer) =
+        System.currentTimeMillis() < (backoffUntil[backoffKey(server)] ?: 0L)
+
+    private fun status(conn: HttpURLConnection, server: StoredServer): Int {
+        val code = conn.responseCode
+        if (code == 401 || code == 429) {
+            backoffUntil[backoffKey(server)] = System.currentTimeMillis() + 60_000
+        }
+        return code
+    }
+
+    // Same UA suffix as the app's WebView (utils/constants.ts)
+    private val USER_AGENT = "evcc/${__ANDROID_PACKAGE__.BuildConfig.VERSION_NAME}"
+
+    private fun applyHeaders(conn: HttpURLConnection, server: StoredServer) {
+        conn.setRequestProperty("User-Agent", USER_AGENT)
         if (server.authRequired && !server.username.isNullOrEmpty() && server.password != null) {
             val token = Base64.encodeToString(
                 "${server.username}:${server.password}".toByteArray(),
@@ -34,16 +56,17 @@ object ApiClient {
 
     /** GET /api/state?jq=<jq>. Returns the raw response body on success. */
     fun fetch(server: StoredServer, jq: String): FetchOutcome {
+        if (backedOff(server)) return FetchOutcome.Failure
         val url = "${base(server)}/api/state?jq=" + URLEncoder.encode(jq, "UTF-8")
         return runCatching {
             val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 requestMethod = "GET"
-                authorize(this, server)
+                applyHeaders(this, server)
             }
             try {
-                if (conn.responseCode !in 200..299) return FetchOutcome.Failure
+                if (status(conn, server) !in 200..299) return FetchOutcome.Failure
                 val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
                 if (body.isEmpty() || body == "null" || body == "[]" || body == "{}") {
                     FetchOutcome.NoData
@@ -70,16 +93,17 @@ object ApiClient {
 
     /** POST to an API path, e.g. "/api/loadpoints/1/mode/pv". Returns success. */
     fun post(server: StoredServer, path: String): Boolean {
+        if (backedOff(server)) return false
         val p = if (path.startsWith("/")) path else "/$path"
         return runCatching {
             val conn = (URL(base(server) + p).openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 requestMethod = "POST"
-                authorize(this, server)
+                applyHeaders(this, server)
             }
             try {
-                conn.responseCode in 200..299
+                status(conn, server) in 200..299
             } finally {
                 conn.disconnect()
             }

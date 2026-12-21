@@ -28,11 +28,16 @@ const addDetoxDefaultConfigBlock = (config: string) => {
 const addDetoxProguardRules = (config: string) => {
   console.log("» Detox config plugin: Add proguard rules");
 
-  return config.replace(
-    `proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"`,
-    `proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
-            proguardFile "\${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"`,
+  const patched = config.replace(
+    /proguardFiles getDefaultProguardFile\("[^"]+"\), "proguard-rules.pro"/,
+    (line) => `${line}
+            proguardFile "\${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"
+            proguardFile "\${rootProject.projectDir}/../scripts/detox/proguard-rules.pro"`,
   );
+  // release builds are minified, without the rules Detox can't drive the app
+  if (patched === config)
+    throw new Error("Detox: proguardFiles line not found");
+  return patched;
 };
 
 const setGradleAndroidTestImplementation = (config: string) => {

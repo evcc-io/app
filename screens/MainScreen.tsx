@@ -7,29 +7,43 @@ import {
   Text,
   Platform,
   BackHandler,
+  AppState,
 } from "react-native";
 import * as Linking from "expo-linking";
 import * as Haptics from "expo-haptics";
+import * as WebBrowser from "expo-web-browser";
+import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
+import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
 import { useThemeColors } from "utils/theme";
 import { useAppContext } from "../components/AppContext";
 import { useTranslation } from "react-i18next";
 import { USER_AGENT } from "../utils/constants";
 import {
   ShouldStartLoadRequest,
-  WebViewErrorEvent,
   WebViewHttpErrorEvent,
   WebViewNavigation,
+  WebViewOpenWindowEvent,
 } from "react-native-webview/lib/WebViewTypes";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "types";
 import CookieManager from "@preeternal/react-native-cookie-manager";
 import { encode } from "base-64";
 import { shareFileFromUrl } from "utils/shareFile";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
+import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
+
+// env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
+const safeAreaJs = (i: EdgeInsets) => `
+  document.documentElement.style.setProperty("--safe-area-inset-top", "${i.top}px");
+  document.documentElement.style.setProperty("--safe-area-inset-bottom", "${i.bottom}px");
+  document.documentElement.style.setProperty("--safe-area-inset-left", "${i.left}px");
+  document.documentElement.style.setProperty("--safe-area-inset-right", "${i.right}px");
+  document.documentElement.classList.toggle("safe-area-side", ${i.left > 0 || i.right > 0});
+  true;`;
 
 export default function MainScreen({
   navigation,
@@ -44,9 +58,27 @@ export default function MainScreen({
   // the WebView until the evcc UI reports in; afterwards foreign links open
   // externally as usual
   const evccLoadedRef = useRef(false);
-  const loadFailedRef = useRef(false);
-  const [isConnected, setIsConnected] = useState(false);
+  const [connection, setConnection] = useState<
+    "connecting" | "login" | "online"
+  >("connecting");
+  const isConnected = connection !== "connecting";
+  // the spinner would otherwise animate behind the web UI all session
+  const [overlayHidden, setOverlayHidden] = useState(false);
+  // 0 = not mounted; the WebView only loads once the server answered a probe
   const [webViewKey, setWebViewKey] = useState(0);
+  const [problem, setProblem] = useState<ConnectionProblem>();
+  const [probing, setProbing] = useState(false);
+  const checkingRef = useRef(false);
+  const connectedRef = useRef(false);
+  const attemptRef = useRef(0);
+  const generationRef = useRef(0);
+  const checkTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const loadRef = useRef({
+    mounted: false,
+    loading: false,
+    failed: false,
+    endedAt: 0,
+  });
   const [downloadedFile, setDownloadedFile] = useState<string | null>(null);
 
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
@@ -64,16 +96,21 @@ export default function MainScreen({
     [required, username, password],
   );
 
+  // injectedJavaScript only runs on load; re-push insets on rotation
+  useEffect(() => {
+    webViewRef.current?.injectJavaScript(safeAreaJs(insets));
+  }, [insets]);
+
   // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
   // it's connected. The web UI handles the actual routing (added separately).
   useEffect(() => {
-    if (targetPath && isConnected && webViewRef.current) {
+    if (targetPath && connection === "online" && webViewRef.current) {
       webViewRef.current.postMessage(
         JSON.stringify({ type: "navigate", path: targetPath }),
       );
       clearTargetPath();
     }
-  }, [targetPath, isConnected, clearTargetPath]);
+  }, [targetPath, connection, clearTargetPath]);
 
   // Android back button navigates the web UI's history instead of leaving the app
   useEffect(() => {
@@ -91,24 +128,100 @@ export default function MainScreen({
     return () => subscription.remove();
   }, [navigation]);
 
-  // Switching servers starts disconnected; the new WebView reports back
-  useEffect(() => setIsConnected(false), [activeServer?.url]);
-  useEffect(() => {
-    evccLoadedRef.current = false;
-  }, [activeServer?.url, webViewKey]);
+  // Probes the server while disconnected and (re)loads the web UI once it
+  // answers. Reschedules itself with backoff until the web UI reports online.
+  const check = useCallback(async () => {
+    if (!activeServer?.url || checkingRef.current) return;
+    clearTimeout(checkTimerRef.current);
+    const generation = generationRef.current;
+    checkingRef.current = true;
+    setProbing(true);
+    let result = await probeServer(activeServer);
+    if (generation !== generationRef.current) return; // server switched meanwhile
+    checkingRef.current = false;
+    setProbing(false);
+    if (connectedRef.current) return;
 
-  // Reconnect if connection is lost
-  useEffect(() => {
-    let intervalId: NodeJS.Timeout | undefined;
-
-    if (!isConnected) {
-      intervalId = setInterval(() => {
-        setWebViewKey((prevKey) => prevKey + 1);
-      }, 5000);
+    const attempt = attemptRef.current++;
+    const load = loadRef.current;
+    if (result) {
+      // unmounting also stops the web UI's own reconnect attempts
+      evccLoadedRef.current = false;
+      load.mounted = false;
+      setWebViewKey(0);
+    } else if (!load.mounted) {
+      load.mounted = true;
+      load.loading = true;
+      setWebViewKey((k) => k + 1);
+    } else if (!load.loading && Date.now() - load.endedAt > 5000) {
+      // page loaded, but its websocket didn't connect
+      result = { type: "websocket" };
+      evccLoadedRef.current = false;
+      load.loading = true;
+      setWebViewKey((k) => k + 1);
     }
+    setProblem(result);
 
-    return () => clearInterval(intervalId);
-  }, [isConnected]);
+    clearTimeout(checkTimerRef.current);
+    const delay = retryDelay(result, attempt);
+    if (delay !== undefined) checkTimerRef.current = setTimeout(check, delay);
+  }, [activeServer]);
+
+  const retry = useCallback(() => {
+    attemptRef.current = 0;
+    check();
+  }, [check]);
+
+  // Switching servers starts disconnected; the WebView mounts once the server answers
+  useEffect(() => {
+    generationRef.current++;
+    checkingRef.current = false;
+    connectedRef.current = false;
+    evccLoadedRef.current = false;
+    attemptRef.current = 0;
+    loadRef.current.mounted = false;
+    setConnection("connecting");
+    setProblem(undefined);
+    setWebViewKey(0);
+    check();
+    return () => clearTimeout(checkTimerRef.current);
+  }, [check]);
+
+  const setReady = useCallback((phase: "login" | "online") => {
+    clearTimeout(checkTimerRef.current);
+    connectedRef.current = true;
+    attemptRef.current = 0;
+    setConnection(phase);
+    setProblem(undefined);
+  }, []);
+
+  const setOffline = useCallback(() => {
+    setConnection("connecting");
+    if (!connectedRef.current) return; // check loop already running
+    connectedRef.current = false;
+    // the web UI retries brief drops itself, give it a moment
+    checkTimerRef.current = setTimeout(check, 5000);
+  }, [check]);
+
+  // A new network (back online, WiFi <-> mobile) may reach the server, try
+  // right away. Only on actual changes, so a chatty listener can't hammer.
+  useEffect(() => {
+    let last = "";
+    const sub = addNetworkStateListener(({ type, isConnected }) => {
+      const state = `${type}|${isConnected}`;
+      if (state !== last && !connectedRef.current) retry();
+      last = state;
+    });
+    return () => sub.remove();
+  }, [retry]);
+
+  // Timers don't run in background, check right away when coming back
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active" && !connectedRef.current) check();
+    });
+    return () => sub.remove();
+  }, [check]);
 
   useEffect(() => {
     const duration = 400;
@@ -118,8 +231,11 @@ export default function MainScreen({
     const showDelay = 2000;
     const stagger = duration * 0.3;
 
+    if (!isConnected) setOverlayHidden(false);
+
     // snap straight to final state when running tests
     if (testingEnvironment()) {
+      setOverlayHidden(isConnected);
       contFade.setValue(isConnected ? 1 : 0);
       loadFade.setValue(isConnected ? 0 : 1);
       loadScale.setValue(isConnected ? 1.2 : 1);
@@ -138,7 +254,9 @@ export default function MainScreen({
       delay: isConnected ? hideDelay : showDelay + stagger,
       duration,
       useNativeDriver: true,
-    }).start();
+    }).start(({ finished }) => {
+      if (finished && isConnected) setOverlayHidden(true);
+    });
 
     Animated.timing(loadScale, {
       toValue: isConnected ? 1.2 : 1,
@@ -183,11 +301,11 @@ export default function MainScreen({
       const data = JSON.parse(event.nativeEvent.data);
       switch (data.type) {
         case "offline":
-          setIsConnected(false);
+          setOffline();
           break;
         case "online":
           evccLoadedRef.current = true;
-          setIsConnected(true);
+          setReady("online");
           break;
         case "settings":
           openSettings();
@@ -205,69 +323,114 @@ export default function MainScreen({
         }
       }
     },
-    [openSettings, handleDownload],
+    [openSettings, handleDownload, setReady, setOffline],
+  );
+
+  const isServerUrl = useCallback(
+    (url: string) =>
+      new URL(url).host === new URL(activeServer?.url || "").host,
+    [activeServer?.url],
+  );
+
+  // web pages open in an in-app browser sheet, everything else (mailto:, tel:,
+  // evcc://) is handed to the OS
+  const openExternal = useCallback(
+    (url: string) => {
+      const { protocol } = new URL(url);
+      const inAppBrowser =
+        (protocol === "http:" || protocol === "https:") && !isIosAppOnMac;
+
+      if (!inAppBrowser) {
+        Linking.openURL(url);
+        return;
+      }
+      WebBrowser.openBrowserAsync(url, {
+        presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
+        controlsColor: colors.primary,
+        toolbarColor: colors.background,
+        dismissButtonStyle: "done",
+        enableBarCollapsing: true,
+        showTitle: true,
+      }).catch(() => Linking.openURL(url)); // Android without Custom Tabs support
+    },
+    [colors],
+  );
+
+  const shouldStayInWebView = useCallback(
+    (url: string) => {
+      if (isServerUrl(url)) return true;
+      if (!activeServer?.externalAuth || evccLoadedRef.current) return false;
+      const { protocol } = new URL(url);
+      return protocol === "http:" || protocol === "https:";
+    },
+    [activeServer?.externalAuth, isServerUrl],
   );
 
   const onShouldStartLoadWithRequest = useCallback(
     (event: ShouldStartLoadRequest) => {
-      const cleanActiveServerHost = new URL(activeServer?.url || "").host;
-      const cleanEventHost = new URL(event.url).host;
-
-      if (!cleanEventHost.startsWith(cleanActiveServerHost)) {
-        if (activeServer?.externalAuth && !evccLoadedRef.current) {
-          return true;
-        }
-        Linking.openURL(event.url);
-        return false;
-      }
-      return true;
+      if (event.isTopFrame === false || shouldStayInWebView(event.url))
+        return true;
+      openExternal(event.url);
+      return false;
     },
-    [activeServer?.url, activeServer?.externalAuth],
+    [shouldStayInWebView, openExternal],
   );
 
-  const onError = useCallback((event: WebViewErrorEvent) => {
-    console.log("onError", event.nativeEvent.description);
-    loadFailedRef.current = true;
-    setIsConnected(false);
-  }, []);
+  // target="_blank" navigations that need the WebView session stay in it
+  const onOpenWindow = useCallback(
+    ({ nativeEvent: { targetUrl } }: WebViewOpenWindowEvent) => {
+      if (shouldStayInWebView(targetUrl)) {
+        webViewRef.current?.injectJavaScript(
+          `window.location.href = ${JSON.stringify(targetUrl)}; true;`,
+        );
+      } else {
+        openExternal(targetUrl);
+      }
+    },
+    [shouldStayInWebView, openExternal],
+  );
+
+  const onLoadFailure = useCallback(() => {
+    Object.assign(loadRef.current, {
+      failed: true,
+      loading: false,
+      endedAt: Date.now(),
+    });
+    setOffline();
+  }, [setOffline]);
 
   const onHttpError = useCallback(
     (event: WebViewHttpErrorEvent) => {
       const { statusCode } = event.nativeEvent;
-      console.log("onHttpError", statusCode);
       // auth proxies serve their login page with 401/403
       if (
         activeServer?.externalAuth &&
+        !evccLoadedRef.current &&
         (statusCode === 401 || statusCode === 403)
       ) {
         return;
       }
-      loadFailedRef.current = true;
-      setIsConnected(false);
+      onLoadFailure();
     },
-    [activeServer?.externalAuth],
+    [activeServer?.externalAuth, onLoadFailure],
   );
 
   const onLoadStart = useCallback(() => {
-    loadFailedRef.current = false;
+    Object.assign(loadRef.current, { loading: true, failed: false });
   }, []);
 
   // show the proxy's login page instead of the loading overlay; the evcc UI
   // reports online by itself once the login went through
   const onLoadEnd = useCallback(() => {
+    Object.assign(loadRef.current, { loading: false, endedAt: Date.now() });
     if (
       activeServer?.externalAuth &&
       !evccLoadedRef.current &&
-      !loadFailedRef.current
+      !loadRef.current.failed
     ) {
-      setIsConnected(true);
+      setReady("login");
     }
-  }, [activeServer?.externalAuth]);
-
-  const onTerminate = useCallback(() => {
-    console.log("onTerminate");
-    setIsConnected(false);
-  }, []);
+  }, [activeServer?.externalAuth, setReady]);
 
   const onNavigationStateChange = useCallback((navState: WebViewNavigation) => {
     canGoBackRef.current = navState.canGoBack;
@@ -277,16 +440,14 @@ export default function MainScreen({
     () => (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <Animated.View style={{ flex: 1, opacity: contFade }}>
-          <WebView
-            testID="mainWebView"
-            basicAuthCredential={basicAuthCredential}
-            source={{ uri: activeServer?.url || "" }}
-            injectedJavaScript={`
+          {webViewKey > 0 && (
+            <WebView
+              testID="mainWebView"
+              basicAuthCredential={basicAuthCredential}
+              source={{ uri: activeServer?.url || "" }}
+              injectedJavaScript={`
               window.evccAppCapabilities = ["download"];
-              document.documentElement.style.setProperty("--safe-area-inset-top", "${insets.top}px");
-              document.documentElement.style.setProperty("--safe-area-inset-bottom", "${insets.bottom}px");
-              document.documentElement.style.setProperty("--safe-area-inset-left", "${insets.left}px");
-              document.documentElement.style.setProperty("--safe-area-inset-right", "${insets.right}px");
+              ${safeAreaJs(insets)}
               if (!navigator.vibrate) {
                 navigator.vibrate = function(pattern) {
                   if (pattern === 0 || (Array.isArray(pattern) && pattern.length === 0)) {
@@ -297,23 +458,31 @@ export default function MainScreen({
                 };
               }
             `}
-            style={{ flex: 1 }}
-            // Fresh WebView per server avoids leaking cookies/auth across servers.
-            key={`${activeServer?.url}#${webViewKey}`}
-            bounces={false}
-            ref={webViewRef}
-            overScrollMode="never"
-            setBuiltInZoomControls={false}
-            applicationNameForUserAgent={USER_AGENT}
-            onError={onError}
-            onHttpError={onHttpError}
-            onLoadStart={onLoadStart}
-            onLoadEnd={onLoadEnd}
-            onContentProcessDidTerminate={onTerminate}
-            onMessage={handleMessage}
-            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
-            onNavigationStateChange={onNavigationStateChange}
-          />
+              style={{ flex: 1 }}
+              // Fresh WebView per server avoids leaking cookies/auth across servers.
+              key={`${activeServer?.url}#${webViewKey}`}
+              bounces={false}
+              // macOS has no software keyboard, so the form accessory bar only covers the nav
+              hideKeyboardAccessoryView={isIosAppOnMac}
+              // Android passes the string to native unconverted and crashes
+              decelerationRate={Platform.OS === "ios" ? "normal" : undefined}
+              ref={webViewRef}
+              overScrollMode="never"
+              setBuiltInZoomControls={false}
+              applicationNameForUserAgent={USER_AGENT}
+              onLoadStart={onLoadStart}
+              onLoadEnd={onLoadEnd}
+              onError={onLoadFailure}
+              onHttpError={onHttpError}
+              onContentProcessDidTerminate={onLoadFailure}
+              onMessage={handleMessage}
+              onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+              onOpenWindow={onOpenWindow}
+              // web UI opens windows after async work too, all routed through onOpenWindow
+              javaScriptCanOpenWindowsAutomatically
+              onNavigationStateChange={onNavigationStateChange}
+            />
+          )}
         </Animated.View>
         <Animated.View
           style={{
@@ -321,6 +490,9 @@ export default function MainScreen({
             opacity: loadFade,
             transform: [{ scale: loadScale }],
             pointerEvents: isConnected ? "none" : "auto",
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+            backgroundColor: colors.background,
           }}
         >
           <View
@@ -329,16 +501,40 @@ export default function MainScreen({
               justifyContent: "center",
               alignItems: "center",
               gap: 24,
-              backgroundColor: colors.background,
+              paddingHorizontal: 32,
             }}
           >
-            <AppText color="hint">{t("servers.search.searching")}</AppText>
-            <Spinner />
+            {problem ? (
+              <View style={{ gap: 8 }}>
+                <AppText
+                  testID={`connectionProblem-${problem.type}`}
+                  variant="s1"
+                  style={{ textAlign: "center" }}
+                >
+                  {t(`connection.${problem.type}.title`, problem)}
+                </AppText>
+                <AppText color="hint" style={{ textAlign: "center" }}>
+                  {t(`connection.${problem.type}.hint`)}
+                </AppText>
+              </View>
+            ) : (
+              <AppText color="hint">{t("servers.search.searching")}</AppText>
+            )}
+            {/* failed logins aren't retried automatically */}
+            <View
+              style={{ opacity: problem?.type === "auth" && !probing ? 0 : 1 }}
+            >
+              {!overlayHidden && <Spinner />}
+            </View>
+            {/* retrying early doesn't lift a rate limit */}
+            {problem && problem.type !== "rateLimited" && (
+              <RetryLink probing={probing} onPress={retry} />
+            )}
           </View>
           <View
             style={{
-              paddingVertical: 32,
-              backgroundColor: colors.background,
+              paddingTop: 32,
+              paddingBottom: Math.max(insets.bottom, 32),
             }}
           >
             <TextLink onPress={openSettings}>
@@ -356,13 +552,17 @@ export default function MainScreen({
       loadFade,
       loadScale,
       isConnected,
-      onError,
-      onHttpError,
+      overlayHidden,
+      problem,
+      probing,
+      retry,
       onLoadStart,
       onLoadEnd,
+      onLoadFailure,
+      onHttpError,
       onShouldStartLoadWithRequest,
+      onOpenWindow,
       onNavigationStateChange,
-      onTerminate,
       handleMessage,
       openSettings,
       colors,
@@ -384,6 +584,55 @@ export default function MainScreen({
         </Text>
       ) : null}
     </>
+  );
+}
+
+// Hides on tap and fades in a while after that attempt, so the user isn't
+// invited to hammer the server. Keeps its space to avoid layout jumps.
+function RetryLink({
+  probing,
+  onPress,
+}: {
+  probing: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const [pending, setPending] = useState(false);
+  const [shown, setShown] = useState(false);
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!probing) setPending(false);
+  }, [probing]);
+  useEffect(() => {
+    setShown(false);
+    opacity.setValue(0);
+    if (pending) return;
+    const id = setTimeout(() => {
+      setShown(true);
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }).start();
+    }, 5000);
+    return () => clearTimeout(id);
+  }, [pending, opacity]);
+  const press = useCallback(() => {
+    setPending(true);
+    onPress();
+  }, [onPress]);
+  return (
+    <Animated.View
+      style={{ alignSelf: "stretch", opacity }}
+      pointerEvents={shown ? "auto" : "none"}
+    >
+      <TextLink
+        testID={shown ? "connectionRetry" : undefined}
+        onPress={press}
+      >
+        {t("connection.retry")}
+      </TextLink>
+    </Animated.View>
   );
 }
 

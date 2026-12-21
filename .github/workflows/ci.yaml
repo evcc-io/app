@@ -21,9 +21,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -31,6 +31,11 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check generated translations index
+        run: |
+          npm run translations
+          git diff --exit-code i18n/index.ts || (echo "::error::Run 'npm run translations' and commit." && exit 1)
 
   fastlane-validate:
     name: Fastlane Metadata
@@ -65,9 +70,9 @@ jobs:
           fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -90,7 +95,7 @@ jobs:
         run: npx detox build --configuration ios.sim.release
 
       - name: Upload app artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-evcc-app
           path: ios/build/Build/Products/Release-iphonesimulator/evcc.app
@@ -120,9 +125,9 @@ jobs:
           fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -140,7 +145,7 @@ jobs:
           brew tap wix/brew && brew trust wix/brew && brew install applesimutils
 
       - name: Download app artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ios-evcc-app
           path: ios/build/Build/Products/Release-iphonesimulator/evcc.app
@@ -169,7 +174,7 @@ jobs:
 
       - name: Upload artifacts on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-detox-artifacts-shard-${{ matrix.shard }}
           path: e2e/artifacts/
@@ -187,9 +192,9 @@ jobs:
         run: touch android-detox-build
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -202,13 +207,13 @@ jobs:
         run: npx expo prebuild --platform android --clean
 
       - name: Setup Java
-        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version-file: ".java-version"
 
       - name: Gradle cache
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Build
         # emulator only needs x86_64; skip the other three ABIs' native builds
@@ -217,7 +222,7 @@ jobs:
         run: npx detox build --configuration android.emu.release
 
       - name: Upload app apk
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-detox-app.apk
           path: android/app/build/outputs/apk/release/app-release.apk
@@ -225,7 +230,7 @@ jobs:
           retention-days: 7
 
       - name: Upload detox apk
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-detox-runner.apk
           path: android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
@@ -246,9 +251,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -261,13 +266,13 @@ jobs:
         run: npx expo prebuild --platform android --clean
 
       - name: Download app apk
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-detox-app.apk
           path: android/app/build/outputs/apk/release
 
       - name: Download detox apk
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android-detox-runner.apk
           path: android/app/build/outputs/apk/androidTest/release
@@ -305,8 +310,10 @@ jobs:
           ./caddy run &
 
       - name: Test (shard ${{ matrix.shard }}/2)
+        id: test
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
+        with: &emulator
           api-level: 35
           disk-size: 1G
           heap-size: 1G
@@ -317,13 +324,45 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: npx detox test --configuration android.emu.release --cleanup --headless -- --shard=${{ matrix.shard }}/2
 
+      # The emulator sometimes never assigns window focus after first boot (GMS
+      # startup load), which fails every test. Retry once on a fresh boot.
+      - name: Retry test (shard ${{ matrix.shard }}/2)
+        if: steps.test.outcome == 'failure'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with: *emulator
+
       - name: Upload artifacts on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-detox-artifacts-shard-${{ matrix.shard }}
           path: e2e/artifacts/
           retention-days: 7
+
+  white-label-config:
+    name: White-Label Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EXPO_NO_DOTENV: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".node-version"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Expo defaults and white-label overrides
+        run: |
+          npx tsx e2e/check-white-label-config.mts defaults
+          source ./white_label.sh
+          npx tsx e2e/check-white-label-config.mts branded
 
   detox-status:
     name: Detox Status
@@ -342,6 +381,10 @@ jobs:
     name: F-Droid
     runs-on: depot-ubuntu-24.04-32
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -362,9 +405,9 @@ jobs:
           sudo apt install -y fdroidserver
 
       - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26"
+          node-version-file: ".node-version"
           cache: "npm"
 
       - name: Install dependencies
@@ -379,13 +422,13 @@ jobs:
         run: npx expo prebuild --platform android --clean
 
       - name: Setup Java
-        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version-file: ".java-version"
 
       - name: Gradle cache
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Build
         run: |
@@ -395,10 +438,25 @@ jobs:
       - name: Scan
         run: fdroid scanner --verbose --exit-code android/app/build/outputs/apk/release/app-release.apk
 
+      - name: Rename apk
+        run: mkdir dist && cp android/app/build/outputs/apk/release/app-release.apk dist/evcc-${{ steps.version.outputs.version }}-fdroid.apk
+
+      # signed SLSA provenance, attached to the GitHub release next to the apk
+      - name: Attest apk
+        id: attest
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.apk
+
+      - name: Copy provenance
+        if: github.event_name != 'pull_request'
+        run: cp "${{ steps.attest.outputs.bundle-path }}" dist/evcc-${{ steps.version.outputs.version }}-fdroid.apk.intoto.jsonl
+
       - name: Upload apk
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evcc-${{ steps.version.outputs.version }}-fdroid.apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: dist/
           if-no-files-found: error
           retention-days: 90
