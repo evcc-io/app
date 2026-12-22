@@ -89,7 +89,7 @@ function AddServerScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <SafeAreaView testID="addServerScreen" style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAwareScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"

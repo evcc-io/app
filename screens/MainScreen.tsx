@@ -604,7 +604,7 @@ function RetryLink({
         testID={shown ? "connectionRetry" : undefined}
         onPress={press}
       >
-        {t("Manual connection retry")}
+        {t("connection.retry")}
       </TextLink>
     </Animated.View>
   );

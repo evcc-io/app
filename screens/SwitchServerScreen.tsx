@@ -57,7 +57,6 @@ export default function SwitchServerScreen({
         />
         <SwitchServerList onSelect={onSelect} onEdit={onEdit} onAdd={onAdd} />
         <View
-          testID="switchServerFooter"
           style={{
             flexDirection: "row",
             alignItems: "center",

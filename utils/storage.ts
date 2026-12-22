@@ -44,7 +44,7 @@ async function migrateStorage() {
     StorageKeys.SERVER_URL,
     StorageKeys.BASIC_AUTH,
   ]);
-  log("Migrated saved server settings");
+  log("Migrated legacy single-server settings");
 }
 
 export async function loadActiveServer(): Promise<Server | undefined> {
@@ -65,7 +65,7 @@ export async function loadServers(): Promise<Server[]> {
     servers.forEach((s, index) => (s.id ??= String(index)));
     await storeServers(servers);
     await storeNextServerId(servers.length);
-    log("Migrated saved server settings");
+    log("Assigned IDs to saved servers");
   }
   return servers;
 }

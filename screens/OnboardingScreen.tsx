@@ -49,12 +49,12 @@ export default function OnboardingScreen({
     <View
       style={{
         flex: 1,
+        paddingHorizontal: 24,
         backgroundColor: colors.background,
       }}
     >
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView
-          style={{ marginHorizontal: 24 }}
           contentContainerStyle={{
             flexGrow: 1,
             width: "100%",

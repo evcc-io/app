@@ -97,7 +97,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
       // had ids doesn't carry one
       const active =
         loadedServers.find((s) => sameServer(s, stored)) ?? loadedServers[0];
-      await setActiveServer(active);
+      await setActiveServer(active, "Restored active server on startup");
       setServers(loadedServers);
       setIsLoading(false);
       log("Loaded saved servers");
@@ -143,10 +143,13 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
     setPendingUrl(null);
   }, [pendingUrl, isLoading, servers, activeServer]);
 
-  const setActiveServer = async (server?: Server) => {
+  const setActiveServer = async (
+    server?: Server,
+    logMessage = "Server selected",
+  ) => {
     setActiveServerState(server);
     await storeActiveServer(server);
-    if (server) log("Server selected");
+    if (server) log(logMessage);
   };
 
   const addServer = async (server: NewServer) => {

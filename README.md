@@ -95,7 +95,7 @@ evcc://loadpoint?lp=<number>&server=<id>
 
 ## App logs
 
-Tap the document icon in the upper left of the welcome, manual server entry, loading or **Change Server** screen. It opens the system share sheet with a snapshot named `evcc-YYYYMMDD-HHMMSS-app.log`, even when the evcc server is unreachable.
+Tap **Diagnostics** next to the app version at the bottom of **Change Server**. It opens the system share sheet with a snapshot named `evcc-YYYYMMDD-HHMMSS-app.log`, even when the evcc server is unreachable.
 
 The app keeps up to 128 KiB of recent log entries in its private storage across restarts. Logs contain timestamps, event names, HTTP status codes and error messages. Error messages may contain server addresses or other sensitive details, so review the file before sharing it. Nothing is uploaded automatically. These are companion app logs, not logs from the evcc server.
 
