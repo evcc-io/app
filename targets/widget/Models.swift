@@ -149,7 +149,7 @@ struct SolarVM {
 
   static func build(solar f: SolarForecast, adjusted: Bool, timezone: String?, now: Date = Date()) -> SolarVM? {
     guard let ts = f.timeseries, !ts.isEmpty else { return nil }
-    // `scale` adjusts the forecast to real production; server-side setting, matches the web UI.
+    // older evcc versions leave the adjustment to real production to the client and send its `scale`
     let scale = adjusted ? (f.scale ?? 1) : 1
     let w = ForecastWindow.bounds(now: now, timezone: timezone)
 
