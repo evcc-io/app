@@ -1,9 +1,14 @@
 import { Platform } from "react-native";
+import { requireOptionalNativeModule } from "expo";
 import { File, Paths } from "expo-file-system";
 import { Server } from "types";
 import { log } from "utils/log";
 
 const APP_GROUP = "group.io.evcc.app";
+const widgetSession = requireOptionalNativeModule<{
+  configure?: (proxyUrls: string[]) => void;
+  refresh: (serverId: string) => void;
+}>("WidgetSession");
 
 // Android: the Glance widget runs in the app process, so a plain JSON file in
 // the document directory is enough. Keep the name in sync with SharedStore.kt.
@@ -21,6 +26,7 @@ interface WidgetServer {
   username: string;
   password: string;
   authRequired: boolean;
+  externalAuth: boolean;
 }
 
 function toWidgetServer(server: Server): WidgetServer {
@@ -32,7 +38,16 @@ function toWidgetServer(server: Server): WidgetServer {
     username: required ? (server.basicAuth?.username ?? "") : "",
     password: required ? (server.basicAuth?.password ?? "") : "",
     authRequired: required,
+    externalAuth: !!server.externalAuth,
   };
+}
+
+export function refreshWidgetsAfterLogin(serverId: string) {
+  try {
+    widgetSession?.refresh(serverId);
+  } catch (error) {
+    log("Widget refresh failed", String(error));
+  }
 }
 
 // Lazy require so non-iOS builds (and any env without the native module) no-op.
@@ -78,7 +93,14 @@ function syncIosWidgetServers(
     } else {
       storage.remove(WidgetStorageKeys.ACTIVE_SERVER_ID);
     }
-    mod.ExtensionStorage.reloadWidget();
+    if (widgetSession?.configure) {
+      // Reload after WebKit's cookies have been reconciled with the App Group.
+      widgetSession.configure(
+        servers.filter((s) => s.externalAuth).map((s) => s.url),
+      );
+    } else {
+      mod.ExtensionStorage.reloadWidget();
+    }
   } catch (error) {
     log("Widget sync failed", String(error));
   }

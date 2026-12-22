@@ -5,6 +5,7 @@ enum WidgetState {
   case solar(SolarVM)
   case series(SeriesVM, ForecastDataType)  // price / co2 / feedin
   case noData(ForecastDataType)
+  case loginRequired(ForecastDataType)
   case unreachable(ForecastDataType)
   case notConfigured
 }
@@ -53,6 +54,7 @@ struct SolarProvider: AppIntentTimelineProvider {
         .flatMap { SolarVM.build(solar: $0, adjusted: p.adjusted ?? false, timezone: p.timezone) }
         .map(WidgetState.solar) ?? .noData(.solar)
     case .noData: state = .noData(.solar)
+    case .loginRequired: state = .loginRequired(.solar)
     case .failure: state = .unreachable(.solar)
     }
     return ForecastEntry(date: .now, state: state, serverId: server.id)
@@ -100,6 +102,7 @@ struct ForecastProvider: AppIntentTimelineProvider {
       return SeriesVM.build(from: slots, currency: currency, timezone: p.timezone)
         .map { WidgetState.series($0, type) } ?? .noData(type)
     case .noData: return .noData(type)
+    case .loginRequired: return .loginRequired(type)
     case .failure: return .unreachable(type)
     }
   }

@@ -108,6 +108,10 @@
       "title": "Server unreachable",
       "body": "Could not load the {{- appName}} instance."
     },
+    "loginRequired": {
+      "title": "Login required",
+      "body": "Log in via the app"
+    },
     "setup": {
       "title": "Set up {{- appName}}",
       "body": "Tap to connect a server and pick a data type."

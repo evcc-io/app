@@ -21,6 +21,10 @@
 # (different origin, like a real SSO login page); logging in there sets a
 # session cookie and redirects back
 :7090 {
+	handle /expire-session {
+		header +Set-Cookie "session=; Path=/; HttpOnly; Max-Age=0"
+		respond 204
+	}
 	@authed header_regexp Cookie ".*session=ok.*"
 	handle @authed {
 		reverse_proxy http://localhost:7070
@@ -36,7 +40,8 @@
 		respond "<html><body><a href='/callback' data-testid='fakeLogin'>Login</a></body></html>" 200
 	}
 	handle /callback {
-		header +Set-Cookie "session=ok; Path=/"
+		# The iOS widget is a separate process and needs a persistent cookie.
+		header +Set-Cookie "session=ok; Path=/; HttpOnly; Max-Age=3600"
 		redir http://{http.request.host}:7090/ 302
 	}
 }

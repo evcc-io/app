@@ -4,6 +4,7 @@ import WidgetKit
 enum LoadpointState {
   case loadpoint(LoadpointVM, stale: Bool = false)
   case noData
+  case loginRequired
   case unreachable
   case notConfigured
 }
@@ -37,11 +38,17 @@ struct LoadpointProvider: AppIntentTimelineProvider {
       return LoadpointEntry(date: .now, state: .notConfigured, serverId: nil, lp: lp)
     }
     let state: LoadpointState
-    switch await ApiClient.fetch(server, jq: ".loadpoints[\(lp - 1)]", as: Loadpoint.self) {
+    let outcome: FetchOutcome<Loadpoint> = SharedStore.needsModeLogin(server)
+      ? .loginRequired
+      : await ApiClient.fetch(server, jq: ".loadpoints[\(lp - 1)]", as: Loadpoint.self)
+    switch outcome {
     case .success(let l):
       SharedStore.cacheLoadpoint(l, serverId: server.id, index: lp)
       state = .loadpoint(LoadpointVM.build(from: l))
     case .noData: state = .noData
+    case .loginRequired:
+      SharedStore.clearCachedLoadpoint(serverId: server.id, index: lp)
+      state = .loginRequired
     case .failure:
       state = SharedStore.cachedLoadpoint(serverId: server.id, index: lp)
         .map { .loadpoint(LoadpointVM.build(from: $0), stale: true) } ?? .unreachable

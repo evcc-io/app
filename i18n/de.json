@@ -122,6 +122,10 @@
       "description": "Ladepunkt-Status und Lademodus.",
       "name": "Ladepunkt"
     },
+    "loginRequired": {
+      "body": "In der App anmelden",
+      "title": "Anmeldung erforderlich"
+    },
     "name": {
       "co2": "CO₂",
       "feedin": "Einspeisevergütung",

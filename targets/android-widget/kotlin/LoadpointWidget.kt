@@ -56,12 +56,18 @@ import androidx.glance.layout.width
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import __ANDROID_PACKAGE__.R
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private fun deepLinkAction(context: Context, uri: String): Action = actionStartActivity(
-    Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(context.packageName),
-)
+fun loadpointIntent(context: Context, serverId: String?, lpIndex: Int?, login: Boolean = false): Intent {
+    val uri = Uri.Builder().scheme("evcc").authority("loadpoint")
+    if (lpIndex != null) uri.appendQueryParameter("lp", (lpIndex + 1).toString())
+    if (serverId != null) uri.appendQueryParameter("server", serverId)
+    if (login) uri.appendQueryParameter("login", "1")
+    return Intent(Intent.ACTION_VIEW, uri.build()).setPackage(context.packageName)
+}
 
 /**
  * Loadpoint home-screen widget, Android counterpart of LoadpointWidget.swift /
@@ -139,6 +145,7 @@ data class Metric(val value: String, val unit: String, val fill: Double?)
 
 private sealed interface LoadpointState {
     data class Data(val lp: Loadpoint, val serverId: String, val lpIndex: Int, val stale: Boolean = false) : LoadpointState
+    data class LoginRequired(val serverId: String) : LoadpointState
     object NoData : LoadpointState
     object Unreachable : LoadpointState
     object NotConfigured : LoadpointState
@@ -198,6 +205,7 @@ fun title(context: Context, lp: Loadpoint): String {
 // Per-instance Glance state (DataStore, cleared by Glance when the widget is removed).
 val SERVER_KEY = stringPreferencesKey("server") // absent = default server
 val LP_KEY = intPreferencesKey("lp") // absent = not configured yet
+val MODE_LOGIN_KEY = stringPreferencesKey("modeLoginServer")
 private val REFRESH_KEY = longPreferencesKey("refresh")
 
 class LoadpointWidget : GlanceAppWidget() {
@@ -228,11 +236,21 @@ class LoadpointWidget : GlanceAppWidget() {
         // last successful fetch, shown (marked stale) instead of "unreachable" when a fetch fails
         val cache = context.getSharedPreferences("loadpointCache", Context.MODE_PRIVATE)
         val cacheKey = "${server.id}.$lpIndex"
-        when (val out = ApiClient.fetch(server, ".loadpoints[$lpIndex]")) {
+        // A proxy may protect a mode change even when the state endpoint is public.
+        val out = if (server.externalAuth && prefs[MODE_LOGIN_KEY] == server.id) {
+            FetchOutcome.LoginRequired
+        } else {
+            ApiClient.fetch(server, ".loadpoints[$lpIndex]")
+        }
+        when (out) {
             is FetchOutcome.Success -> Loadpoint.parse(out.json)?.let {
                 cache.edit().putString(cacheKey, out.json).apply()
                 LoadpointState.Data(it, server.id, lpIndex)
             } ?: LoadpointState.NoData
+            FetchOutcome.LoginRequired -> {
+                cache.edit().remove(cacheKey).apply()
+                LoadpointState.LoginRequired(server.id)
+            }
             FetchOutcome.NoData -> LoadpointState.NoData
             FetchOutcome.Failure -> cache.getString(cacheKey, null)?.let(Loadpoint::parse)
                 ?.let { LoadpointState.Data(it, server.id, lpIndex, stale = true) } ?: LoadpointState.Unreachable
@@ -241,10 +259,13 @@ class LoadpointWidget : GlanceAppWidget() {
 
     companion object {
         /** Re-fetch every placed widget (mirrors iOS's reloadAllTimelines). */
-        suspend fun refreshAll(context: Context) {
+        suspend fun refreshAll(context: Context, loginServerId: String? = null) {
             val widget = LoadpointWidget()
             for (id in GlanceAppWidgetManager(context).getGlanceIds(LoadpointWidget::class.java)) {
-                updateAppWidgetState(context, id) { it[REFRESH_KEY] = System.currentTimeMillis() }
+                updateAppWidgetState(context, id) {
+                    if (loginServerId != null && it[MODE_LOGIN_KEY] == loginServerId) it.remove(MODE_LOGIN_KEY)
+                    it[REFRESH_KEY] = System.currentTimeMillis()
+                }
                 widget.update(context, id)
             }
         }
@@ -264,7 +285,8 @@ class LoadpointWidget : GlanceAppWidget() {
             )
         } else {
             val (serverId, lpIndex) = resolved!!
-            deepLinkAction(context, "evcc://loadpoint?lp=${lpIndex + 1}" + (serverId?.let { "&server=$it" } ?: ""))
+            val login = state as? LoadpointState.LoginRequired
+            actionStartActivity(loadpointIntent(context, login?.serverId ?: serverId, lpIndex, login = login != null))
         }
         // launcher cells vary in height; cap the card and center it in the cell
         val size = LocalSize.current
@@ -278,6 +300,11 @@ class LoadpointWidget : GlanceAppWidget() {
                 val w = widthClass(size.width)
                 when (state) {
                     is LoadpointState.Data -> LoadpointBody(context, state, w)
+                    is LoadpointState.LoginRequired -> MessageBody(
+                        context.getString(R.string.widget_loginRequired_title),
+                        context.getString(R.string.widget_loginRequired_body),
+                        w,
+                    )
                     LoadpointState.NoData -> MessageBody(
                         context.getString(R.string.widget_noData_title),
                         context.getString(R.string.widget_noData_body),
@@ -492,8 +519,13 @@ class ModeAction : ActionCallback {
         val lp = parameters[lpKey] ?: return
         val mode = parameters[modeKey] ?: return
         val server = SharedStore.server(context, serverId) ?: return
-        withContext(Dispatchers.IO) {
+        val result = withContext(Dispatchers.IO) {
             ApiClient.post(server, "/api/loadpoints/$lp/mode/$mode")
+        }
+        if (result == FetchOutcome.LoginRequired) {
+            updateAppWidgetState(context, glanceId) { it[MODE_LOGIN_KEY] = server.id }
+            LoadpointWidget().update(context, glanceId)
+            return
         }
         LoadpointWidget.refreshAll(context)
     }
@@ -514,4 +546,21 @@ class ReloadAction : ActionCallback {
 
 class EvccLoadpointWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = LoadpointWidget()
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != "${context.packageName}.widget.REFRESH") {
+            super.onReceive(context, intent)
+            return
+        }
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                LoadpointWidget.refreshAll(context, intent.getStringExtra("serverId"))
+            } catch (_: Exception) {
+                // A widget can disappear during the refresh. Other updates still run periodically.
+            } finally {
+                pending.finish()
+            }
+        }
+    }
 }

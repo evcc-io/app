@@ -36,6 +36,7 @@ import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
 import { log } from "utils/log";
+import { refreshWidgetsAfterLogin } from "utils/widgetSync";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -52,7 +53,8 @@ export default function MainScreen({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { activeServer, targetPath, clearTargetPath } = useAppContext();
+  const { activeServer, targetPath, clearTargetPath, widgetLoginRequest } =
+    useAppContext();
   const webViewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
   // external auth: the proxy's login flow (possibly on another origin) runs in
@@ -102,17 +104,6 @@ export default function MainScreen({
   useEffect(() => {
     webViewRef.current?.injectJavaScript(safeAreaJs(insets));
   }, [insets]);
-
-  // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
-  // it's connected. The web UI handles the actual routing (added separately).
-  useEffect(() => {
-    if (targetPath && connection === "online" && webViewRef.current) {
-      webViewRef.current.postMessage(
-        JSON.stringify({ type: "navigate", path: targetPath }),
-      );
-      clearTargetPath();
-    }
-  }, [targetPath, connection, clearTargetPath]);
 
   // Android back button navigates the web UI's history instead of leaving the app
   useEffect(() => {
@@ -214,7 +205,22 @@ export default function MainScreen({
     setWebViewKey(0);
     check();
     return () => clearTimeout(checkTimerRef.current);
-  }, [check]);
+  }, [check, widgetLoginRequest]);
+
+  // Wait for the new server or login to finish before consuming a widget link.
+  useEffect(() => {
+    if (
+      targetPath &&
+      evccLoadedRef.current &&
+      connection === "online" &&
+      webViewRef.current
+    ) {
+      webViewRef.current.postMessage(
+        JSON.stringify({ type: "navigate", path: targetPath }),
+      );
+      clearTargetPath();
+    }
+  }, [targetPath, connection, clearTargetPath]);
 
   const setReady = useCallback((phase: "login" | "online") => {
     clearTimeout(checkTimerRef.current);
@@ -335,6 +341,15 @@ export default function MainScreen({
           setOffline();
           break;
         case "online":
+          if (
+            activeServer?.externalAuth &&
+            !evccLoadedRef.current &&
+            event.nativeEvent.url &&
+            new URL(event.nativeEvent.url).origin.toLowerCase() ===
+              new URL(activeServer.url).origin.toLowerCase()
+          ) {
+            refreshWidgetsAfterLogin(activeServer.id);
+          }
           evccLoadedRef.current = true;
           setReady("online");
           break;
@@ -354,7 +369,7 @@ export default function MainScreen({
         }
       }
     },
-    [openSettings, handleDownload, setReady, setOffline],
+    [activeServer, openSettings, handleDownload, setReady, setOffline],
   );
 
   const isServerUrl = useCallback(

@@ -34,7 +34,9 @@ struct LoadpointOptions: DynamicOptionsProvider {
           return IntentItem<Int>(index + 1, title: LocalizedStringResource(stringLiteral: name))
         })
       ])
-    default:
+    case .loginRequired:
+      throw ApiClient.LoginRequired()
+    case .noData, .failure:
       return IntentItemCollection(sections: [])
     }
   }
@@ -67,10 +69,14 @@ struct SetModeIntent: AppIntent {
 
   func perform() async throws -> some IntentResult {
     if let server = SharedStore.server(id: serverId) {
-      if await ApiClient.post(server, path: "/api/loadpoints/\(lp)/mode/\(mode)") {
-        SharedStore.markModeChanged()  // triggers quick follow-up reloads
+      defer { WidgetCenter.shared.reloadAllTimelines() }
+      do {
+        if try await ApiClient.post(server, path: "/api/loadpoints/\(lp)/mode/\(mode)") {
+          SharedStore.markModeChanged()  // triggers quick follow-up reloads
+        }
+      } catch is ApiClient.LoginRequired {
+        SharedStore.requireModeLogin(server)
       }
-      WidgetCenter.shared.reloadAllTimelines()  // instant: reflect the new mode
     }
     return .result()
   }
