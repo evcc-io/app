@@ -20,7 +20,12 @@ export function CloseIcon({ testID = "headerCloseIcon" }: { testID?: string }) {
           scheme === "dark" ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
       }}
     >
-      <IconClose width={20} height={20} fill={colors.textHint} testID={testID} />
+      <IconClose
+        width={20}
+        height={20}
+        fill={colors.textHint}
+        testID={testID}
+      />
     </View>
   );
 }
@@ -66,13 +71,14 @@ export default function Header({
     >
       <View
         pointerEvents="none"
-        style={{ position: "absolute", left: 64, right: 64, alignItems: "center" }}
+        style={{
+          position: "absolute",
+          left: 64,
+          right: 64,
+          alignItems: "center",
+        }}
       >
-        <AppText
-          variant="s1"
-          numberOfLines={1}
-          style={{ fontSize: 17 }}
-        >
+        <AppText variant="s1" numberOfLines={1} style={{ fontSize: 17 }}>
           {title}
         </AppText>
       </View>

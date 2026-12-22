@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Animated,
   View,
-  Text,
   Platform,
   BackHandler,
   AppState,
@@ -15,6 +14,7 @@ import * as WebBrowser from "expo-web-browser";
 import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
+import SharedFileMarker from "components/SharedFileMarker";
 import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
 import { useThemeColors } from "utils/theme";
 import { useAppContext } from "../components/AppContext";
@@ -30,11 +30,12 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "types";
 import CookieManager from "@preeternal/react-native-cookie-manager";
 import { encode } from "base-64";
-import { shareFileFromUrl } from "utils/shareFile";
+import { shareFileFromUrl, type SharedFile } from "utils/shareFile";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
+import { log } from "utils/log";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -68,6 +69,7 @@ export default function MainScreen({
   const [webViewKey, setWebViewKey] = useState(0);
   const [problem, setProblem] = useState<ConnectionProblem>();
   const [probing, setProbing] = useState(false);
+  const lastLoggedProblemRef = useRef<string>(undefined);
   const checkingRef = useRef(false);
   const connectedRef = useRef(false);
   const attemptRef = useRef(0);
@@ -79,7 +81,7 @@ export default function MainScreen({
     failed: false,
     endedAt: 0,
   });
-  const [downloadedFile, setDownloadedFile] = useState<string | null>(null);
+  const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
 
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
   const loadFade = useRef(new Animated.Value(isConnected ? 0 : 1)).current;
@@ -160,6 +162,26 @@ export default function MainScreen({
       load.loading = true;
       setWebViewKey((k) => k + 1);
     }
+    if (result) {
+      const messages: Record<ConnectionProblem["type"], string> = {
+        offline: "Device is offline",
+        unreachable: "Server unreachable",
+        timeout: "Server connection timed out",
+        auth: "Server login failed",
+        rateLimited: "Server rate limit reached",
+        remoteOffline: "Remote evcc instance is offline",
+        websocket: "WebSocket connection failed",
+        httpError: "Server HTTP error",
+      };
+      const message =
+        result.type === "httpError"
+          ? `${messages.httpError} (${result.status})`
+          : messages[result.type];
+      if (message !== lastLoggedProblemRef.current) {
+        log(message);
+        lastLoggedProblemRef.current = message;
+      }
+    }
     setProblem(result);
 
     clearTimeout(checkTimerRef.current);
@@ -172,13 +194,20 @@ export default function MainScreen({
     check();
   }, [check]);
 
+  const retryManually = useCallback(() => {
+    log("Manual connection retry");
+    retry();
+  }, [retry]);
+
   // Switching servers starts disconnected; the WebView mounts once the server answers
   useEffect(() => {
+    log("Connecting to server");
     generationRef.current++;
     checkingRef.current = false;
     connectedRef.current = false;
     evccLoadedRef.current = false;
     attemptRef.current = 0;
+    lastLoggedProblemRef.current = undefined;
     loadRef.current.mounted = false;
     setConnection("connecting");
     setProblem(undefined);
@@ -189,8 +218,10 @@ export default function MainScreen({
 
   const setReady = useCallback((phase: "login" | "online") => {
     clearTimeout(checkTimerRef.current);
+    if (!connectedRef.current) log("Connected to server");
     connectedRef.current = true;
     attemptRef.current = 0;
+    lastLoggedProblemRef.current = undefined;
     setConnection(phase);
     setProblem(undefined);
   }, []);
@@ -198,6 +229,7 @@ export default function MainScreen({
   const setOffline = useCallback(() => {
     setConnection("connecting");
     if (!connectedRef.current) return; // check loop already running
+    log("Disconnected from server");
     connectedRef.current = false;
     // the web UI retries brief drops itself, give it a moment
     checkTimerRef.current = setTimeout(check, 5000);
@@ -287,10 +319,9 @@ export default function MainScreen({
           requestHeaders["Authorization"] =
             `Basic ${encode(`${username}:${password}`)}`;
         }
-        const name = await shareFileFromUrl(url, requestHeaders);
-        if (name) setDownloadedFile(name);
-      } catch (e) {
-        console.log(`download failed for ${url}: ${e}`);
+        setDownloadedFile(await shareFileFromUrl(url, requestHeaders));
+      } catch (error) {
+        log("WebView download failed", String(error));
       }
     },
     [basicAuthCredential],
@@ -401,7 +432,8 @@ export default function MainScreen({
 
   const onHttpError = useCallback(
     (event: WebViewHttpErrorEvent) => {
-      const { statusCode } = event.nativeEvent;
+      const { statusCode, description } = event.nativeEvent;
+      log(`WebView HTTP error (${statusCode})`, description);
       // auth proxies serve their login page with 401/403
       if (
         activeServer?.externalAuth &&
@@ -416,6 +448,7 @@ export default function MainScreen({
   );
 
   const onLoadStart = useCallback(() => {
+    log("WebView loading");
     Object.assign(loadRef.current, { loading: true, failed: false });
   }, []);
 
@@ -472,9 +505,23 @@ export default function MainScreen({
               applicationNameForUserAgent={USER_AGENT}
               onLoadStart={onLoadStart}
               onLoadEnd={onLoadEnd}
-              onError={onLoadFailure}
+              onLoad={() => log("WebView loaded")}
+              onError={({ nativeEvent }) => {
+                log("WebView failed to load", nativeEvent.description);
+                onLoadFailure();
+              }}
               onHttpError={onHttpError}
-              onContentProcessDidTerminate={onLoadFailure}
+              onContentProcessDidTerminate={() => {
+                log("WebView process terminated");
+                onLoadFailure();
+              }}
+              onRenderProcessGone={() => {
+                log("WebView process terminated");
+                canGoBackRef.current = false;
+                loadRef.current.mounted = false;
+                onLoadFailure();
+                retry();
+              }}
               onMessage={handleMessage}
               onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
               onOpenWindow={onOpenWindow}
@@ -528,7 +575,7 @@ export default function MainScreen({
             </View>
             {/* retrying early doesn't lift a rate limit */}
             {problem && problem.type !== "rateLimited" && (
-              <RetryLink probing={probing} onPress={retry} />
+              <RetryLink probing={probing} onPress={retryManually} />
             )}
           </View>
           <View
@@ -537,7 +584,7 @@ export default function MainScreen({
               paddingBottom: Math.max(insets.bottom, 32),
             }}
           >
-            <TextLink onPress={openSettings}>
+            <TextLink onPress={openSettings} testID="changeServerOffline">
               {t("servers.changeServer")}
             </TextLink>
           </View>
@@ -555,11 +602,12 @@ export default function MainScreen({
       overlayHidden,
       problem,
       probing,
-      retry,
+      retryManually,
       onLoadStart,
       onLoadEnd,
       onLoadFailure,
       onHttpError,
+      retry,
       onShouldStartLoadWithRequest,
       onOpenWindow,
       onNavigationStateChange,
@@ -578,11 +626,7 @@ export default function MainScreen({
   return (
     <>
       {LayoutMemoized}
-      {testingEnvironment() && downloadedFile ? (
-        <Text testID="downloadCompleted" style={styles.downloadMarker}>
-          {downloadedFile}
-        </Text>
-      ) : null}
+      <SharedFileMarker file={downloadedFile} />
     </>
   );
 }
@@ -644,10 +688,5 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 1,
-  },
-  // invisible marker that lets e2e tests assert a download finished
-  downloadMarker: {
-    position: "absolute",
-    opacity: 0,
   },
 });

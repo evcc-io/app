@@ -13,6 +13,7 @@ import { TouchableOpacity, View } from "react-native";
 import { APP_VERSION, GITHUB_RELEASES_URL } from "../utils/constants";
 import Header from "components/Header";
 import AppText from "components/AppText";
+import ShareLogsButton from "components/ShareLogsButton";
 import SwitchServerList from "components/SwitchServerList";
 import { useThemeColors } from "utils/theme";
 
@@ -46,7 +47,7 @@ export default function SwitchServerScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView testID="switchServerScreen" style={{ flex: 1 }}>
         <Header
           title={t("servers.switchServer.title")}
           showDone
@@ -57,19 +58,30 @@ export default function SwitchServerScreen({
         <SwitchServerList onSelect={onSelect} onEdit={onEdit} onAdd={onAdd} />
         <View
           style={{
+            flexDirection: "row",
             alignItems: "center",
-            paddingTop: 8,
+            justifyContent: "center",
             // modal sheets don't reliably propagate the bottom inset to SafeAreaView
             paddingBottom: Math.max(insets.bottom, 8),
           }}
         >
           <TouchableOpacity
             onPress={() => Linking.openURL(GITHUB_RELEASES_URL)}
+            accessibilityRole="link"
+            style={{
+              minHeight: 48,
+              justifyContent: "center",
+              paddingHorizontal: 8,
+            }}
           >
             <AppText color="hint" variant="c1">
               {APP_VERSION}
             </AppText>
           </TouchableOpacity>
+          <AppText color="hint" variant="c1" aria-hidden>
+            ·
+          </AppText>
+          <ShareLogsButton />
         </View>
       </SafeAreaView>
     </View>

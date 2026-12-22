@@ -20,6 +20,7 @@ import SwitchServerScreen from "screens/SwitchServerScreen";
 import EditServerScreen from "screens/EditServerScreen";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import QRCodeCameraScreen from "screens/QRCodeCameraScreen";
+import { log } from "utils/log";
 
 if (!global.btoa) {
   global.btoa = encode;
@@ -30,6 +31,7 @@ if (!global.atob) {
 }
 
 SplashScreen.preventAutoHideAsync();
+log("App started");
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const SwitchServerStackNav =
