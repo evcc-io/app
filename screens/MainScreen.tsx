@@ -460,9 +460,13 @@ export default function MainScreen({
                 log("WebView process terminated");
                 setOffline();
               }}
-              onRenderProcessGone={() =>
-                log("WebView process terminated")
-              }
+              onRenderProcessGone={() => {
+                log("WebView process terminated");
+                canGoBackRef.current = false;
+                loadRef.current.mounted = false;
+                setOffline();
+                retry();
+              }}
               onMessage={handleMessage}
               onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
               onOpenWindow={onOpenWindow}
@@ -547,6 +551,7 @@ export default function MainScreen({
       onLoadStart,
       onLoadEnd,
       setOffline,
+      retry,
       onShouldStartLoadWithRequest,
       onOpenWindow,
       onNavigationStateChange,
