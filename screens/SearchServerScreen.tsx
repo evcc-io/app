@@ -20,6 +20,7 @@ import SearchPulse from "components/SearchPulse";
 import StatusCircle from "components/StatusCircle";
 import { useThemeColors } from "utils/theme";
 import { testingEnvironment } from "helper/launchArguments";
+import { log } from "utils/log";
 
 const SEARCH_DURATION = 60 * 1000;
 export default function SearchServerScreen({
@@ -52,6 +53,7 @@ export default function SearchServerScreen({
 
   const scanNetwork = useCallback(() => {
     let timeout: NodeJS.Timeout | undefined;
+    log("Server discovery started");
     ServiceDiscovery.stopSearch("http");
     ServiceDiscovery.stopSearch("https");
 
@@ -67,6 +69,7 @@ export default function SearchServerScreen({
       "serviceFound",
       async (service: ServiceDiscovery.Service) => {
         if (isEvcc(service)) {
+          log("Server found");
           const server = toServer(service);
           server.title = await fetchOrGetTitle(server);
 
@@ -104,9 +107,10 @@ export default function SearchServerScreen({
           foundListener.remove();
           lostListener.remove();
           setFinished(true);
+          log("Server discovery finished");
         }, SEARCH_DURATION);
-      } catch (e) {
-        console.log("error", e);
+      } catch (error) {
+        log("Server discovery failed", String(error));
         setNotPossible(true);
       }
     })();

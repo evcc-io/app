@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { File, Paths } from "expo-file-system";
 import { Server } from "types";
+import { log } from "utils/log";
 
 // Android: the Glance widget runs in the app process, so a plain JSON file in
 // the document directory is enough. Keep the name in sync with SharedStore.kt.
@@ -46,7 +47,7 @@ function getExtensionStorage() {
 /**
  * Mirror the server list into the shared App Group so the iOS widget extension
  * can list servers in its config and authenticate its own /api/state fetches,
- * then ask WidgetKit to reload. Best-effort: failures are swallowed.
+ * then ask WidgetKit to reload. Best-effort: failures are logged.
  */
 export function syncWidgetServers(
   servers: Server[],
@@ -78,8 +79,8 @@ function syncIosWidgetServers(
       storage.remove(WidgetStorageKeys.ACTIVE_SERVER_ID);
     }
     mod.ExtensionStorage.reloadWidget();
-  } catch {
-    // widget sync is non-critical
+  } catch (error) {
+    log("Widget sync failed", String(error));
   }
 }
 
@@ -97,7 +98,7 @@ function syncAndroidWidgetServers(
     if (file.exists) file.delete();
     file.create();
     file.writeSync(JSON.stringify(payload));
-  } catch {
-    // widget sync is non-critical
+  } catch (error) {
+    log("Widget sync failed", String(error));
   }
 }

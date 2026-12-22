@@ -26,6 +26,7 @@ import {
   testLanguage,
   testingEnvironment,
 } from "helper/launchArguments";
+import { log } from "utils/log";
 
 if (testingEnvironment()) {
   Appearance.setColorScheme(testDarkMode() ? "dark" : "light");
@@ -40,6 +41,7 @@ if (!global.atob) {
 }
 
 SplashScreen.preventAutoHideAsync();
+log("App started");
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const SwitchServerStackNav =

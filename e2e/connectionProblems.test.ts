@@ -3,7 +3,12 @@ import http from "http";
 import net from "net";
 import { expect } from "detox";
 import { expect as jestExpect } from "@jest/globals";
-import { launchWithDeepLink, tapAfterWaitFor, waitForWebview } from "./helper";
+import {
+  expectSharedFile,
+  launchWithDeepLink,
+  tapAfterWaitFor,
+  waitForWebview,
+} from "./helper";
 
 // Stands in for evcc.cloud: proxies to the local evcc, or fails the way the
 // cloud proxy and the evcc tunnel do.
@@ -128,6 +133,37 @@ describe("Connection problems", () => {
     await device.launchApp({ newInstance: true });
     await expectProblem("remoteOffline");
     await expectRecovery("remoteOffline");
+  });
+
+  it("exports diagnostics from the version footer when offline", async () => {
+    setMode("remoteOffline");
+    await device.launchApp({ newInstance: true });
+
+    const logButton = element(by.id("shareLogs"));
+    const changeServer = element(by.id("changeServerOffline"));
+    await waitFor(changeServer).toBeVisible().withTimeout(10000);
+    await expect(logButton).not.toExist();
+
+    await tapAfterWaitFor(changeServer);
+    await waitFor(element(by.id("switchServerScreen")))
+      .toBeVisible()
+      .withTimeout(10000);
+
+    const platform = device.getPlatform();
+    await expectSharedFile(() => tapAfterWaitFor(logButton), {
+      name: /^evcc-\d{8}-\d{6}-app\.log$/,
+      text: new RegExp(
+        [
+          `^App ID: io\\.evcc\\.${platform}`,
+          "App version: \\d+\\.\\d+\\.\\d+[^\\n]*",
+          `OS: ${platform} \\d+[^\\n]*`,
+          "Device: (?:phone|tablet)[^\\n]*",
+          `Screen: [\\d.]+ x [\\d.]+ ${platform === "ios" ? "pt" : "dp"} \\([\\d.]+x\\)`,
+          "",
+          "\\S+Z App started\n[\\s\\S]*$",
+        ].join("\n"),
+      ),
+    });
   });
 
   it("login failed: no automatic retries", async () => {
