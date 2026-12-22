@@ -21,7 +21,7 @@ const NETWORK_SECURITY_CONFIG_FILE = "network_security_config.xml";
  * Otherwise build fails with:
  * "AAPT: error: XML or text declaration not at start of entity"
  */
-const NETWORK_SECURITY_CONFIG = `<?xml version="1.0" encoding="utf-8"?>
+export const NETWORK_SECURITY_CONFIG = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
   <base-config cleartextTrafficPermitted="true">
     <trust-anchors>

@@ -5,6 +5,7 @@ import {
 } from "expo/config-plugins";
 import fs from "fs";
 import path from "path";
+import { NETWORK_SECURITY_CONFIG } from "../trustUserCAs";
 
 /**
  * Adds a standalone Wear OS companion app (`:wear`) to the prebuilt Android
@@ -15,7 +16,7 @@ import path from "path";
  * `expo prebuild` stays the only step: this plugin scaffolds android/wear/,
  * wires settings.gradle, copies the Kotlin sources from targets/wear/kotlin,
  * and generates res/values*\/strings.xml from the #255 widget's
- * Localizable.xcstrings catalog. The `watch.*` keys, shared with the Apple
+ * widget-strings.xcstrings catalog. The `watch.*` keys, shared with the Apple
  * Watch app (evcc-io/app#349), are compiled into that catalog by
  * `npm run widget:strings` (scripts/build-widget-strings.mts): energy-flow
  * labels are reused from the evcc daemon's own translations (`../evcc/i18n`,
@@ -46,7 +47,7 @@ const WEAR_PACKAGE = "io.evcc.wear";
 // files need touching.
 const WEAR_APPLICATION_ID = "io.evcc.android";
 const WEAR_DIR = "android/wear"; // gitignored like android/, regenerated
-const XCSTRINGS = "targets/widget/Localizable.xcstrings"; // shared mode/status labels (#255) + watch.* (watch apps)
+const XCSTRINGS = "targets/widget-strings.xcstrings"; // shared mode/status labels (#255) + watch.* (watch apps)
 const APP_I18N = "i18n"; // only used to enumerate the locales this app ships
 
 // Pin against the versions Wear OS 4 (API 33+) / protolayout need. Bump together.
@@ -163,13 +164,13 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/wear_app_name"
         android:theme="@android:style/Theme.DeviceDefault"
-        android:usesCleartextTraffic="true">
+        android:networkSecurityConfig="@xml/network_security_config">
 
-        <!-- Same as :app's app.config.ts - users run evcc on plain-HTTP local
-             IPs, and Android blocks cleartext traffic by default for
-             targetSdk 28+. ApiClient.kt swallows the resulting exception into
-             FetchOutcome.Failure, so without this the watch silently shows
-             "server unavailable" for every HTTP (non-HTTPS) server. -->
+        <!-- Same as :app (trustUserCAs.ts): cleartext for plain-HTTP local IPs,
+             user-installed CAs for HTTPS with a private root. Android blocks
+             cleartext by default for targetSdk 28+. ApiClient.kt swallows
+             the resulting exception into FetchOutcome.Failure, so without
+             this the watch silently shows "server unavailable". -->
 
         <!-- Runs without the phone app installed: standalone, same as the iOS watch app. -->
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
@@ -357,6 +358,7 @@ function writeStrings(
   resDir: string,
   translations: Translations,
   locales: string[],
+  appName: string,
   sourceLang = "en",
 ) {
   const keys = Object.keys(translations).sort();
@@ -373,17 +375,18 @@ function writeStrings(
         const value =
           translations[key][locale] ?? translations[key][sourceLang];
         if (value === undefined) return null;
-        return `    <string name="${key.replace(/\./g, "_")}">${escapeAndroid(value)}</string>`;
+        const text = value.replaceAll("{{- appName}}", () => appName);
+        return `    <string name="${key.replace(/\./g, "_")}">${escapeAndroid(text)}</string>`;
       })
       .filter((l): l is string => l !== null)
       .join("\n");
-    const appName =
+    const appNameEntry =
       locale === sourceLang
-        ? '    <string name="wear_app_name">evcc</string>\n'
+        ? `    <string name="wear_app_name">${escapeAndroid(appName)}</string>\n`
         : "";
     fs.writeFileSync(
       path.join(dir, "strings.xml"),
-      `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${appName}${entries}\n</resources>\n`,
+      `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${appNameEntry}${entries}\n</resources>\n`,
     );
   }
 }
@@ -414,6 +417,11 @@ const withWearProject: ConfigPlugin = (config) =>
 
       fs.writeFileSync(path.join(wear, "build.gradle"), buildGradle());
       fs.writeFileSync(path.join(main, "AndroidManifest.xml"), manifest);
+      fs.mkdirSync(path.join(main, "res/xml"), { recursive: true });
+      fs.writeFileSync(
+        path.join(main, "res/xml/network_security_config.xml"),
+        NETWORK_SECURITY_CONFIG,
+      );
 
       // nodpi: ship one raster and skip Android's per-density scaling, same
       // as a single generic preview image would use regardless of qualifier.
@@ -447,7 +455,7 @@ const withWearProject: ConfigPlugin = (config) =>
       }
 
       const { translations, locales } = loadTranslations(root);
-      writeStrings(path.join(main, "res"), translations, locales);
+      writeStrings(path.join(main, "res"), translations, locales, config.name);
 
       return config;
     },
