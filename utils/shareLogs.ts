@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import { Dimensions, Platform } from "react-native";
 import { formatLogExport } from "utils/formatLogExport";
 import { getLogFile } from "utils/log";
@@ -25,8 +25,22 @@ export async function shareLogs() {
   );
 
   // Share a snapshot so later app activity doesn't change the exported report
-  const snapshot = new File(Paths.cache, "evcc-app-logs.txt");
-  snapshot.create({ overwrite: true });
+  const directory = new Directory(Paths.cache, "diagnostic_exports");
+  if (directory.exists) directory.delete();
+  directory.create();
+
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const date = [
+    now.getFullYear(),
+    pad(now.getMonth() + 1),
+    pad(now.getDate()),
+  ].join("");
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+    .map(pad)
+    .join("");
+  const snapshot = new File(directory, `evcc-${date}-${time}-app.log`);
+  snapshot.create();
   snapshot.writeSync(contents);
   return shareFile(snapshot, {
     mimeType: "text/plain",

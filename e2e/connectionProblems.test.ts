@@ -151,7 +151,7 @@ describe("Connection problems", () => {
 
     const platform = device.getPlatform();
     await expectSharedFile(() => tapAfterWaitFor(logButton), {
-      name: "evcc-app-logs.txt",
+      name: /^evcc-\d{8}-\d{6}-app\.log$/,
       text: new RegExp(
         [
           `^App ID: io\\.evcc\\.${platform}`,

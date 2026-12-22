@@ -7,7 +7,7 @@ const TIMEOUT = 20000; // twenty seconds
 
 export async function expectSharedFile(
   trigger: () => Promise<unknown>,
-  expected: { text: string | RegExp; name?: string },
+  expected: { text: string | RegExp; name?: string | RegExp },
 ) {
   const contents = element(by.id("sharedFileContents"));
   await expect(contents).not.toExist();
