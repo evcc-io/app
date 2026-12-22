@@ -61,6 +61,7 @@ export default function MainScreen({
   const [webViewKey, setWebViewKey] = useState(0);
   const [problem, setProblem] = useState<ConnectionProblem>();
   const [probing, setProbing] = useState(false);
+  const lastLoggedProblemRef = useRef<string>(undefined);
   const checkingRef = useRef(false);
   const connectedRef = useRef(false);
   const attemptRef = useRef(0);
@@ -161,8 +162,14 @@ export default function MainScreen({
         websocket: "WebSocket connection failed",
         httpError: "Server HTTP error",
       };
-      const message = messages[result.type];
-      log(result.type === "httpError" ? `${message} (${result.status})` : message);
+      const message =
+        result.type === "httpError"
+          ? `${messages.httpError} (${result.status})`
+          : messages[result.type];
+      if (message !== lastLoggedProblemRef.current) {
+        log(message);
+        lastLoggedProblemRef.current = message;
+      }
     }
     setProblem(result);
 
@@ -188,6 +195,7 @@ export default function MainScreen({
     checkingRef.current = false;
     connectedRef.current = false;
     attemptRef.current = 0;
+    lastLoggedProblemRef.current = undefined;
     loadRef.current.mounted = false;
     setIsConnected(false);
     setProblem(undefined);
@@ -201,6 +209,7 @@ export default function MainScreen({
     if (!connectedRef.current) log("Connected to server");
     connectedRef.current = true;
     attemptRef.current = 0;
+    lastLoggedProblemRef.current = undefined;
     setIsConnected(true);
     setProblem(undefined);
   }, []);

@@ -60,8 +60,7 @@ export async function probeServer(
       ...requestOptions(server),
       validateStatus: () => true,
     });
-  } catch (error) {
-    log("Server connection check failed", String(error));
+  } catch {
     // Android reports timeouts as generic network errors, so measure instead
     const timeout = Date.now() - start >= 0.9 * AXIOS_OPTIONS.timeout!;
     return { type: timeout ? "timeout" : "unreachable" };
