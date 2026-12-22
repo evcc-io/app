@@ -38,6 +38,11 @@
       "hint": "The server responded unexpectedly."
     }
   },
+  "logs": {
+    "diagnostics": "Diagnostics",
+    "share": "Share app logs",
+    "shareFailed": "Could not share app logs"
+  },
   "servers": {
     "changeServer": "Change Server",
     "switchServer": {

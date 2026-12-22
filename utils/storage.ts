@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BasicAuth, type NewServer, type Server } from "types";
+import { log } from "utils/log";
 
 export enum StorageKeys {
   SERVER_URL = "serverUrl", // legacy
@@ -43,6 +44,7 @@ async function migrateStorage() {
     StorageKeys.SERVER_URL,
     StorageKeys.BASIC_AUTH,
   ]);
+  log("Migrated legacy single-server settings");
 }
 
 export async function loadActiveServer(): Promise<Server | undefined> {
@@ -63,6 +65,7 @@ export async function loadServers(): Promise<Server[]> {
     servers.forEach((s, index) => (s.id ??= String(index)));
     await storeServers(servers);
     await storeNextServerId(servers.length);
+    log("Assigned IDs to saved servers");
   }
   return servers;
 }
@@ -100,6 +103,7 @@ export async function addServer(server: NewServer): Promise<Server> {
   const added = { ...server, id: await takeServerId(servers) };
   servers.push(added);
   await storeServers(servers);
+  log("Server added");
   return added;
 }
 
@@ -111,6 +115,7 @@ export async function updateServer(
   const updated = { ...server, id: servers[index].id };
   servers[index] = updated;
   await storeServers(servers);
+  log("Server updated");
   return updated;
 }
 
@@ -118,5 +123,6 @@ export async function removeServer(index: number): Promise<Server> {
   const servers = await loadServers();
   const server = servers.splice(index, 1);
   await storeServers(servers);
+  log("Server removed");
   return server[0];
 }

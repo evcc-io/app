@@ -1,32 +1,29 @@
 import "detox";
-import { byWebCss, waitForWebview, launchWithDeepLink } from "./helper";
+import {
+  byWebCss,
+  expectSharedFile,
+  waitForWebview,
+  launchWithDeepLink,
+} from "./helper";
 
 /**
  * evcc core emits `{type: "download", url, headers}` over the message bridge
  * when the user triggers an export; the app downloads natively, attaching
  * the webview's cookies and basic auth. Dispatch the event directly so the
- * test exercises the contract without depending on evcc's web UI. The
- * downloadCompleted marker renders the stored filename — so a 401 (missing
- * auth) fails the assertion.
+ * test exercises the contract without depending on evcc's web UI. Read the
+ * downloaded copy instead of opening the native share sheet.
  */
-async function triggerWebviewDownload(
-  path = "/api/sessions?format=csv",
-  expectedFilename?: string,
-) {
+const SESSIONS_CSV = "/api/sessions?format=csv&lang=en";
+const SESSION_CONTENTS = /^\uFEFF?Created,Finished,Charging point,[\s\S]+$/;
+
+function triggerWebviewDownload(path: string) {
   const pathJson = JSON.stringify(path);
-  await byWebCss("body").runScript(`() => {
+  return byWebCss("body").runScript(`() => {
     window.ReactNativeWebView.postMessage(JSON.stringify({
       type: "download",
       url: new URL(${pathJson}, window.location.href).toString(),
     }));
   }`);
-
-  const marker = waitFor(element(by.id("downloadCompleted")));
-  if (expectedFilename) {
-    await marker.toHaveText(expectedFilename).withTimeout(20000);
-  } else {
-    await marker.toExist().withTimeout(20000);
-  }
 }
 
 describe("Download file", () => {
@@ -35,7 +32,9 @@ describe("Download file", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await triggerWebviewDownload();
+    await expectSharedFile(() => triggerWebviewDownload(SESSIONS_CSV), {
+      text: SESSION_CONTENTS,
+    });
   });
 
   it("downloads a file from a server protected with basic auth", async () => {
@@ -47,7 +46,9 @@ describe("Download file", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await triggerWebviewDownload();
+    await expectSharedFile(() => triggerWebviewDownload(SESSIONS_CSV), {
+      text: SESSION_CONTENTS,
+    });
   });
 
   it("downloads a file protected by an HttpOnly cookie", async () => {
@@ -61,6 +62,12 @@ describe("Download file", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await triggerWebviewDownload("/cookietest/file.csv", "file.csv");
+    await expectSharedFile(
+      () => triggerWebviewDownload("/cookietest/file.csv"),
+      {
+        name: "file.csv",
+        text: /^cookie,present\s+testauth,letmein\s*$/,
+      },
+    );
   });
 });

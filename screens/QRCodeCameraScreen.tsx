@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AddServerParams, RootStackParamList } from "types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { testingEnvironment } from "helper/launchArguments";
+import { log } from "utils/log";
 
 export interface QrCodeData {
   title: string;
@@ -91,106 +92,115 @@ export default function QRCodeCameraScreen({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {memoizedHeader}
-      <SafeAreaView
-        style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 32 }}
-      >
-        {testingEnvironment() ? (
-          <Button
-            testID="testQrCodeDetected"
-            onPress={() =>
-              serverDetected({
-                url: "http://localhost:7080",
-                title: "Local Auth",
-                username: "admin",
-                password: "secret",
-              })
-            }
-          >
-            TestQrCodeDetected
-          </Button>
-        ) : (
-          <CameraView
-            style={{ flex: 1, borderRadius: radius.card }}
-            barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
-            onBarcodeScanned={
-              isScanning
-                ? (r) => {
-                    try {
-                      const qrcodeUrl = new URL(r.data);
+      <SafeAreaView style={{ flex: 1 }}>
+        {memoizedHeader}
+        <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: 32 }}>
+          {testingEnvironment() ? (
+            <Button
+              testID="testQrCodeDetected"
+              onPress={() =>
+                serverDetected({
+                  url: "http://localhost:7080",
+                  title: "Local Auth",
+                  username: "admin",
+                  password: "secret",
+                })
+              }
+            >
+              TestQrCodeDetected
+            </Button>
+          ) : (
+            <CameraView
+              style={{ flex: 1, borderRadius: radius.card }}
+              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+              onBarcodeScanned={
+                isScanning
+                  ? (r) => {
+                      try {
+                        const qrcodeUrl = new URL(r.data);
 
-                      const title = qrcodeUrl.searchParams.get("title") ?? "";
-                      const url = qrcodeUrl.searchParams.get("url") ?? "";
-                      const username =
-                        qrcodeUrl.searchParams.get("username") ?? "";
-                      const password =
-                        qrcodeUrl.searchParams.get("password") ?? "";
+                        const title = qrcodeUrl.searchParams.get("title") ?? "";
+                        const url = qrcodeUrl.searchParams.get("url") ?? "";
+                        const username =
+                          qrcodeUrl.searchParams.get("username") ?? "";
+                        const password =
+                          qrcodeUrl.searchParams.get("password") ?? "";
 
-                      if (
-                        qrcodeUrl.protocol === "evcc:" &&
-                        qrcodeUrl.hostname === "server" &&
-                        url
-                      ) {
-                        showStatus(
-                          t("servers.manually.qrcode.recognized"),
-                          "success",
-                        );
+                        if (
+                          qrcodeUrl.protocol === "evcc:" &&
+                          qrcodeUrl.hostname === "server" &&
+                          url
+                        ) {
+                          log("Server QR code detected");
+                          showStatus(
+                            t("servers.manually.qrcode.recognized"),
+                            "success",
+                          );
 
-                        serverDetected({
-                          title,
-                          url,
-                          username,
-                          password,
-                          required: !!username || !!password,
-                        });
-                      } else {
+                          serverDetected({
+                            title,
+                            url,
+                            username,
+                            password,
+                            required: !!username || !!password,
+                          });
+                        } else {
+                          log("Invalid server QR code");
+                          showStatus(
+                            t("servers.manually.qrcode.invalid"),
+                            "error",
+                          );
+                        }
+                      } catch (error) {
+                        log("Invalid server QR code", String(error));
                         showStatus(
                           t("servers.manually.qrcode.invalid"),
                           "error",
                         );
                       }
-                    } catch (e) {
-                      console.log("Error parsing qr code data: ", e);
-                      showStatus(t("servers.manually.qrcode.invalid"), "error");
                     }
-                  }
-                : undefined
-            }
-          />
-        )}
+                  : undefined
+              }
+            />
+          )}
 
-        <View
-          style={{ height: 60, justifyContent: "center", alignItems: "center" }}
-        >
-          {statusMessage ? (
-            <AppText
-              color={statusType === "success" ? "success" : "danger"}
-              variant="s1"
-              style={{ textAlign: "center" }}
-            >
-              {statusMessage}
-            </AppText>
-          ) : (
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Animated.View
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: colors.primary,
-                  opacity: pulseAnim,
-                  marginRight: 8,
-                }}
-              />
+          <View
+            style={{
+              height: 60,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {statusMessage ? (
               <AppText
-                color="hint"
+                color={statusType === "success" ? "success" : "danger"}
                 variant="s1"
                 style={{ textAlign: "center" }}
               >
-                {t("servers.manually.qrcode.scanning")}
+                {statusMessage}
               </AppText>
-            </View>
-          )}
+            ) : (
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Animated.View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: colors.primary,
+                    opacity: pulseAnim,
+                    marginRight: 8,
+                  }}
+                />
+                <AppText
+                  color="hint"
+                  variant="s1"
+                  style={{ textAlign: "center" }}
+                >
+                  {t("servers.manually.qrcode.scanning")}
+                </AppText>
+              </View>
+            )}
+          </View>
         </View>
       </SafeAreaView>
     </View>

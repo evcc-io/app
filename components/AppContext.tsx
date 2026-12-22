@@ -14,6 +14,7 @@ import * as Linking from "expo-linking";
 import { BasicAuth, NewServer, Server } from "types";
 import { sameServer } from "utils/server";
 import { syncWidgetServers } from "utils/widgetSync";
+import { log } from "utils/log";
 import {
   storeActiveServer,
   addServer as storageAddServer,
@@ -96,10 +97,15 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
       // had ids doesn't carry one
       const active =
         loadedServers.find((s) => sameServer(s, stored)) ?? loadedServers[0];
-      await setActiveServer(active);
+      await saveActiveServer(active);
+      if (active) log("Restored active server on startup");
       setServers(loadedServers);
       setIsLoading(false);
-    })();
+      log("Loaded saved servers");
+    })().catch((error: unknown) => {
+      log("Could not load saved servers", String(error));
+      throw error;
+    });
   }, []);
 
   // Keep the iOS widget's shared App Group in sync with the server list.
@@ -138,9 +144,14 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
     setPendingUrl(null);
   }, [pendingUrl, isLoading, servers, activeServer]);
 
-  const setActiveServer = async (server?: Server) => {
+  const saveActiveServer = async (server?: Server) => {
     setActiveServerState(server);
     await storeActiveServer(server);
+  };
+
+  const setActiveServer = async (server?: Server) => {
+    await saveActiveServer(server);
+    if (server) log("Server selected");
   };
 
   const addServer = async (server: NewServer) => {
