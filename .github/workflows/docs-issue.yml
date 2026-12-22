@@ -14,10 +14,19 @@ jobs:
       github.event.pull_request.base.repo.full_name == github.event.pull_request.head.repo.full_name &&
       contains(github.event.pull_request.labels.*.name, 'needs documentation')
     steps:
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.DOCS_ISSUE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_ISSUE_APP_PRIVATE_KEY }}
+          owner: evcc-io
+          repositories: docs
+          permission-issues: write
       - name: Create Docs Issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
-          github-token: ${{ secrets.DOCS_ISSUE_TOKEN }}
+          github-token: ${{ steps.app.outputs.token }}
           script: |
             const { title, html_url } = context.payload.pull_request;
             await github.rest.issues.create({
