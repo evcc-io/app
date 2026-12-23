@@ -143,8 +143,8 @@ jobs:
       - name: Check out Appshots
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Maschga/appshots
-          ref: cf21f67562cd36861baad8367384b025e965504a
+          repository: albertnahas/appshots
+          ref: a8ea34e9dcbf717f06dbc9dc36564a13ea7dacf4
           path: .appshots
           persist-credentials: false
 
