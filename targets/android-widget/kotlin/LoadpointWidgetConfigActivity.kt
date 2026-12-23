@@ -19,7 +19,9 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import __ANDROID_PACKAGE__.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -39,6 +41,8 @@ class LoadpointWidgetConfigActivity : Activity() {
     private val scope = MainScope()
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var pending: Pair<String, Int>? = null // (serverId, lpIndex) shown in the preview, ready to confirm
+    private var previewJob: Job? = null
+    private var loginServerId: String? = null
 
     private lateinit var titleView: TextView
     private lateinit var previewContainer: FrameLayout
@@ -64,6 +68,18 @@ class LoadpointWidgetConfigActivity : Activity() {
 
         setContentView(buildLayout())
         showServers()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val id = loginServerId ?: return
+        loginServerId = null
+        SharedStore.server(this, id)?.let { showLoadpoints(it) } ?: showServers()
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     private fun dp(v: Int): Int = TypedValue.applyDimension(
@@ -168,7 +184,12 @@ class LoadpointWidgetConfigActivity : Activity() {
         titleView.text = getString(R.string.widget_androidConfig_chooseLoadpoint)
         setRows(listOf(getString(R.string.widget_androidConfig_loading)), null)
         scope.launch {
-            val titles = withContext(Dispatchers.IO) { ApiClient.loadpointTitles(server) }
+            val result = withContext(Dispatchers.IO) { ApiClient.fetch(server, "[.loadpoints[].title]") }
+            if (result == FetchOutcome.LoginRequired) {
+                showLogin(server)
+                return@launch
+            }
+            val titles = if (result is FetchOutcome.Success) ApiClient.loadpointTitles(result.json) else emptyList()
             if (titles.isEmpty()) {
                 setRows(listOf(getString(R.string.widget_androidConfig_noLoadpoints)), null)
                 return@launch
@@ -177,15 +198,28 @@ class LoadpointWidgetConfigActivity : Activity() {
         }
     }
 
+    private fun showLogin(server: StoredServer, lpIndex: Int? = null) {
+        titleView.setText(R.string.widget_loginRequired_title)
+        previewContainer.visibility = View.GONE
+        setRows(listOf(getString(R.string.widget_loginRequired_body))) {
+            loginServerId = server.id
+            startActivity(loadpointIntent(this, server.id, lpIndex, login = true))
+        }
+    }
+
     /** Fetches the tapped loadpoint's live data and shows a preview of the real widget. */
     private fun preview(server: StoredServer, lpIndex: Int) {
+        previewJob?.cancel()
         pending = null
         confirmButton.visibility = View.GONE
         showPreview(WidgetPreview.message(this, getString(R.string.widget_androidConfig_loadingPreview), dark))
-        scope.launch {
-            val lp = withContext(Dispatchers.IO) {
-                (ApiClient.fetch(server, ".loadpoints[$lpIndex]") as? FetchOutcome.Success)?.json?.let { Loadpoint.parse(it) }
+        previewJob = scope.launch {
+            val result = withContext(Dispatchers.IO) { ApiClient.fetch(server, ".loadpoints[$lpIndex]") }
+            if (result == FetchOutcome.LoginRequired) {
+                showLogin(server, lpIndex)
+                return@launch
             }
+            val lp = (result as? FetchOutcome.Success)?.json?.let { Loadpoint.parse(it) }
             if (lp == null) {
                 showPreview(
                     WidgetPreview.message(
@@ -215,6 +249,7 @@ class LoadpointWidgetConfigActivity : Activity() {
             updateAppWidgetState(applicationContext, glanceId) {
                 it[SERVER_KEY] = serverId
                 it[LP_KEY] = lpIndex
+                it.remove(MODE_LOGIN_KEY)
             }
             LoadpointWidget().update(applicationContext, glanceId)
             setResult(

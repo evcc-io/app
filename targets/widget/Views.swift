@@ -26,6 +26,7 @@ struct ForecastWidgetView: View {
     c.host = "forecast"
     if let id = entry.serverId {
       c.queryItems = [URLQueryItem(name: "server", value: id)]
+      if case .loginRequired = entry.state { c.queryItems?.append(URLQueryItem(name: "login", value: "1")) }
     }
     return c.url
   }
@@ -38,6 +39,9 @@ struct ForecastWidgetView: View {
       MessageView(headerTitle: type.label, accent: Palette.make(type, scheme).headline,
                   symbol: "icloud.slash",
                   title: L.t("widget.noData.title"), message: L.t("widget.noData.body"))
+    case .loginRequired(let type):
+      MessageView(headerTitle: type.label, accent: Palette.make(type, scheme).headline,
+                  symbol: "lock", title: L.t("widget.loginRequired.title"), message: L.t("widget.loginRequired.body"))
     case .unreachable(let type):
       MessageView(headerTitle: type.label, accent: Palette.make(type, scheme).headline,
                   symbol: "wifi.slash",

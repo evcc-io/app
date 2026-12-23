@@ -69,6 +69,9 @@ export async function probeServer(
 
   const { status, data } = response;
   if (status < 400) return undefined;
+  // An opted-in auth proxy may serve its login page with 401 or 403
+  if (server.externalAuth && (status === 401 || status === 403))
+    return undefined;
   if (status === 401) return { type: "auth" };
   if (status === 429) return { type: "rateLimited" };
   // evcc.cloud: no tunnel from the evcc instance
@@ -92,6 +95,13 @@ export function retryDelay(
 
 export async function verifyEvccServer(server: NewServer) {
   const options = requestOptions(server);
+
+  // an auth proxy answers with a login page (302 to the IdP, 401/403 or a
+  // same-host form) instead of evcc; without a browser session only
+  // reachability can be checked
+  if (server.externalAuth) {
+    options.validateStatus = () => true;
+  }
 
   let response;
   try {
@@ -120,6 +130,9 @@ export async function verifyEvccServer(server: NewServer) {
   // check if response is from evcc
   const finalUrl = response.request.responseURL;
   const { data } = response;
+  if (server.externalAuth && !String(data).includes("evcc-app-compatible")) {
+    return server.url;
+  }
   if (!data.includes("evcc-app-compatible")) {
     if (data.includes("evcc")) {
       log("Incompatible evcc server");

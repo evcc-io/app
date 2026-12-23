@@ -53,6 +53,8 @@
       "authenticationRequired": "Authentication required",
       "checkAdress": "The server does not appear to be an {{- appName}} instance. Please check the address.",
       "checkAndSave": "Check and save",
+      "externalAuth": "Login via reverse proxy",
+      "externalAuthHint": "For SSO/OAuth proxies (e.g. Authentik, Authelia, oauth2-proxy). The login page opens inside the app. Google sign-in does not work in embedded browsers.",
       "loginRequired": "Server requires login.",
       "missingOrWrongAuthentication": "Missing or incorrect authentication",
       "password": "Password",
@@ -105,6 +107,10 @@
     "unreachable": {
       "title": "Server unreachable",
       "body": "Could not load the {{- appName}} instance."
+    },
+    "loginRequired": {
+      "title": "Login required",
+      "body": "Log in via the app"
     },
     "setup": {
       "title": "Set up {{- appName}}",

@@ -12,6 +12,7 @@ data class StoredServer(
     val username: String?,
     val password: String?,
     val authRequired: Boolean,
+    val externalAuth: Boolean = false,
 ) {
     val displayTitle: String
         get() = title?.takeIf { it.isNotBlank() } ?: url
@@ -43,6 +44,7 @@ object SharedStore {
                 username = o.optString("username").takeIf { it.isNotEmpty() },
                 password = o.optString("password").takeIf { it.isNotEmpty() },
                 authRequired = o.optBoolean("authRequired", false),
+                externalAuth = o.optBoolean("externalAuth", false),
             )
         }
     }

@@ -41,6 +41,7 @@ const AppContext = createContext({
   removeServer: async (_index: number) => {},
   // webview path a deep link wants to open (e.g. "/forecast"); MainScreen consumes it
   targetPath: undefined as string | undefined,
+  widgetLoginRequest: 0,
   clearTargetPath: () => {},
 });
 
@@ -50,6 +51,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
   const [servers, setServers] = useState<Server[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [targetPath, setTargetPath] = useState<string>();
+  const [widgetLoginRequest, setWidgetLoginRequest] = useState(0);
   const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
   // Load the URL from AsyncStorage on startup
@@ -108,7 +110,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
     });
   }, []);
 
-  // Keep the iOS widget's shared App Group in sync with the server list.
+  // Keep the widgets in sync with the server list.
   useEffect(() => {
     if (!isLoading) syncWidgetServers(servers, activeServer);
   }, [servers, activeServer, isLoading]);
@@ -133,6 +135,11 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
       if (typeof id === "string") {
         const match = servers.find((s) => s.id === id);
         if (match && !sameServer(match, activeServer)) setActiveServer(match);
+        // An open WebSocket can outlive the proxy login. Start a fresh web
+        // session even when the widget targets the already active server.
+        if (match?.externalAuth && queryParams?.["login"] === "1") {
+          setWidgetLoginRequest((request) => request + 1);
+        }
       }
       if (hostname === "loadpoint") {
         const lp = queryParams?.["lp"];
@@ -192,6 +199,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
         updateServer,
         removeServer,
         targetPath,
+        widgetLoginRequest,
         clearTargetPath: () => setTargetPath(undefined),
       }}
     >
