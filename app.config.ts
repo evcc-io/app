@@ -86,6 +86,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
         "@bacons/apple-targets",
         ["./scripts/withIosWidgetStrings.ts"],
         ["./scripts/androidWidget/withAndroidWidget.ts"],
+        ["./scripts/wearModule/withWearModule.ts"],
         ["./scripts/fdroid/configureFdroid.ts"],
         [
           "./scripts/detox/configureDetox.ts",
