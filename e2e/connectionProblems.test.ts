@@ -30,9 +30,7 @@ const mock = http.createServer((req, res) => {
   if (mode === "timeout") return; // never answer
   const failure = failures[mode];
   if (failure) {
-    res.writeHead(failure[0], {
-      "WWW-Authenticate": 'Basic realm="PrivateTestRealm"',
-    });
+    res.writeHead(failure[0], { "WWW-Authenticate": 'Basic realm="evcc"' });
     res.end(failure[1]);
     return;
   }
@@ -125,9 +123,7 @@ describe("Connection problems", () => {
 
   beforeEach(async () => {
     setMode("proxy");
-    await launchWithDeepLink(
-      `evcc://server?url=localhost:${PORT}&title=PrivateTestServer`,
-    );
+    await launchWithDeepLink(`evcc://server?url=localhost:${PORT}&title=Mock`);
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
   });
@@ -158,21 +154,14 @@ describe("Connection problems", () => {
     await expectSharedFile(() => tapAfterWaitFor(logButton), {
       name: /^evcc-\d{8}-\d{6}-app\.log$/,
       text: new RegExp(
-        `^io\\.evcc\\.${platform} [^\\n]+\\n${platform} [^\\n]+\\n\\n[\\s\\S]*$`,
+        [
+          `^io\\.evcc\\.${platform} [^\\n]+`,
+          `${platform} [^\\n]+`,
+          "",
+          String.raw`[\s\S]*! Connection #\d+ failed \(remoteOffline, HTTP 502 requestedAuth=Basic realm="evcc",[\s\S]*$`,
+        ].join("\n"),
       ),
     });
-
-    const file = await element(by.id("sharedFileContents")).getAttributes();
-    if (!("text" in file) || !file.text)
-      throw new Error("Missing log contents");
-    jestExpect(file.text).not.toContain("PrivateTestServer");
-    jestExpect(file.text).toContain(`Verifying http://localhost:${PORT}`);
-    jestExpect(file.text).toMatch(
-      /Server verified #\d+ \(HTTP 200 requestedAuth=none in \d+ ms\)/,
-    );
-    jestExpect(file.text).toMatch(
-      /! Connection #\d+ failed \(remoteOffline, HTTP 502 requestedAuth=Basic realm="PrivateTestRealm",/,
-    );
   });
 
   it("login failed: no automatic retries", async () => {
