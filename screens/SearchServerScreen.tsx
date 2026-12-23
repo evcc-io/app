@@ -10,7 +10,13 @@ import { useTranslation } from "react-i18next";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { NewServer, RootStackParamList } from "types";
 import { useAppContext } from "components/AppContext";
-import { fetchOrGetTitle, sameServer, verifyEvccServer } from "utils/server";
+import {
+  fetchTitle,
+  getTitle,
+  networkDetails,
+  sameServer,
+  verifyEvccServer,
+} from "utils/server";
 import AppText from "components/AppText";
 import Button from "components/Button";
 import TextLink from "components/TextLink";
@@ -20,9 +26,19 @@ import SearchPulse from "components/SearchPulse";
 import StatusCircle from "components/StatusCircle";
 import { useThemeColors } from "utils/theme";
 import { testingEnvironment } from "helper/launchArguments";
-import { log } from "utils/log";
+import { elapsedMs, errorDetails, log, nextLogId } from "utils/log";
 
 const SEARCH_DURATION = 60 * 1000;
+const DISCOVERY_PROTOCOLS = ["http", "https"];
+
+function toServer(service: ServiceDiscovery.Service): NewServer {
+  const scheme = service.type === "_http._tcp." ? "http" : "https";
+  const hostName = service.hostName.replace(/\.$/, "");
+  const port =
+    service.port === 80 || service.port === 443 ? "" : `:${service.port}`;
+  return { url: `${scheme}://${hostName}${port}`, basicAuth: {} };
+}
+
 export default function SearchServerScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, "SearchServer">) {
@@ -35,28 +51,31 @@ export default function SearchServerScreen({
   const [finished, setFinished] = useState(false);
   const [notPossible, setNotPossible] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [scan, setScan] = useState(() => ({
+    scanId: nextLogId(),
+    trigger: "initial",
+  }));
   const badgeProgress = useRef(new Animated.Value(0)).current;
 
-  const getUrl = (service: ServiceDiscovery.Service) => {
-    const scheme = service.type === "_http._tcp." ? "http" : "https";
-    const hostName = service.hostName.endsWith(".")
-      ? service.hostName.slice(0, -1)
-      : service.hostName;
-    const port =
-      service.port === 80 || service.port === 443 ? "" : `:${service.port}`;
-    return `${scheme}://${hostName}${port}`;
-  };
-
-  const toServer = (service: ServiceDiscovery.Service): NewServer => {
-    return { url: getUrl(service), basicAuth: {} };
-  };
-
   const scanNetwork = useCallback(() => {
-    let timeout: NodeJS.Timeout | undefined;
-    log("Server discovery started");
-    ServiceDiscovery.stopSearch("http");
-    ServiceDiscovery.stopSearch("https");
+    setScan({ scanId: nextLogId(), trigger: "retry" });
+  }, []);
 
+  useEffect(() => {
+    const label = `mDNS scan #${scan.scanId}`;
+    const startedAt = performance.now();
+    const discoveredServers = new Map<string, NewServer>();
+    let servicesWithoutHost = 0;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    log(
+      `${label} started (${scan.trigger}, ${DISCOVERY_PROTOCOLS.join("/")}, ${SEARCH_DURATION / 1000}s timeout)`,
+    );
+    void networkDetails().then(({ description }) => {
+      if (!stopped) log(`${label} on ${description}`);
+    });
+
+    setNotPossible(false);
     setFinished(false);
     setFound([]);
     setSelectedIndex(0);
@@ -65,66 +84,92 @@ export default function SearchServerScreen({
     const isEvcc = (service: ServiceDiscovery.Service) =>
       service.name.toLowerCase().startsWith("evcc");
 
+    function showServer(server: NewServer, title?: string) {
+      // Ignore lookups from a previous scan or a service that has since disappeared.
+      if (stopped || discoveredServers.get(server.url) !== server) return;
+      try {
+        server.title = title || getTitle(server);
+      } catch (error) {
+        discoveredServers.delete(server.url);
+        log(`${label} could not prepare server (${errorDetails(error)})`);
+        return;
+      }
+      setFound((found) => [...found, server]);
+    }
+
     const foundListener = ServiceDiscovery.addEventListener(
       "serviceFound",
-      async (service: ServiceDiscovery.Service) => {
-        if (isEvcc(service)) {
-          log("Server found");
-          const server = toServer(service);
-          server.title = await fetchOrGetTitle(server);
-
-          setFound((found) => {
-            if (!found.some((f) => sameServer(f, server))) {
-              return [...found, server];
-            } else {
-              return found;
-            }
-          });
+      async (service) => {
+        if (stopped || !isEvcc(service)) return;
+        if (!service.hostName) {
+          servicesWithoutHost++;
+          return;
         }
+        const server = toServer(service);
+        if (discoveredServers.has(server.url)) return;
+        discoveredServers.set(server.url, server);
+        const addresses = service.addresses.join(", ");
+        log(
+          `${label} found ${server.url} (${addresses || "no addresses"}) port=${service.port} hasInternalUrl=${!!service.txt?.["internal_url"]} hasExternalUrl=${!!service.txt?.["external_url"]}`,
+        );
+        showServer(server, await fetchTitle(server));
       },
     );
 
     const lostListener = ServiceDiscovery.addEventListener(
       "serviceLost",
-      async (service: ServiceDiscovery.Service) => {
-        if (isEvcc(service)) {
-          const server = toServer(service);
-          setFound((found) => found.filter((f) => !sameServer(f, server)));
-        }
+      (service) => {
+        if (stopped || !isEvcc(service) || !service.hostName) return;
+        const server = toServer(service);
+        if (!discoveredServers.delete(server.url)) return;
+        log(`${label} lost ${server.url}`);
+        setFound((found) => found.filter((f) => !sameServer(f, server)));
       },
     );
 
-    (async () => {
-      try {
-        await Promise.all([
-          ServiceDiscovery.startSearch("http"),
-          ServiceDiscovery.startSearch("https"),
-        ]);
-
-        timeout = setTimeout(() => {
-          ServiceDiscovery.stopSearch("http");
-          ServiceDiscovery.stopSearch("https");
-          foundListener.remove();
-          lostListener.remove();
-          setFinished(true);
-          log("Server discovery finished");
-        }, SEARCH_DURATION);
-      } catch (error) {
-        log("Server discovery failed", String(error));
-        setNotPossible(true);
-      }
-    })();
-
-    return () => {
+    function stop(reason: string) {
+      if (stopped) return;
+      stopped = true;
+      const ready = [...discoveredServers.values()].filter(
+        (server) => server.title !== undefined,
+      ).length;
+      log(
+        `${label} ${reason} after ${elapsedMs(startedAt)} ms, ${ready} of ${discoveredServers.size} servers ready withoutHost=${servicesWithoutHost}`,
+      );
       clearTimeout(timeout);
-      ServiceDiscovery.stopSearch("http");
-      ServiceDiscovery.stopSearch("https");
       foundListener.remove();
       lostListener.remove();
-    };
-  }, []);
+      for (const protocol of DISCOVERY_PROTOCOLS) {
+        ServiceDiscovery.stopSearch(protocol).catch((error: unknown) => {
+          log(`${label} could not stop ${protocol} (${errorDetails(error)})`);
+        });
+      }
+    }
 
-  useEffect(() => scanNetwork(), [scanNetwork]);
+    async function start(protocol: string) {
+      try {
+        await ServiceDiscovery.startSearch(protocol);
+      } catch (error) {
+        if (stopped) return;
+        stop(`failed to start ${protocol} (${errorDetails(error)})`);
+        setNotPossible(true);
+      }
+    }
+
+    void Promise.all(DISCOVERY_PROTOCOLS.map(start)).then(() => {
+      if (stopped) return;
+      timeout = setTimeout(() => {
+        // Keep late discoveries selectable even if their title request is pending.
+        for (const server of discoveredServers.values()) {
+          if (server.title === undefined) showServer(server);
+        }
+        stop("finished");
+        setFinished(true);
+      }, SEARCH_DURATION);
+    });
+
+    return () => stop("stopped");
+  }, [scan]);
 
   // success badge pop-in once the first instance appears
   const hasResult = found.length > 0;
@@ -145,16 +190,18 @@ export default function SearchServerScreen({
     async (server: NewServer) => {
       setConnecting(true);
       try {
-        const finalUrl = await verifyEvccServer(server);
-        const verifiedServer = { ...server, url: finalUrl };
-        await setActiveServer(await addServer(verifiedServer));
+        const finalUrl = await verifyEvccServer(
+          server,
+          `discovery #${scan.scanId}`,
+        );
+        await setActiveServer(await addServer({ ...server, url: finalUrl }));
       } catch (error) {
         Alert.alert((error as Error).message);
       } finally {
         setConnecting(false);
       }
     },
-    [addServer, setActiveServer],
+    [addServer, setActiveServer, scan.scanId],
   );
 
   const goBack = useCallback(() => {
@@ -167,7 +214,7 @@ export default function SearchServerScreen({
     navigation.navigate("AddServer");
   }, [navigation]);
 
-  const selected: NewServer | undefined = found[selectedIndex] ?? found[0];
+  const selected = found[selectedIndex] ?? found[0];
   const multi = found.length > 1;
 
   return (

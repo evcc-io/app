@@ -131,7 +131,8 @@ export default function QRCodeCameraScreen({
                           qrcodeUrl.hostname === "server" &&
                           url
                         ) {
-                          log("Server QR code detected");
+                          const required = !!username || !!password;
+                          log(`Server QR code detected auth=${required}`);
                           showStatus(
                             t("servers.manually.qrcode.recognized"),
                             "success",
@@ -142,17 +143,17 @@ export default function QRCodeCameraScreen({
                             url,
                             username,
                             password,
-                            required: !!username || !!password,
+                            required,
                           });
                         } else {
-                          log("Invalid server QR code");
+                          log("Invalid server QR code (invalid server link)");
                           showStatus(
                             t("servers.manually.qrcode.invalid"),
                             "error",
                           );
                         }
-                      } catch (error) {
-                        log("Invalid server QR code", String(error));
+                      } catch {
+                        log("Invalid server QR code (invalid URL)");
                         showStatus(
                           t("servers.manually.qrcode.invalid"),
                           "error",

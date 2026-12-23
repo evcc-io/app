@@ -14,7 +14,7 @@ import * as Linking from "expo-linking";
 import { BasicAuth, NewServer, Server } from "types";
 import { sameServer } from "utils/server";
 import { syncWidgetServers } from "utils/widgetSync";
-import { log } from "utils/log";
+import { errorDetails, log } from "utils/log";
 import {
   storeActiveServer,
   addServer as storageAddServer,
@@ -54,6 +54,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
 
   // Load the URL from AsyncStorage on startup
   useEffect(() => {
+    let phase = "load saved servers";
     (async () => {
       // needed for e2e migration test
       if (testLegacyServerConfig()) {
@@ -92,18 +93,24 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
       }
 
       const loadedServers = await loadServers();
+      log(`Loaded servers count=${loadedServers.length}`);
+      phase = "load active server";
       const stored = await loadActiveServer();
       // take the active server from the list: a copy stored before servers
       // had ids doesn't carry one
-      const active =
-        loadedServers.find((s) => sameServer(s, stored)) ?? loadedServers[0];
+      const matchingServer = loadedServers.find((s) => sameServer(s, stored));
+      const active = matchingServer ?? loadedServers[0];
+      if (stored && !matchingServer) {
+        log(
+          `Saved selection #${stored.id} missing from server list (${stored.url})`,
+        );
+      }
+      phase = "save active server";
       await saveActiveServer(active);
-      if (active) log("Restored active server on startup");
       setServers(loadedServers);
       setIsLoading(false);
-      log("Loaded saved servers");
     })().catch((error: unknown) => {
-      log("Could not load saved servers", String(error));
+      log(`Could not ${phase} (${errorDetails(error)})`);
       throw error;
     });
   }, []);
@@ -128,6 +135,7 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (!pendingUrl || isLoading) return;
     const { hostname, queryParams } = Linking.parse(pendingUrl);
+    if (hostname === "server") log("Server setup link opened");
     if (hostname === "forecast" || hostname === "loadpoint") {
       const id = queryParams?.["server"];
       if (typeof id === "string") {
@@ -151,7 +159,8 @@ export const AppProvider = ({ children }: PropsWithChildren) => {
 
   const setActiveServer = async (server?: Server) => {
     await saveActiveServer(server);
-    if (server) log("Server selected");
+    if (server) log(`Selected server #${server.id}`);
+    else log("Active server cleared");
   };
 
   const addServer = async (server: NewServer) => {
