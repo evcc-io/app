@@ -25,7 +25,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
       slug: getEnv(Envs.EVCC_APP_CUSTOM_EXPO_SLUG) ?? "evcc",
       scheme: SCHEME,
       description: "smart charging",
-      version: "1.7.2",
+      version: "1.7.3",
       orientation: "default",
       icon:
         getEnv(Envs.EVCC_APP_CUSTOM_LOGO_LIGHT) ?? "./assets/icon-light.png",
@@ -57,7 +57,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
         config: {
           usesNonExemptEncryption: false,
         },
-        buildNumber: "54",
+        buildNumber: "55",
       },
       android: {
         permissions: [
@@ -76,7 +76,7 @@ export default ({ config, projectRoot }: ConfigContext) => {
               Envs.EVCC_APP_CUSTOM_ANDROID_ADAPTIVE_ICON_BACKGROUND_COLOR,
             ) ?? "#010322",
         },
-        versionCode: 54,
+        versionCode: 55,
       },
       web: {
         favicon:

@@ -11,10 +11,11 @@ const AXIOS_OPTIONS: AxiosRequestConfig = {
 };
 
 export function cleanServerUrl(url: string) {
-  let result = url.trim();
-  if (!result.startsWith("http://") && !result.startsWith("https://")) {
-    result = `http://${result}`;
-  }
+  const trimmed = url.trim();
+  const scheme = trimmed.match(/^https?:\/\//i)?.[0];
+  let result = scheme
+    ? scheme.toLowerCase() + trimmed.slice(scheme.length)
+    : `http://${trimmed}`;
   if (!result.endsWith("/")) {
     result += "/";
   }
