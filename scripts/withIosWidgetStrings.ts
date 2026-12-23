@@ -23,7 +23,7 @@ const withIosWidgetStrings: ConfigPlugin = (config) =>
         2,
       );
       writeFileSync(
-        join(projectRoot, "targets/widget/Localizable.xcstrings"),
+        join(projectRoot, "targets/_shared/Localizable.xcstrings"),
         `${output}\n`,
       );
       return config;
