@@ -18,9 +18,11 @@ struct StoredServer: Codable, Identifiable {
 
 /// Reads the server list the app writes into the shared App Group container.
 enum SharedStore {
-  static let appGroup = "group.io.evcc.app"
-
-  private static var defaults: UserDefaults? { UserDefaults(suiteName: appGroup) }
+  private static var defaults: UserDefaults? {
+    guard let appGroup = Bundle.main.object(forInfoDictionaryKey: "EvccAppGroup") as? String,
+          !appGroup.isEmpty else { return nil }
+    return UserDefaults(suiteName: appGroup)
+  }
 
   /// `ExtensionStorage.set(key, string)` stores a plain string, so read it back
   /// as a string and decode the JSON ourselves.
