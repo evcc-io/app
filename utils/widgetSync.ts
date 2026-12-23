@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { Server } from "types";
-import { log } from "utils/log";
+import { errorDetails, log } from "utils/log";
 
 const APP_GROUP = "group.io.evcc.app";
 
@@ -80,7 +80,7 @@ function syncIosWidgetServers(
     }
     mod.ExtensionStorage.reloadWidget();
   } catch (error) {
-    log("Widget sync failed", String(error));
+    log(`Widget sync failed (${errorDetails(error)})`);
   }
 }
 
@@ -99,6 +99,6 @@ function syncAndroidWidgetServers(
     file.create();
     file.writeSync(JSON.stringify(payload));
   } catch (error) {
-    log("Widget sync failed", String(error));
+    log(`Widget sync failed (${errorDetails(error)})`);
   }
 }

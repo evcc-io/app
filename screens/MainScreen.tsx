@@ -7,6 +7,7 @@ import {
   Platform,
   BackHandler,
   AppState,
+  useWindowDimensions,
 } from "react-native";
 import * as Linking from "expo-linking";
 import * as Haptics from "expo-haptics";
@@ -15,26 +16,49 @@ import { addNetworkStateListener } from "expo-network";
 import AppText from "components/AppText";
 import TextLink from "components/TextLink";
 import SharedFileMarker from "components/SharedFileMarker";
-import { ConnectionProblem, probeServer, retryDelay } from "utils/server";
+import {
+  ConnectionProblem,
+  httpUrl,
+  networkDescription,
+  probeServer,
+  retryDelay,
+} from "utils/server";
 import { useThemeColors } from "utils/theme";
-import { useAppContext } from "../components/AppContext";
+import { useAppContext } from "components/AppContext";
 import { useTranslation } from "react-i18next";
-import { USER_AGENT } from "../utils/constants";
+import { USER_AGENT } from "utils/constants";
 import {
   ShouldStartLoadRequest,
   WebViewNavigation,
+  WebViewNavigationEvent,
+  WebViewErrorEvent,
   WebViewOpenWindowEvent,
 } from "react-native-webview/lib/WebViewTypes";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "types";
 import CookieManager from "@preeternal/react-native-cookie-manager";
 import { encode } from "base-64";
-import { shareFileFromUrl, type SharedFile } from "utils/shareFile";
+import {
+  downloadFileFromUrl,
+  shareFile,
+  type SharedFile,
+} from "utils/shareFile";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
-import { log } from "utils/log";
+import {
+  connectionProblems,
+  elapsedMs,
+  errorDetails,
+  log,
+  nextLogId,
+} from "utils/log";
+import {
+  webViewModuleErrorJs,
+  webViewPageInfo,
+  webViewPageInfoJs,
+} from "utils/webViewDiagnostics";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -45,12 +69,30 @@ const safeAreaJs = (i: EdgeInsets) => `
   document.documentElement.classList.toggle("safe-area-side", ${i.left > 0 || i.right > 0});
   true;`;
 
+type WebViewLoad = {
+  id?: number;
+  startedAt?: number;
+  endedAt?: number;
+  reportedOffline?: boolean;
+  retry?: boolean;
+};
+
+function newConnection() {
+  return {
+    id: nextLogId(),
+    startedAt: performance.now(),
+    online: false,
+    attempt: 0,
+  };
+}
+
 export default function MainScreen({
   navigation,
 }: NativeStackScreenProps<RootStackParamList, "Main">) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { width, height, fontScale } = useWindowDimensions();
   const { activeServer, targetPath, clearTargetPath } = useAppContext();
   const webViewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
@@ -61,17 +103,13 @@ export default function MainScreen({
   const [webViewKey, setWebViewKey] = useState(0);
   const [problem, setProblem] = useState<ConnectionProblem>();
   const [probing, setProbing] = useState(false);
-  const lastLoggedProblemRef = useRef<string>(undefined);
-  const checkingRef = useRef(false);
-  const connectedRef = useRef(false);
-  const attemptRef = useRef(0);
-  const generationRef = useRef(0);
+  const connectionRef = useRef<ReturnType<typeof newConnection>>(undefined);
+  const probeRef = useRef<number>(undefined);
   const checkTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const loadRef = useRef({
-    mounted: false,
-    loading: false,
-    endedAt: 0,
-  });
+  const loadRef = useRef<WebViewLoad>(undefined);
+  const lastPageInfo = useRef<string>(undefined);
+  const backgroundedAtRef = useRef<number>(undefined);
+  const resumedAtRef = useRef<number>(undefined);
   const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
 
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
@@ -89,10 +127,12 @@ export default function MainScreen({
     [required, username, password],
   );
 
-  // injectedJavaScript only runs on load; re-push insets on rotation
+  // Send updated insets and measure the viewport after the app window changes.
   useEffect(() => {
-    webViewRef.current?.injectJavaScript(safeAreaJs(insets));
-  }, [insets]);
+    webViewRef.current?.injectJavaScript(
+      `${safeAreaJs(insets)}${webViewPageInfoJs}`,
+    );
+  }, [insets, width, height]);
 
   // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
   // it's connected. The web UI handles the actual routing (added separately).
@@ -123,114 +163,145 @@ export default function MainScreen({
 
   // Probes the server while disconnected and (re)loads the web UI once it
   // answers. Reschedules itself with backoff until the web UI reports online.
-  const check = useCallback(async () => {
-    if (!activeServer?.url || checkingRef.current) return;
-    clearTimeout(checkTimerRef.current);
-    const generation = generationRef.current;
-    checkingRef.current = true;
-    setProbing(true);
-    let result = await probeServer(activeServer);
-    if (generation !== generationRef.current) return; // server switched meanwhile
-    checkingRef.current = false;
-    setProbing(false);
-    if (connectedRef.current) return;
+  const check = useCallback(
+    async (trigger = "scheduled retry") => {
+      const connection = connectionRef.current;
+      if (!activeServer?.url || !connection || connection.online) return;
+      if (probeRef.current !== undefined) return;
 
-    const attempt = attemptRef.current++;
-    const load = loadRef.current;
-    if (result) {
-      // unmounting also stops the web UI's own reconnect attempts
-      load.mounted = false;
-      setWebViewKey(0);
-    } else if (!load.mounted) {
-      load.mounted = true;
-      load.loading = true;
-      setWebViewKey((k) => k + 1);
-    } else if (!load.loading && Date.now() - load.endedAt > 5000) {
-      // page loaded, but its websocket didn't connect
-      result = { type: "websocket" };
-      load.loading = true;
-      setWebViewKey((k) => k + 1);
-    }
-    if (result) {
-      const messages: Record<ConnectionProblem["type"], string> = {
-        offline: "Device is offline",
-        unreachable: "Server unreachable",
-        timeout: "Server connection timed out",
-        auth: "Server login failed",
-        rateLimited: "Server rate limit reached",
-        remoteOffline: "Remote evcc instance is offline",
-        websocket: "WebSocket connection failed",
-        httpError: "Server HTTP error",
-      };
-      const message =
-        result.type === "httpError"
-          ? `${messages.httpError} (${result.status})`
-          : messages[result.type];
-      if (message !== lastLoggedProblemRef.current) {
-        log(message);
-        lastLoggedProblemRef.current = message;
+      clearTimeout(checkTimerRef.current);
+      const probeId = nextLogId();
+      probeRef.current = probeId;
+      setProbing(true);
+      const probe = await probeServer(activeServer);
+      // The WebView may have reconnected or switched servers while we waited.
+      if (probeRef.current !== probeId) return;
+      probeRef.current = undefined;
+      setProbing(false);
+
+      const attempt = connection.attempt++;
+      const timing = `attempt ${attempt + 1} in ${probe.durationMs} ms (${trigger})`;
+      const load = loadRef.current;
+      let result = probe.problem;
+      if (result) {
+        // Unmounting also stops the web UI's own reconnect attempts.
+        loadRef.current = undefined;
+        setWebViewKey(0);
+      } else if (!load) {
+        connectionProblems.reset();
+        log(
+          `Server responded to probe #${probeId} (${probe.description}), ${timing}`,
+        );
+        loadRef.current = {};
+        setWebViewKey((key) => key + 1);
+      } else if (
+        load.endedAt !== undefined &&
+        Date.now() - load.endedAt > 5000
+      ) {
+        // The HTTP check succeeded, but the web UI hasn't reported live data.
+        result = { type: "websocket" };
+        loadRef.current = { retry: true };
+        setWebViewKey((key) => key + 1);
       }
-    }
-    setProblem(result);
 
-    clearTimeout(checkTimerRef.current);
-    const delay = retryDelay(result, attempt);
-    if (delay !== undefined) checkTimerRef.current = setTimeout(check, delay);
-  }, [activeServer]);
+      const delay = retryDelay(result, attempt);
+      if (result) {
+        connectionProblems.record(
+          `Connection #${connection.id} failed (${result.type}, ${probe.description})`,
+          `${timing} retryMs=${delay?.toFixed(0) ?? "none"}`,
+        );
+      }
+      setProblem(result);
+      if (delay !== undefined) checkTimerRef.current = setTimeout(check, delay);
+    },
+    [activeServer],
+  );
 
-  const retry = useCallback(() => {
-    attemptRef.current = 0;
-    check();
-  }, [check]);
+  const retry = useCallback(
+    (trigger: string) => {
+      if (connectionRef.current) connectionRef.current.attempt = 0;
+      check(trigger);
+    },
+    [check],
+  );
 
   const retryManually = useCallback(() => {
+    connectionProblems.reset();
     log("Manual connection retry");
-    retry();
+    retry("manual retry");
   }, [retry]);
 
-  // Switching servers starts disconnected; the WebView mounts once the server answers
+  // Switching servers starts disconnected. The WebView mounts after a successful probe.
   useEffect(() => {
-    log("Connecting to server");
-    generationRef.current++;
-    checkingRef.current = false;
-    connectedRef.current = false;
-    attemptRef.current = 0;
-    lastLoggedProblemRef.current = undefined;
-    loadRef.current.mounted = false;
+    if (!activeServer?.url) return;
+    const trigger = connectionRef.current ? "server changed" : "initial";
+    connectionRef.current = newConnection();
+    resumedAtRef.current = undefined;
+    loadRef.current = undefined;
+    lastPageInfo.current = undefined;
     setIsConnected(false);
     setProblem(undefined);
     setWebViewKey(0);
-    check();
-    return () => clearTimeout(checkTimerRef.current);
-  }, [check]);
+    log(
+      `Connecting to server #${activeServer.id} at ${activeServer.url} (connection #${connectionRef.current.id}) auth=${!!basicAuthCredential}`,
+    );
+    check(trigger);
+    return () => {
+      probeRef.current = undefined;
+      clearTimeout(checkTimerRef.current);
+      connectionProblems.reset();
+    };
+  }, [activeServer, basicAuthCredential, check]);
 
   const setOnline = useCallback(() => {
+    const connection = connectionRef.current;
+    const resumedAt = resumedAtRef.current;
+    if (!connection || (connection.online && resumedAt === undefined)) return;
     clearTimeout(checkTimerRef.current);
-    if (!connectedRef.current) log("Connected to server");
-    connectedRef.current = true;
-    attemptRef.current = 0;
-    lastLoggedProblemRef.current = undefined;
+    probeRef.current = undefined;
+    setProbing(false);
+    connectionProblems.reset();
+    log(
+      `Connected to server (connection #${connection.id}) in ${elapsedMs(resumedAt ?? connection.startedAt)} ms resumed=${resumedAt !== undefined}`,
+    );
+    resumedAtRef.current = undefined;
+    connection.online = true;
+    connection.attempt = 0;
     setIsConnected(true);
     setProblem(undefined);
   }, []);
 
-  const setOffline = useCallback(() => {
-    setIsConnected(false);
-    if (!connectedRef.current) return; // check loop already running
-    log("Disconnected from server");
-    connectedRef.current = false;
-    // the web UI retries brief drops itself, give it a moment
-    checkTimerRef.current = setTimeout(check, 5000);
-  }, [check]);
+  const setOffline = useCallback(
+    (
+      source: "websocket" | "load error" | "HTTP error" | "process terminated",
+    ) => {
+      const load = loadRef.current;
+      const wasOnline = connectionRef.current?.online;
+      if (load && source === "websocket" && !load.reportedOffline) {
+        load.reportedOffline = true;
+        if (!wasOnline && !load.retry) log("Web UI reported offline");
+      }
+      if (!wasOnline) return; // probe loop already running
+      setIsConnected(false);
+      const next = newConnection();
+      log(`Disconnected from server (${source}), reconnecting as #${next.id}`);
+      connectionRef.current = next;
+      // The web UI retries brief drops itself, give it a moment.
+      checkTimerRef.current = setTimeout(() => check("disconnected"), 5000);
+    },
+    [check],
+  );
 
   // A new network (back online, WiFi <-> mobile) may reach the server, try
   // right away. Only on actual changes, so a chatty listener can't hammer.
   useEffect(() => {
     let last = "";
-    const sub = addNetworkStateListener(({ type, isConnected }) => {
-      const state = `${type}|${isConnected}`;
-      if (state !== last && !connectedRef.current) retry();
+    const sub = addNetworkStateListener((network) => {
+      const state = networkDescription(network);
+      if (state === last) return;
       last = state;
+      log(`Network ${state} webViewOnline=${!!connectionRef.current?.online}`);
+      if (!connectionRef.current?.online) retry("network changed");
     });
     return () => sub.remove();
   }, [retry]);
@@ -238,7 +309,21 @@ export default function MainScreen({
   // Timers don't run in background, check right away when coming back
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active" && !connectedRef.current) check();
+      if (state === "background" && backgroundedAtRef.current === undefined) {
+        backgroundedAtRef.current = Date.now();
+        resumedAtRef.current = undefined;
+        log(`App entered background online=${!!connectionRef.current?.online}`);
+      }
+      if (state !== "active") return;
+      const backgroundedAt = backgroundedAtRef.current;
+      if (backgroundedAt !== undefined) {
+        backgroundedAtRef.current = undefined;
+        resumedAtRef.current = performance.now();
+        log(
+          `App resumed after ${Math.max(0, Date.now() - backgroundedAt)} ms online=${!!connectionRef.current?.online}`,
+        );
+      }
+      if (!connectionRef.current?.online) check("foreground");
     });
     return () => sub.remove();
   }, [check]);
@@ -294,6 +379,10 @@ export default function MainScreen({
       url: string;
       headers?: Record<string, string>;
     }) => {
+      const download = `WebView download #${nextLogId()}`;
+      const startedAt = performance.now();
+      let phase = "prepare";
+      log(`${download} requested from ${url}`);
       // attach the webview's auth cookie, basic auth and event headers
       try {
         const requestHeaders = { ...headers };
@@ -307,12 +396,30 @@ export default function MainScreen({
           requestHeaders["Authorization"] =
             `Basic ${encode(`${username}:${password}`)}`;
         }
-        setDownloadedFile(await shareFileFromUrl(url, requestHeaders));
+        phase = "download";
+        const hasCookie = Object.entries(requestHeaders).some(
+          ([key, value]) => key.toLowerCase() === "cookie" && !!value,
+        );
+        log(
+          `${download} started auth=${!!basicAuthCredential} hasCookie=${hasCookie}`,
+        );
+        const file = await downloadFileFromUrl(url, requestHeaders);
+        phase = "share";
+        log(`${download} ready in ${elapsedMs(startedAt)} ms`);
+        setDownloadedFile(await shareFile(file));
+        log(`${download} sharing finished after ${elapsedMs(startedAt)} ms`);
       } catch (error) {
-        log("WebView download failed", String(error));
+        log(
+          `${download} failed during ${phase} after ${elapsedMs(startedAt)} ms (${errorDetails(error)})`,
+        );
       }
     },
     [basicAuthCredential],
+  );
+
+  const serverOrigin = useMemo(
+    () => httpUrl(activeServer?.url)?.origin,
+    [activeServer?.url],
   );
 
   const handleMessage = useCallback(
@@ -320,7 +427,7 @@ export default function MainScreen({
       const data = JSON.parse(event.nativeEvent.data);
       switch (data.type) {
         case "offline":
-          setOffline();
+          setOffline("websocket");
           break;
         case "online":
           setOnline();
@@ -331,6 +438,24 @@ export default function MainScreen({
         case "download":
           handleDownload(data);
           break;
+        case "appPageInfo":
+        case "appModuleLoadFailed": {
+          if (
+            !serverOrigin ||
+            httpUrl(event.nativeEvent.url)?.origin !== serverOrigin
+          )
+            break;
+          if (data.type === "appModuleLoadFailed") {
+            log(`Web UI module load failed (${data.message})`);
+            break;
+          }
+          const page = `${webViewPageInfo(data)}, window ${width}x${height}, font scale ${fontScale}, insets ${insets.top}/${insets.right}/${insets.bottom}/${insets.left}`;
+          if (lastPageInfo.current !== page) {
+            lastPageInfo.current = page;
+            log(`WebView page ${page}`);
+          }
+          break;
+        }
         case "vibrate": {
           const { Light, Medium, Heavy } = Haptics.ImpactFeedbackStyle;
           const d = Array.isArray(data.pattern)
@@ -341,7 +466,17 @@ export default function MainScreen({
         }
       }
     },
-    [openSettings, handleDownload, setOnline, setOffline],
+    [
+      openSettings,
+      handleDownload,
+      setOnline,
+      setOffline,
+      serverOrigin,
+      width,
+      height,
+      fontScale,
+      insets,
+    ],
   );
 
   const isServerUrl = useCallback(
@@ -353,10 +488,11 @@ export default function MainScreen({
   // web pages open in an in-app browser sheet, everything else (mailto:, tel:,
   // evcc://) is handed to the OS
   const openExternal = useCallback(
-    (url: string) => {
+    (url: string, source: "navigation" | "popup") => {
       const { protocol } = new URL(url);
       const inAppBrowser =
         (protocol === "http:" || protocol === "https:") && !isIosAppOnMac;
+      log(`WebView ${source} to ${url} inAppBrowser=${inAppBrowser}`);
 
       if (!inAppBrowser) {
         Linking.openURL(url);
@@ -369,7 +505,12 @@ export default function MainScreen({
         dismissButtonStyle: "done",
         enableBarCollapsing: true,
         showTitle: true,
-      }).catch(() => Linking.openURL(url)); // Android without Custom Tabs support
+      }).catch((error) => {
+        log(
+          `WebView ${source} to ${url} failed (${errorDetails(error)}), opening in system`,
+        );
+        return Linking.openURL(url); // Android without Custom Tabs support
+      });
     },
     [colors],
   );
@@ -377,7 +518,9 @@ export default function MainScreen({
   const onShouldStartLoadWithRequest = useCallback(
     (event: ShouldStartLoadRequest) => {
       if (event.isTopFrame === false || isServerUrl(event.url)) return true;
-      openExternal(event.url);
+      // Return the WebView decision before logging or opening the browser.
+      const { url } = event;
+      queueMicrotask(() => openExternal(url, "navigation"));
       return false;
     },
     [isServerUrl, openExternal],
@@ -388,24 +531,49 @@ export default function MainScreen({
   const onOpenWindow = useCallback(
     ({ nativeEvent: { targetUrl } }: WebViewOpenWindowEvent) => {
       if (isServerUrl(targetUrl)) {
+        log(`WebView opened popup at ${targetUrl}`);
         webViewRef.current?.injectJavaScript(
           `window.location.href = ${JSON.stringify(targetUrl)}; true;`,
         );
       } else {
-        openExternal(targetUrl);
+        openExternal(targetUrl, "popup");
       }
     },
     [isServerUrl, openExternal],
   );
 
-  const onLoadStart = useCallback(() => {
-    log("WebView loading");
-    loadRef.current.loading = true;
-  }, []);
+  const onLoadStart = useCallback(
+    ({ nativeEvent }: WebViewNavigationEvent) => {
+      const load = loadRef.current;
+      if (!load) return;
+      loadRef.current = {
+        id: nextLogId(),
+        startedAt: performance.now(),
+        retry: load.retry && load.endedAt === undefined,
+      };
+      if (!loadRef.current.retry) {
+        log(
+          `WebView #${loadRef.current.id} loading ${nativeEvent.url} auth=${!!basicAuthCredential}`,
+        );
+      }
+    },
+    [basicAuthCredential],
+  );
 
-  const onLoadEnd = useCallback(() => {
-    Object.assign(loadRef.current, { loading: false, endedAt: Date.now() });
-  }, []);
+  const onLoadEnd = useCallback(
+    ({ nativeEvent }: WebViewNavigationEvent | WebViewErrorEvent) => {
+      const load = loadRef.current;
+      if (!load || load.endedAt !== undefined) return;
+      load.endedAt = Date.now();
+      // Android can send this before a load error. Only "online" confirms live data.
+      if (load.startedAt !== undefined && !load.retry) {
+        log(
+          `WebView #${load.id} finished loading ${nativeEvent.url} in ${elapsedMs(load.startedAt)} ms`,
+        );
+      }
+    },
+    [],
+  );
 
   const onNavigationStateChange = useCallback((navState: WebViewNavigation) => {
     canGoBackRef.current = navState.canGoBack;
@@ -432,6 +600,8 @@ export default function MainScreen({
                   return true;
                 };
               }
+              ${webViewModuleErrorJs}
+              ${webViewPageInfoJs}
             `}
               style={{ flex: 1 }}
               // Fresh WebView per server avoids leaking cookies/auth across servers.
@@ -447,25 +617,32 @@ export default function MainScreen({
               applicationNameForUserAgent={USER_AGENT}
               onLoadStart={onLoadStart}
               onLoadEnd={onLoadEnd}
-              onLoad={() => log("WebView loaded")}
               onError={({ nativeEvent }) => {
-                log("WebView failed to load", nativeEvent.description);
-                setOffline();
+                const tls =
+                  nativeEvent.description?.startsWith("SSL error: ") ?? false;
+                log(
+                  `WebView failed to load ${nativeEvent.url} (${nativeEvent.domain} ${nativeEvent.code}) tls=${tls} ${nativeEvent.description}`,
+                );
+                setOffline("load error");
               }}
               onHttpError={({ nativeEvent }) => {
-                log(`WebView HTTP error (${nativeEvent.statusCode})`, nativeEvent.description);
-                setOffline();
+                log(
+                  `WebView HTTP ${nativeEvent.statusCode} from ${nativeEvent.url} (${nativeEvent.description})`,
+                );
+                setOffline("HTTP error");
               }}
               onContentProcessDidTerminate={() => {
                 log("WebView process terminated");
-                setOffline();
+                setOffline("process terminated");
               }}
-              onRenderProcessGone={() => {
-                log("WebView process terminated");
+              onRenderProcessGone={({ nativeEvent }) => {
+                log(
+                  `WebView process terminated didCrash=${nativeEvent.didCrash}`,
+                );
                 canGoBackRef.current = false;
-                loadRef.current.mounted = false;
-                setOffline();
-                retry();
+                loadRef.current = undefined;
+                setOffline("process terminated");
+                retry("WebView terminated");
               }}
               onMessage={handleMessage}
               onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
@@ -614,10 +791,7 @@ function RetryLink({
       style={{ alignSelf: "stretch", opacity }}
       pointerEvents={shown ? "auto" : "none"}
     >
-      <TextLink
-        testID={shown ? "connectionRetry" : undefined}
-        onPress={press}
-      >
+      <TextLink testID={shown ? "connectionRetry" : undefined} onPress={press}>
         {t("connection.retry")}
       </TextLink>
     </Animated.View>

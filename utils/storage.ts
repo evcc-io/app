@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BasicAuth, type NewServer, type Server } from "types";
-import { log } from "utils/log";
+import { errorDetails, log } from "utils/log";
 
 export enum StorageKeys {
   SERVER_URL = "serverUrl", // legacy
@@ -24,27 +24,28 @@ async function loadLegacyStorage(): Promise<NewServer> {
 async function migrate() {
   const keys = await AsyncStorage.getAllKeys();
   if (!keys.includes(StorageKeys.SERVER_URL)) return;
-  if (keys.includes(StorageKeys.SERVERS)) {
-    // stale legacy leftovers next to an existing config: current config wins
+  const hasServerList = keys.includes(StorageKeys.SERVERS);
+  try {
+    // Stale legacy keys can coexist with a newer server list.
+    if (!hasServerList) {
+      const server = { ...(await loadLegacyStorage()), id: "0" };
+      await storeActiveServer(server);
+      await storeServers([server]);
+      await storeNextServerId(1);
+    }
     await AsyncStorage.removeMany([
       StorageKeys.SERVER_URL,
       StorageKeys.BASIC_AUTH,
     ]);
-  } else {
-    await migrateStorage();
+    log(
+      hasServerList
+        ? "Removed stale legacy server settings"
+        : "Migrated legacy single-server settings",
+    );
+  } catch (error) {
+    log(`Legacy server settings migration failed (${errorDetails(error)})`);
+    throw error;
   }
-}
-
-async function migrateStorage() {
-  const server = { ...(await loadLegacyStorage()), id: "0" };
-  await storeActiveServer(server);
-  await storeServers([server]);
-  await storeNextServerId(1);
-  await AsyncStorage.removeMany([
-    StorageKeys.SERVER_URL,
-    StorageKeys.BASIC_AUTH,
-  ]);
-  log("Migrated legacy single-server settings");
 }
 
 export async function loadActiveServer(): Promise<Server | undefined> {
@@ -58,14 +59,22 @@ export async function loadActiveServer(): Promise<Server | undefined> {
 export async function loadServers(): Promise<Server[]> {
   await migrate();
   const serversJson = await AsyncStorage.getItem(StorageKeys.SERVERS);
-  const servers: Server[] = serversJson ? JSON.parse(serversJson) : [];
+  if (!serversJson) return [];
+  const servers: Server[] = JSON.parse(serversJson);
   // Saved before servers had ids: widgets reference these by list position,
   // so that position becomes the permanent id.
   if (servers.some((s) => s.id === undefined)) {
     servers.forEach((s, index) => (s.id ??= String(index)));
-    await storeServers(servers);
-    await storeNextServerId(servers.length);
-    log("Assigned IDs to saved servers");
+    try {
+      await storeServers(servers);
+      await storeNextServerId(servers.length);
+    } catch (error) {
+      log(
+        `Server ID migration failed for ${servers.length} servers (${errorDetails(error)})`,
+      );
+      throw error;
+    }
+    log(`Assigned IDs to ${servers.length} saved servers`);
   }
   return servers;
 }
@@ -103,7 +112,7 @@ export async function addServer(server: NewServer): Promise<Server> {
   const added = { ...server, id: await takeServerId(servers) };
   servers.push(added);
   await storeServers(servers);
-  log("Server added");
+  log(`Added server #${added.id} at ${added.url} (${servers.length} total)`);
   return added;
 }
 
@@ -115,14 +124,14 @@ export async function updateServer(
   const updated = { ...server, id: servers[index].id };
   servers[index] = updated;
   await storeServers(servers);
-  log("Server updated");
+  log(`Updated server #${updated.id} at ${updated.url}`);
   return updated;
 }
 
 export async function removeServer(index: number): Promise<Server> {
   const servers = await loadServers();
-  const server = servers.splice(index, 1);
+  const [server] = servers.splice(index, 1);
   await storeServers(servers);
-  log("Server removed");
-  return server[0];
+  log(`Removed server #${server?.id} (${servers.length} remaining)`);
+  return server;
 }
