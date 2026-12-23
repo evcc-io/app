@@ -14,7 +14,7 @@ describe("Add Server", () => {
     await launchWithDeepLink("evcc://server?url=localhost:7070&title=Local");
   });
 
-  it("two servers: add and switch", async () => {
+  it("two servers: add a mixed-case HTTPS URL and switch", async () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
     await expect(byWebDataTestId("header")).toHaveText("");
@@ -24,7 +24,7 @@ describe("Add Server", () => {
     await tapAfterWaitFor(element(by.id("addServerIcon")));
     // replaceText, not typeText: the CI emulator's IME suggestions mangle typed input
     await element(by.id("serverFormTitle")).replaceText("Demo");
-    await element(by.id("serverFormUrl")).replaceText("demo.evcc.io");
+    await element(by.id("serverFormUrl")).replaceText("Https://demo.evcc.io");
     await tapAfterWaitFor(element(by.id("serverFormCheckAndSave")));
 
     await tapAfterWaitFor(element(by.id("selectServer1")));
