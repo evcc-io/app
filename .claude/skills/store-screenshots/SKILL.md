@@ -1,6 +1,6 @@
 ---
 name: store-screenshots
-description: Regenerate or restyle the App Store and Play Store screenshots in fastlane/metadata. Use when the evcc UI has changed visibly, or to change a slide's screen, caption, order or look. Also uploads the Play Store listing (texts and images).
+description: Regenerate or restyle the App Store and Play Store screenshots in fastlane/metadata. Use when the evcc UI has changed visibly, or to change a slide's screen, caption, order or look. Also uploads the Play Store listing (texts and screenshots).
 ---
 
 # Store screenshots
@@ -29,14 +29,14 @@ Both read `scripts/store-screenshots/slides.mts`: slide order, app theme, route,
 
 ## Play Store upload
 
-`fastlane supply` (`brew install fastlane`) sends the texts and images of `fastlane/metadata/android`. `fastlane/Supplyfile` limits it to the listing: builds, release notes and tracks stay as they are.
+`fastlane supply` (`brew install fastlane`) sends the texts and screenshots of `fastlane/metadata/android`. `fastlane/Supplyfile` limits it to those: icon, feature graphic, builds, release notes and tracks stay as they are. It reads them through the links in `fastlane/play`, because English is `en-GB` on Play and `en-US` on F-Droid.
 
 1. `fastlane supply --validate_only` uploads into a draft that Google checks and drops. Done when it ends with "Successfully validated".
 2. After an explicit go from the human: `fastlane supply`. This replaces the live listing once Google has reviewed it.
 
-- **Key**: `SUPPLY_JSON_KEY` holds the path to the JSON key of a Google service account, stored outside the repo. The account needs "Manage store presence" for evcc in the Play Console (Users and permissions).
+- **Key**: `SUPPLY_JSON_KEY` holds the path to the JSON key of a Google service account, stored outside the repo (`~/.config/evcc/play-store.json`). The account needs "Manage store presence" for evcc in the Play Console (Users and permissions).
 - "More than one release found": a staged rollout is running. Finish it first, or pass `--version_code` of one of the releases.
-- Only the image types in the repo are replaced. 7-inch tablet images from earlier stay until someone removes them in the Play Console.
+- One run at a time: Play drops a draft when the same account opens another one.
 
 ## Good to know
 

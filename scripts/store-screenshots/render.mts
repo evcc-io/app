@@ -37,6 +37,7 @@ const TARGETS: {
     size: [2752, 2064],
     folders: [
       "ios/*/images/tenInchScreenshots",
+      "android/*/images/sevenInchScreenshots",
       "android/*/images/tenInchScreenshots",
     ],
   },

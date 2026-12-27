@@ -1,6 +1,10 @@
-# Play Store listing only (texts and images), never builds or tracks
+# Play Store texts and screenshots only, never builds or tracks
 package_name("io.evcc.android")
+# links to metadata/android: English is en-GB on Play, but en-US on F-Droid
+metadata_path("./fastlane/play")
 skip_upload_apk(true)
 skip_upload_aab(true)
 skip_upload_changelogs(true)
+# icon and feature graphic on Play differ from the repo
+skip_upload_images(true)
 sync_image_upload(true)
