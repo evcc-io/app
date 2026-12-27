@@ -1,0 +1,29 @@
+---
+name: store-screenshots
+description: Regenerate or restyle the App Store and Play Store screenshots in fastlane/metadata. Use when the evcc UI has changed visibly, or to change a slide's screen, caption, order or look.
+---
+
+# Store screenshots
+
+Two local steps, no simulator and no app build:
+
+1. **Capture** (`npm run screenshots:capture`, ~45 s) opens the web UI of `evcc --demo` in Chrome the way the app shows it, and writes raw screens to `e2e/artifacts/store-screenshots`.
+2. **Render** (`npm run screenshots:render`, ~3 s) adds background, caption and device, and overwrites the store images in `fastlane/metadata`.
+
+Both read `scripts/store-screenshots/slides.mts`: slide order, app theme, route, captions, demo names and the pinned time. The look lives in `render.mts`.
+
+## Steps
+
+1. **evcc binary.** `git -C ../evcc status -sb` shows which state you capture, normally the latest release or `master`. If the binary is older than that: `make ui build` in `../evcc`. In a worktree, point `EVCC_BIN` to the binary.
+2. **Change** `slides.mts` or `render.mts`. For caption or look changes, skip to render.
+3. **Capture**, then open every raw screen, both languages, phone and tablet. Done when each one shows its scene fully loaded, without hover or focus marks, dialogs or English demo names in the German set.
+4. **Render**, then open all four sets (iOS and Android, phone and tablet) in both languages. Done when no caption touches the edge and no device cuts through a line of controls.
+5. **Hand over.** Show the images to the human, who commits them and uploads them to App Store Connect and the Play Console. F-Droid reads them from the repo.
+
+## Good to know
+
+- The demo derives weather, prices, sessions and a year of history from the clock. `clock.c` shifts the clock of the evcc process, so scenes do not depend on the day or hour you run this. A new `NOW` needs a sunny moment: the car charging on solar only, the battery below 100 %, and a sunny previous month for the statistics. Check with `/api/state` before you settle on one.
+- macOS removes the clock shift from anything started through a system binary (`sh`, `nohup`, `env`), so `capture.mts` starts evcc directly.
+- New demo device names in evcc need a German entry in `NAMES`.
+- Captions are neutral: the title names the screen in evcc's own terms (`../evcc/i18n/glossary/`), the subtitle says what it shows. One line each.
+- The look is "Sun path": the sun rises over slides 1 to 3 (light app, green) and the night falls over 4 to 6 (dark app, navy). Keep the light slides first. A seventh slide needs an entry in `SUN_PATH`.

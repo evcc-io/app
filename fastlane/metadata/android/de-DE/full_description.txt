@@ -1,25 +1,33 @@
-Elektroautoladen, wenn die Sonne scheint oder der Strom sauber und günstig ist. Mit dieser App kannst du auf deine lokale evcc Instanz im eigenen Heimnetz zugreifen.
+evcc lädt dein E-Auto mit eigenem PV-Strom oder dann, wenn der Netzstrom günstig und sauber ist. Diese App verbindet dich mit dem evcc Server bei dir zu Hause.
 
-Funktionen der App:
-- Automatische Suche deines evcc Servers
-- Interaktion mit deiner evcc UI
-- Demo-Instanz zum Ausprobieren ist verfügbar
-- Light/Dark-Mode: Passt sich deinem Gerät an.
+IN DER APP
+- Energiefluss live: PV, Netz, Hausbatterie und Verbrauch
+- Lademodi Aus, Smart und Schnell für jeden Ladepunkt
+- Ladeplan: bis zur Abfahrt geladen, zu günstigen Zeiten
+- Vorhersage für PV, Preis und CO₂
+- Ladevorgänge mit Energie, Kosten und CO₂
+- Energieverlauf: Erzeugung, Verbrauch und Autarkie
+- Hausbatterie: Ladestand und Nutzung
+- Widget für den Startbildschirm: Ladepunkt im Blick und Lademodus wechseln
+- Automatische Serversuche oder Einrichtung per QR-Code
+- Mehrere evcc Server in einer App
+- Helles und dunkles Design
+- Demo zum Ausprobieren, auch ohne eigenen Server
 
-Voraussetzung:
-Du musst evcc auf einem Gerät (Raspberry Pi, Windows, macOS, Linux Docker, ...) bei dir zu Hause installiert haben.
+WAS DU BRAUCHST
+evcc muss auf einem Gerät bei dir zu Hause laufen, zum Beispiel mit Home Assistant, auf einem Raspberry Pi oder einem Rechner mit Linux, macOS, Windows oder Docker. Anleitung: docs.evcc.io
 
-Was ist evcc?
-evcc ist eine Open-Source-Software, die bei dir zu Hause läuft. Sie ist kompatibel mit vielen PV- und Batteriesystemen und steuert deine Wallbox - egal von welchem Hersteller. Hat dein Auto eine Online-Schnittstelle, kannst du auch smarte Steuerungen wie Ladepläne, Mindestladung und Ladelimits nutzen. Zudem werden dynamische Stromtarife, smarte Steckdosen, Balkonkraftwerke und kleine Hausakkus unterstützt.
+ÜBER DAS PROJEKT
+evcc ist ein Open-Source-Energiemanagement für dein Zuhause. Es läuft lokal, ohne von einem Cloud-Dienst abhängig zu sein, und verbindet Geräte vieler Hersteller: Wallboxen, Fahrzeuge, PV-Anlagen, Hausbatterien, Wärmepumpen und schaltbare Steckdosen. Auch dynamische Tarife werden unterstützt. Einige Geräte benötigen einen Sponsortoken.
 
-Unterstützte Wallboxen:
-ABB, ABL, Alfen, Alphatec, Amperfied, Audi, Bender, BMW, cFos, Compleo, CUBOS, Cupra, Dadapower, DaheimLaden, Delta, E.ON Drive, E3/DC, Easee, Ebee, echarge, EcoHarmony, Edgetech, Elli, EM2GO, Ensto, ESL, eSystems, Etrel, EVBox, Fronius, Garo, go-e, HardyBarth, Heidelberg, Hesotec, Homecharge, Innogy, INRO, Juice, KEBA, Kontron Solar, Kostal, KSE, LadeFoxx, LRT, Mennekes, my-PV, NRGKick, OBO Bettermann, OpenEVSE, openWB, Optec, Orbis, PC Electric, Peblar, Phoenix Contact, Porsche, Pracht, Pulsares, Pulsatrix, Qcells, Schneider, Schrack, SENEC, Siemens, Skoda, SMA, Smartfox, SolarEdge, Solax, Sonnen, Spelsberg, Stark in Strom, Sungrow, TechniSat, Tesla, Tigo, TinkerForge, Ubitricity, Vestel, Victron, Viridian EV, Volkswagen, Wallbe, wallbox, Walther Werke, Webasto, Weidmüller, Zaptec
+UNTERSTÜTZTE GERÄTE
 
-Unterstützte Steckdosen:
-AVM, Homematic IP, HomeWizard, myStrom, Shelly, Tasmota, TP-Link
+Wallboxen: ABB, ABL, Alfen, Alphatec, Amperfied, Ampure, Audi, AUTEL, Autoaid, Bender, BMW, cFos, Charge Amps, Compleo, CUBOS, Cupra, Dadapower, DaheimLaden, Delta, E.ON Drive, E3/DC, Easee, Ebee, echarge, EcoHarmony, Edgetech, Elecq, eledio, Elli, EM2GO, EN+, enercab, Ensto, EntraTek, ESL, eSystems, Etrel, EVBox, Free2Move, Free2move eSolutions, Fronius, Garo, go-e, Hardy Barth, Heidelberg, Hesotec, Homecharge, Huawei, Innogy, INRO, Juice, Kathrein, KEBA, Kontron Solar, Kostal, KSE, LadeFoxx, LRT, Mennekes, NRGkick, OBO Bettermann, OpenEVSE, openWB, Optec, Orbis, PC Electric, Peblar, Phoenix Contact, Plugchoice, Porsche, Pracht, Pulsares, Pulsatrix, Qcells, Schneider, Schrack, SENEC, Siemens, Skoda, SMA, Smartfox, SolarEdge, Solax, Sonnen, Spelsberg, Stark in Strom, Sungrow, TechniSat, Tesla, Tigo, TinkerForge, Ubitricity, V2C Trydan, Vestel, Victron, Viridian EV, Volkswagen, Volt Time, Wallbe, wallbox, Walther Werke, Webasto, Weidmüller, Zaptec, ZJ Beny
 
-Unterstützte Wechselrichter und Batteriesysteme:
-A-Tronix, Acrel, Ads-tec, Alpha ESS, Ampere, Anker, APsystems, AVM, BGEtech, Bosswerk, Carlo Gavazzi, Deye, E3/DC, Eastron, Enphase, FENECON, FoxESS, Fronius, Ginlong, go-e, GoodWe, Growatt, Homematic IP, HomeWizard, Hoymiles, Huawei, IGEN Tech, Kostal, LG, Loxone, M-TEC, myStrom, OpenEMS, Powerfox, QCells, Qcells, RCT, SAJ, SAX, SENEC, Senergy, Shelly, Siemens, SMA, Smartfox, SofarSolar, Solaranzeige, SolarEdge, SolarMax, Solarwatt, Solax, Solinteng, Sonnen, St-ems, Steca, Sungrow, Sunsynk, Sunway, Tasmota, Tesla, TP-Link, VARTA, Victron, Wattsonic, Youless, ZCS Azzurro, Zendure
+Fahrzeuge: Aiways, Audi, BMW, Citroën, Dacia, DS, Fiat, Ford, Genesis, Hyundai, Jeep, Kia, Mercedes-Benz, MG, Mini, Nissan, NIU, Opel, Peugeot, Polestar, Renault, Seat, Skoda, Smart, Subaru, Tesla, Toyota, Volkswagen, Volvo, Zero Motorcycles
 
-Untersützte Fahrzeuge:
-Aiways, Audi, BMW, Citroën, Dacia, DS, Fiat, Ford, Hyundai, Jeep, Kia, Mercedes-Benz, MG, Mini, Nissan, NIU, Opel, Peugeot, Polestar, Renault, Seat, Skoda, Smart, Tesla, Volkswagen, Volvo, Zero Motorcycles
+PV- und Batteriesysteme: A-Tronix, Acrel, Ads-tec, Alpha ESS, Ampere, Anker, APsystems, AVM, Axitec, BGEtech, Bosch, Bosswerk, Carlo Gavazzi, Deye, E3/DC, Eastron, Enphase, FENECON, FRITZ!, FoxESS, Fronius, Ginlong, go-e, GoodWe, Growatt, Homematic IP, HomeWizard, Hoymiles, Huawei, IAMMETER, IGEN Tech, Kostal, LG, Loxone, M-TEC, Marstek, myStrom, OpenEMS, Powerfox, Qcells, RCT, SAJ, SAX, SENEC, Senergy, Shelly, Siemens, Sigenergy, SMA, Smartfox, SofarSolar, Solaranzeige, SolarEdge, SolarMax, Solarwatt, Solax, Solinteng, Sonnen, St-ems, Steca, Sungrow, Sunsynk, Sunway, Tasmota, Tesla, TP-Link, VARTA, Victron, Wattsonic, Youless, ZCS Azzurro, Zendure
+
+Wärmepumpen und Heizstäbe: alpha innotec, Bosch, Buderus, Bösch, CTA All-In-One, Daikin, Elco, IDM, Junkers, Kermi, Lambda, my-PV, Nibe, Novelan, Roth, Stiebel Eltron, Tecalor, Vaillant, Viessmann, Wolf, Zewotherm
+
+Schaltbare Steckdosen: AVM, FRITZ!, Home Assistant, Homematic IP, HomeWizard, myStrom, Shelly, Tasmota, TP-Link

@@ -18,6 +18,8 @@
     "test:android:emulator": "npx detox build -c android.emu.release && npx detox test -c android.emu.release",
     "test:android:attached": "npx detox build -c android.att.release && npx detox test -c android.att.release",
     "test:ios": "npx detox build -c ios.sim.release && npx detox test -c ios.sim.release",
+    "screenshots:capture": "tsx ./scripts/store-screenshots/capture.mts",
+    "screenshots:render": "tsx ./scripts/store-screenshots/render.mts",
     "bump": "tsx ./scripts/updateVersion.ts"
   },
   "dependencies": {
@@ -79,6 +81,7 @@
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-native": "^5.0.0",
     "jest": "^30.4.2",
+    "playwright": "^1.66.1",
     "prettier": "^3.7.4",
     "react-native-launch-arguments": "^4.1.1",
     "ts-jest": "^29.4.15",
