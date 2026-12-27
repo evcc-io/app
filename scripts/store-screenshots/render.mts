@@ -24,6 +24,11 @@ const TARGETS: {
   },
   {
     screen: "phone",
+    size: [1206, 2622],
+    folders: ["ios/*/images/phoneMediumScreenshots"],
+  },
+  {
+    screen: "phone",
     size: [1080, 1920],
     folders: ["android/*/images/phoneScreenshots"],
   },
@@ -32,6 +37,7 @@ const TARGETS: {
     size: [2752, 2064],
     folders: [
       "ios/*/images/tenInchScreenshots",
+      "android/*/images/sevenInchScreenshots",
       "android/*/images/tenInchScreenshots",
     ],
   },
