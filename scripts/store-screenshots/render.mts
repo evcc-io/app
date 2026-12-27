@@ -164,7 +164,7 @@ await Promise.all(
         });
         assert(titleWidth < width * 0.95, `title too long: ${slide[language]}`);
         for (const folder of target.folders) {
-          const path = `fastlane/metadata/${folder.replace("*", LANGUAGES[language])}/${index + 1}.jpg`;
+          const path = `fastlane/metadata/${folder.replaceAll("*", LANGUAGES[language])}/${index + 1}.jpg`;
           await page.screenshot({ path, quality: 90 });
           console.log(path);
         }
