@@ -17,8 +17,14 @@ Both read `scripts/store-screenshots/slides.mts`: slide order, app theme, route,
 1. **evcc binary.** `git -C ../evcc status -sb` shows which state you capture, normally the latest release or `master`. If the binary is older than that: `make ui build` in `../evcc`. In a worktree, point `EVCC_BIN` to the binary.
 2. **Change** `slides.mts` or `render.mts`. For caption or look changes, skip to render.
 3. **Capture**, then open every raw screen, both languages, phone and tablet. Done when each one shows its scene fully loaded, without hover or focus marks, dialogs or English demo names in the German set.
-4. **Render**, then open all four sets (iOS and Android, phone and tablet) in both languages. Done when no caption touches the edge and no device cuts through a line of controls.
-5. **Hand over.** Show the images to the human, who commits them. F-Droid reads them from the repo, the App Store gets them by hand in App Store Connect.
+4. **Render**, then open all five sets (iOS and Android, phone and tablet, plus the medium iPhone) in both languages. Done when no caption touches the edge and no device cuts through a line of controls.
+5. **Hand over.** Show the images to the human, who commits them. F-Droid reads them from the repo, the App Store gets them by hand in App Store Connect while a new version is being prepared:
+   - `phoneMediumScreenshots`: iPhone with Dynamic Island, medium display (required)
+   - `phoneScreenshots`: iPhone with Dynamic Island, large display
+   - `tenInchScreenshots`: iPad 13" (required)
+
+   Apple changes the required sizes: check its [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
+
 6. **Play Store.** See below.
 
 ## Play Store upload
