@@ -1,26 +1,33 @@
-Charge your electric car when the sun is shining or when electricity is clean and affordable. With this app, you can access your local evcc instance on your home network.
+evcc charges your electric car with your own solar power, or when grid energy is cheap and clean. This app connects you to the evcc server in your home.
 
-App Features:
+IN THE APP
+- Live energy flow: solar, grid, home battery and consumption
+- Charging modes Off, Smart and Fast for every charging point
+- Charging plan: ready by departure, at low prices
+- Forecast for solar, price and CO₂
+- Charging sessions with energy, cost and CO₂
+- Energy history: production, consumption and self-sufficiency
+- Home battery: charge level and usage
+- Home screen widget: see your charging point and switch the charging mode
+- Automatic server search, or setup by QR code
+- Several evcc servers in one app
+- Light and dark mode
+- Demo to try the app without your own server
 
-- Automatic detection of your evcc server
-- Interaction with your evcc UI
-- Demo instance available for testing
-- Light/Dark Mode: Adapts to your device
+WHAT YOU NEED
+evcc must run on a device in your home, for example with Home Assistant, on a Raspberry Pi, or on a computer with Linux, macOS, Windows or Docker. Instructions: docs.evcc.io
 
-Prerequisite:
-You must have evcc installed on a device (Raspberry Pi, Windows, macOS, Linux Docker, ...) at your home.
+ABOUT THE PROJECT
+evcc is open source energy management for your home. It runs locally, without depending on a cloud service, and connects devices from many manufacturers: EV chargers, vehicles, solar systems, home batteries, heat pumps and switchable sockets. Dynamic tariffs are supported too. Some devices require a sponsor token.
 
-What is evcc?
-evcc is an open-source software that runs at your home. It is compatible with many PV and battery systems and controls your EV charger - regardless of manufacturer. If your car has an online interface, you can also use smart controls like charging schedules, minimum charging, and charging limits. Additionally, it supports dynamic electricity tariffs, smart plugs, balcony solar systems, and small home batteries.
+SUPPORTED DEVICES
 
-Supported EV Chargers:
-ABB, ABL, Alfen, Alphatec, Amperfied, Audi, Bender, BMW, cFos, Compleo, CUBOS, Cupra, Dadapower, DaheimLaden, Delta, E.ON Drive, E3/DC, Easee, Ebee, echarge, EcoHarmony, Edgetech, Elli, EM2GO, Ensto, ESL, eSystems, Etrel, EVBox, Fronius, Garo, go-e, HardyBarth, Heidelberg, Hesotec, Homecharge, Innogy, INRO, Juice, KEBA, Kontron Solar, Kostal, KSE, LadeFoxx, LRT, Mennekes, my-PV, NRGKick, OBO Bettermann, OpenEVSE, openWB, Optec, Orbis, PC Electric, Peblar, Phoenix Contact, Porsche, Pracht, Pulsares, Pulsatrix, Qcells, Schneider, Schrack, SENEC, Siemens, Skoda, SMA, Smartfox, SolarEdge, Solax, Sonnen, Spelsberg, Stark in Strom, Sungrow, TechniSat, Tesla, Tigo, TinkerForge, Ubitricity, Vestel, Victron, Viridian EV, Volkswagen, Wallbe, wallbox, Walther Werke, Webasto, Weidmüller, Zaptec
+EV chargers: ABB, ABL, Alfen, Alphatec, Amperfied, Ampure, Audi, AUTEL, Autoaid, Bender, BMW, cFos, Charge Amps, Compleo, CUBOS, Cupra, Dadapower, DaheimLaden, Delta, E.ON Drive, E3/DC, Easee, Ebee, echarge, EcoHarmony, Edgetech, Elecq, eledio, Elli, EM2GO, EN+, enercab, Ensto, EntraTek, ESL, eSystems, Etrel, EVBox, Free2Move, Free2move eSolutions, Fronius, Garo, go-e, Hardy Barth, Heidelberg, Hesotec, Homecharge, Huawei, Innogy, INRO, Juice, Kathrein, KEBA, Kontron Solar, Kostal, KSE, LadeFoxx, LRT, Mennekes, NRGkick, OBO Bettermann, OpenEVSE, openWB, Optec, Orbis, PC Electric, Peblar, Phoenix Contact, Plugchoice, Porsche, Pracht, Pulsares, Pulsatrix, Qcells, Schneider, Schrack, SENEC, Siemens, Skoda, SMA, Smartfox, SolarEdge, Solax, Sonnen, Spelsberg, Stark in Strom, Sungrow, TechniSat, Tesla, Tigo, TinkerForge, Ubitricity, V2C Trydan, Vestel, Victron, Viridian EV, Volkswagen, Volt Time, Wallbe, wallbox, Walther Werke, Webasto, Weidmüller, Zaptec, ZJ Beny
 
-Supported Smart Plugs:
-AVM, Homematic IP, HomeWizard, myStrom, Shelly, Tasmota, TP-Link
+Vehicles: Aiways, Audi, BMW, Citroën, Dacia, DS, Fiat, Ford, Genesis, Hyundai, Jeep, Kia, Mercedes-Benz, MG, Mini, Nissan, NIU, Opel, Peugeot, Polestar, Renault, Seat, Skoda, Smart, Subaru, Tesla, Toyota, Volkswagen, Volvo, Zero Motorcycles
 
-Supported Inverter and Battery Systems:
-A-Tronix, Acrel, Ads-tec, Alpha ESS, Ampere, Anker, APsystems, AVM, BGEtech, Bosswerk, Carlo Gavazzi, Deye, E3/DC, Eastron, Enphase, FENECON, FoxESS, Fronius, Ginlong, go-e, GoodWe, Growatt, Homematic IP, HomeWizard, Hoymiles, Huawei, IGEN Tech, Kostal, LG, Loxone, M-TEC, myStrom, OpenEMS, Powerfox, QCells, Qcells, RCT, SAJ, SAX, SENEC, Senergy, Shelly, Siemens, SMA, Smartfox, SofarSolar, Solaranzeige, SolarEdge, SolarMax, Solarwatt, Solax, Solinteng, Sonnen, St-ems, Steca, Sungrow, Sunsynk, Sunway, Tasmota, Tesla, TP-Link, VARTA, Victron, Wattsonic, Youless, ZCS Azzurro, Zendure
+Solar and battery systems: A-Tronix, Acrel, Ads-tec, Alpha ESS, Ampere, Anker, APsystems, AVM, Axitec, BGEtech, Bosch, Bosswerk, Carlo Gavazzi, Deye, E3/DC, Eastron, Enphase, FENECON, FRITZ!, FoxESS, Fronius, Ginlong, go-e, GoodWe, Growatt, Homematic IP, HomeWizard, Hoymiles, Huawei, IAMMETER, IGEN Tech, Kostal, LG, Loxone, M-TEC, Marstek, myStrom, OpenEMS, Powerfox, Qcells, RCT, SAJ, SAX, SENEC, Senergy, Shelly, Siemens, Sigenergy, SMA, Smartfox, SofarSolar, Solaranzeige, SolarEdge, SolarMax, Solarwatt, Solax, Solinteng, Sonnen, St-ems, Steca, Sungrow, Sunsynk, Sunway, Tasmota, Tesla, TP-Link, VARTA, Victron, Wattsonic, Youless, ZCS Azzurro, Zendure
 
-Supported Vehicles:
-Aiways, Audi, BMW, Citroën, Dacia, DS, Fiat, Ford, Hyundai, Jeep, Kia, Mercedes-Benz, MG, Mini, Nissan, NIU, Opel, Peugeot, Polestar, Renault, Seat, Skoda, Smart, Tesla, Volkswagen, Volvo, Zero Motorcycles
+Heat pumps and electric heaters: alpha innotec, Bosch, Buderus, Bösch, CTA All-In-One, Daikin, Elco, IDM, Junkers, Kermi, Lambda, my-PV, Nibe, Novelan, Roth, Stiebel Eltron, Tecalor, Vaillant, Viessmann, Wolf, Zewotherm
+
+Switchable sockets: AVM, FRITZ!, Home Assistant, Homematic IP, HomeWizard, myStrom, Shelly, Tasmota, TP-Link

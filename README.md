@@ -52,6 +52,8 @@ Want to try new features before release? Join the beta:
 
 ![iOS Screenshots](./ressources/evcc_app_ios_v1.png)
 
+The store images in `fastlane/metadata` are generated on a Mac with Google Chrome and a built `../evcc` checkout: `npm run screenshots:capture && npm run screenshots:render`.
+
 ## URL Scheme
 
 The evcc app registers a `evcc://` URL scheme on your device.
