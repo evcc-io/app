@@ -1,6 +1,6 @@
 ---
 name: store-screenshots
-description: Regenerate or restyle the App Store and Play Store screenshots in fastlane/metadata. Use when the evcc UI has changed visibly, or to change a slide's screen, caption, order or look.
+description: Regenerate or restyle the App Store and Play Store screenshots in fastlane/metadata. Use when the evcc UI has changed visibly, or to change a slide's screen, caption, order or look. Also uploads the Play Store listing (texts and images).
 ---
 
 # Store screenshots
@@ -18,7 +18,19 @@ Both read `scripts/store-screenshots/slides.mts`: slide order, app theme, route,
 2. **Change** `slides.mts` or `render.mts`. For caption or look changes, skip to render.
 3. **Capture**, then open every raw screen, both languages, phone and tablet. Done when each one shows its scene fully loaded, without hover or focus marks, dialogs or English demo names in the German set.
 4. **Render**, then open all four sets (iOS and Android, phone and tablet) in both languages. Done when no caption touches the edge and no device cuts through a line of controls.
-5. **Hand over.** Show the images to the human, who commits them and uploads them to App Store Connect and the Play Console. F-Droid reads them from the repo.
+5. **Hand over.** Show the images to the human, who commits them. F-Droid reads them from the repo, the App Store gets them by hand in App Store Connect.
+6. **Play Store.** See below.
+
+## Play Store upload
+
+`fastlane supply` (`brew install fastlane`) sends the texts and images of `fastlane/metadata/android`. `fastlane/Supplyfile` limits it to the listing: builds, release notes and tracks stay as they are.
+
+1. `fastlane supply --validate_only` uploads into a draft that Google checks and drops. Done when it ends with "Successfully validated".
+2. After an explicit go from the human: `fastlane supply`. This replaces the live listing once Google has reviewed it.
+
+- **Key**: `SUPPLY_JSON_KEY` holds the path to the JSON key of a Google service account, stored outside the repo. The account needs "Manage store presence" for evcc in the Play Console (Users and permissions).
+- "More than one release found": a staged rollout is running. Finish it first, or pass `--version_code` of one of the releases.
+- Only the image types in the repo are replaced. 7-inch tablet images from earlier stay until someone removes them in the Play Console.
 
 ## Good to know
 

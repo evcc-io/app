@@ -1,0 +1,6 @@
+# Play Store listing only (texts and images), never builds or tracks
+package_name("io.evcc.android")
+skip_upload_apk(true)
+skip_upload_aab(true)
+skip_upload_changelogs(true)
+sync_image_upload(true)
