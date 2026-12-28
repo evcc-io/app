@@ -2,15 +2,22 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, type Browser } from "playwright";
 import {
   LANGUAGES,
   NAMES,
   NOW,
+  PUBLISHER,
   RAW,
   SCREENS,
   SLIDES,
@@ -24,9 +31,36 @@ const URL = `http://127.0.0.1:${PORT}`;
 const TIMEZONE = "Europe/Berlin";
 const SETTLE_MS = 1500; // charts and transitions
 
+const demoAssets = PUBLISHER && join(PUBLISHER, "custom-assets", "evcc");
+const demoConfig = demoAssets && join(demoAssets, "demo.yaml");
+const demoDatabase = demoAssets && join(demoAssets, "demo.db");
+const customDemo =
+  demoConfig && existsSync(demoConfig) ? demoConfig : undefined;
+const namesPath = demoAssets && join(demoAssets, "demo-names.json");
+const publisherNames: Partial<typeof NAMES> =
+  namesPath && existsSync(namesPath)
+    ? JSON.parse(readFileSync(namesPath, "utf8"))
+    : {};
+
 /** The demo derives everything from the clock, so a fixed time gives the same scenes every run. */
 function startDemo(directory: string) {
   assert.equal(process.platform, "darwin", "the clock shift needs macOS");
+  const database = join(directory, "demo.db");
+  if (demoDatabase && existsSync(demoDatabase)) {
+    assert(customDemo, `${demoDatabase} needs a demo.yaml`);
+    copyFileSync(demoDatabase, database);
+  }
+  const args = customDemo
+    ? [
+        "--config",
+        customDemo,
+        "--database",
+        database,
+        "--disable-auth",
+        "--disable-onboarding",
+      ]
+    : ["--demo"];
+
   const clock = join(directory, "clock.dylib");
   execFileSync("clang", [
     "-dynamiclib",
@@ -36,9 +70,9 @@ function startDemo(directory: string) {
   ]);
   const offset = Math.round((Date.parse(NOW) - Date.now()) / 1000);
   // spawned directly, system binaries like sh or nohup drop DYLD_*
-  return spawn(EVCC, ["--demo"], {
-    cwd: directory, // no evcc.yaml here
-    stdio: "ignore",
+  return spawn(EVCC, args, {
+    cwd: customDemo ? dirname(customDemo) : directory,
+    stdio: ["ignore", "inherit", "inherit"],
     env: {
       ...process.env,
       TZ: TIMEZONE,
@@ -70,22 +104,30 @@ async function prepareDemo() {
   const time = Date.parse(headers.get("date") ?? "");
   assert(Math.abs(time - Date.parse(NOW)) < 120_000, "clock not shifted");
 
-  await request("loadpoints/1/limitsoc/80", "POST");
-  const departure = new Date(Date.parse(NOW) + 24 * 3600_000);
-  departure.setUTCHours(5, 0, 0, 0); // 07:00 in Berlin
-  await request(
-    `vehicles/db:16/plan/soc/80/${departure.toISOString()}`,
-    "POST",
-  );
+  if (!customDemo) {
+    await request("loadpoints/1/limitsoc/80", "POST");
+    const departure = new Date(Date.parse(NOW) + 24 * 3600_000);
+    departure.setUTCHours(5, 0, 0, 0); // 07:00 in Berlin
+    await request(
+      `vehicles/db:16/plan/soc/80/${departure.toISOString()}`,
+      "POST",
+    );
+  }
   await delay(15_000); // let the charge power settle
 }
 
 function localize(json: string, language: Language) {
-  for (const [from, to] of Object.entries(NAMES[language])) {
-    json = json.replaceAll(`"${from}"`, `"${to}"`);
+  const names = {
+    ...(!customDemo && NAMES[language]),
+    ...publisherNames[language],
+  };
+  for (const [from, to] of Object.entries(names)) {
+    json = json.replaceAll(JSON.stringify(from), () => JSON.stringify(to));
   }
   // the charging session has just started
-  return json.replace(/("loadpoints\.0\.chargedEnergy":)[\d.]+/, "$18460");
+  return customDemo
+    ? json
+    : json.replace(/("loadpoints\.0\.chargedEnergy":)[\d.]+/, "$18460");
 }
 
 async function captureAll(
@@ -161,8 +203,10 @@ async function captureAll(
 }
 
 const directory = mkdtempSync(join(tmpdir(), "store-screenshots-"));
-const demo = startDemo(directory);
+let demo: ReturnType<typeof startDemo> | undefined;
 try {
+  demo = startDemo(directory);
+  await once(demo, "spawn");
   await prepareDemo();
   await Promise.all(
     (Object.keys(LANGUAGES) as Language[]).map(async (language) => {
@@ -179,7 +223,10 @@ try {
     }),
   );
 } finally {
-  demo.kill();
-  if (demo.exitCode === null) await once(demo, "exit");
+  if (demo?.pid && demo.exitCode === null && demo.signalCode === null) {
+    const exited = once(demo, "exit");
+    demo.kill();
+    await exited;
+  }
   rmSync(directory, { recursive: true, force: true });
 }

@@ -54,6 +54,8 @@ Want to try new features before release? Join the beta:
 
 The store images in `fastlane/metadata` are generated on a Mac with Google Chrome and a built `../evcc` checkout: `npm run screenshots:capture && npm run screenshots:render`.
 
+Set `EVCC_SCREENSHOTS_PUBLISHER` to a white-label publisher checkout to use its branding and demo data. The scripts write the publisher's images to `screenshots/metadata` in that checkout. See the [store screenshot workflow](.claude/skills/store-screenshots/SKILL.md#white-label-screenshots).
+
 ## URL Scheme
 
 The evcc app registers a `evcc://` URL scheme on your device.

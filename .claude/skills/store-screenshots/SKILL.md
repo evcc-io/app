@@ -27,6 +27,17 @@ Both read `scripts/store-screenshots/slides.mts`: slide order, app theme, route,
 
 6. **Play Store.** See below.
 
+## White-label screenshots
+
+Point `EVCC_SCREENSHOTS_PUBLISHER` at a publisher checkout for both commands. If it provides `custom-assets/evcc/start-evcc.sh`, source it before capture to apply the demo's web UI branding. Set `EVCC_BIN` if you use an installed evcc binary.
+
+Render reads the light and dark primary colors and the dark splash background from `build.production.env` in the publisher's `eas.json`. It also accepts a `*-Bold.ttf` and `*-Medium.ttf` pair (or `.otf`) in `custom-assets/screenshots/fonts/`. Missing overrides use the standard evcc style.
+
+- `custom-assets/evcc/demo-names.json` maps displayed strings to publisher-specific names under `en` and `de`. It extends the names in `slides.mts` when capturing the built-in demo.
+- `custom-assets/evcc/demo.yaml` selects a simulated evcc installation. An optional SQLite backup `demo.db` beside it supplies its history and settings. Capture works on a temporary database and uses the installation's own vehicle, plan and charging data. Keep port 7170 available and omit any saved network settings from the database. Provide a charging plan, forecast, battery, and energy and session history for the time and month in `slides.mts`.
+
+Open the raw images under `screenshots/raw` and the rendered images under `screenshots/metadata` in the publisher checkout. The Play Store upload steps below target the evcc listing.
+
 ## Play Store upload
 
 `fastlane supply` (`brew install fastlane`) sends the texts and screenshots of `fastlane/metadata/android`. `fastlane/Supplyfile` limits it to those: icon, feature graphic, builds, release notes and tracks stay as they are. It reads them through the links in `fastlane/play`, because English is `en-GB` on Play and `en-US` on F-Droid.

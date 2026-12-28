@@ -1,10 +1,14 @@
 // Frames the captures and writes the store images: npm run screenshots:render
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { extname, join } from "node:path";
 import { chromium } from "playwright";
+import { Envs } from "utils/envs";
 import {
   LANGUAGES,
+  METADATA,
   NOW,
+  PUBLISHER,
   RAW,
   SCREENS,
   SLIDES,
@@ -43,19 +47,42 @@ const TARGETS: {
   },
 ];
 
+const publisherProfile: {
+  build?: { production?: { env?: Record<string, string> } };
+} = PUBLISHER
+  ? JSON.parse(readFileSync(join(PUBLISHER, "eas.json"), "utf8"))
+  : {};
+
+function publisherColor(key: Envs) {
+  const value = publisherProfile.build?.production?.env?.[key];
+  if (!value) return undefined;
+  assert(/^#[0-9a-f]{6}$/i.test(value), `${key} must be a #RRGGBB color`);
+  return value;
+}
+
+const lightPrimary = publisherColor(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_LIGHT);
+const darkPrimary = publisherColor(Envs.EVCC_APP_CUSTOM_THEME_PRIMARY_DARK);
+const darkBackground = publisherColor(
+  Envs.EVCC_APP_CUSTOM_SPLASH_BACKGROUND_COLOR_DARK,
+);
+
 const STYLES = {
   light: {
-    background: "#0FDD42",
-    sun: "#FAF000",
-    title: "#010322",
-    subtitle: "#010322",
+    background: lightPrimary ?? "#0FDD42",
+    sun: lightPrimary
+      ? `color-mix(in srgb, ${lightPrimary}, white 30%)`
+      : "#FAF000",
+    title: lightPrimary ? `contrast-color(${lightPrimary})` : "#010322",
+    subtitle: lightPrimary ? `contrast-color(${lightPrimary})` : "#010322",
     bezel: "#1B1D33",
     status: "#010322",
   },
   dark: {
-    background: "#00002D",
-    sun: "#17174A",
-    title: "#FFFFFF",
+    background: darkBackground ?? "#00002D",
+    sun: darkBackground
+      ? `color-mix(in srgb, ${darkBackground}, white 10%)`
+      : "#17174A",
+    title: darkPrimary ?? "#FFFFFF",
     subtitle: "#C9CBE0",
     bezel: "#34364F",
     status: "#FFFFFF",
@@ -81,11 +108,26 @@ const FRAMES = {
 const dataUrl = (type: string, path: string) =>
   `data:${type};base64,${readFileSync(path, "base64")}`;
 
+const fontsDir =
+  PUBLISHER && join(PUBLISHER, "custom-assets", "screenshots", "fonts");
+const publisherFonts =
+  fontsDir && existsSync(fontsDir) ? readdirSync(fontsDir) : [];
 const FONTS = Object.entries({ Bold: 700, Medium: 500 })
-  .map(
-    ([name, weight]) =>
-      `@font-face { font-family: Montserrat; font-weight: ${weight}; src: url(${dataUrl("font/ttf", `assets/fonts/Montserrat-${name}.ttf`)}); }`,
-  )
+  .map(([name, weight]) => {
+    const files = publisherFonts.filter((file) =>
+      new RegExp(`-${name}\\.(ttf|otf)$`, "i").test(file),
+    );
+    assert(
+      files.length <= 1,
+      `expected one ${name} screenshot font in ${fontsDir}`,
+    );
+    const file = files[0];
+    const path =
+      fontsDir && file
+        ? join(fontsDir, file)
+        : `assets/fonts/Montserrat-${name}.ttf`;
+    return `@font-face { font-family: Screenshot; font-weight: ${weight}; src: url(${dataUrl(`font/${extname(path).slice(1).toLowerCase()}`, path)}); }`;
+  })
   .join("\n");
 
 function slideHtml(
@@ -114,7 +156,7 @@ ${FONTS}
 body {
   margin: 0; height: 100vh; overflow: hidden; text-align: center;
   display: flex; flex-direction: column; align-items: center;
-  background: ${style.background}; font-family: Montserrat;
+  background: ${style.background}; font-family: Screenshot;
 }
 .sun {
   position: absolute; z-index: -1; border-radius: 50%; background: ${style.sun};
@@ -170,7 +212,11 @@ await Promise.all(
         });
         assert(titleWidth < width * 0.95, `title too long: ${slide[language]}`);
         for (const folder of target.folders) {
-          const path = `fastlane/metadata/${folder.replaceAll("*", LANGUAGES[language])}/${index + 1}.jpg`;
+          const path = join(
+            METADATA,
+            folder.replaceAll("*", LANGUAGES[language]),
+            `${index + 1}.jpg`,
+          );
           await page.screenshot({ path, quality: 90 });
           console.log(path);
         }
