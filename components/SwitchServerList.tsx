@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import IconHome from "@material-symbols/svg-400/rounded/home.svg";
 import IconCheckCircle from "@material-symbols/svg-400/rounded/check_circle-fill.svg";
@@ -26,8 +27,10 @@ export default function SwitchServerList({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { activeServer, servers } = useAppContext();
-  const { width } = useWindowDimensions();
-  const numColumns = width >= 600 ? 2 : 1;
+  // the sheet can be narrower than the window, e.g. on a partially folded iPhone
+  const window = useWindowDimensions();
+  const [listWidth, setListWidth] = useState<number>();
+  const numColumns = (listWidth ?? window.width) >= 600 ? 2 : 1;
   const cellStyle = {
     width: `${100 / numColumns}%` as const,
     paddingHorizontal: 8,
@@ -35,7 +38,10 @@ export default function SwitchServerList({
   };
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 8 }}>
+    <View
+      style={{ flex: 1, paddingHorizontal: 8 }}
+      onLayout={(e) => setListWidth(e.nativeEvent.layout.width)}
+    >
       <ScrollView style={{ flex: 1 }}>
         <View
           style={{

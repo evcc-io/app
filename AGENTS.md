@@ -55,6 +55,7 @@ Most folders are self-explanatory (`screens/`, `components/`, `utils/`, `i18n/`,
 
 - `MainScreen` hosts the `WebView` that renders the evcc UI. It injects safe-area CSS variables so the web UI respects notches, and polyfills `navigator.vibrate` to forward to native haptics.
 - The web UI talks back via `window.ReactNativeWebView.postMessage(JSON.stringify({ type, ... }))`. Add new message types to the `switch` in `handleMessage`.
+- On foldables `utils/webTabBar.ts` hides the web UI's `.bottom-tab-bar` and mirrors its tabs into a system bar (`modules/native-tab-bar`), which iOS moves to the side. It relies on the markup in `../evcc/assets/js/components/BottomTabs/`.
 - Cross-origin navigations open in the system browser, not in the WebView.
 - Online/offline state drives a periodic WebView remount for reconnection plus a crossfade to a loading overlay. Don't replace with hard navigations — it flickers.
 

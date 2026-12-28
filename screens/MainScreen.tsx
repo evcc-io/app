@@ -31,10 +31,18 @@ import CookieManager from "@preeternal/react-native-cookie-manager";
 import { encode } from "base-64";
 import { shareFileFromUrl, type SharedFile } from "utils/shareFile";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useFold } from "modules/fold-region";
+import NativeTabBar from "modules/native-tab-bar";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
 import { log } from "utils/log";
+import {
+  pressWebTabJs,
+  tabIcon,
+  webTabBarJs,
+  type WebTabBarState,
+} from "utils/webTabBar";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -51,6 +59,12 @@ export default function MainScreen({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { fold, foldable, foldRegion } = useFold();
+  const foldedVertically = !!fold?.active && fold.height > fold.width;
+  const foldedHorizontally = !!fold?.active && fold.width > fold.height;
+  // foldables show the web UI's tabs in a system bar, which moves to the side
+  const [webTabBar, setWebTabBar] = useState<WebTabBarState>();
+  const [tabBarInsets, setTabBarInsets] = useState<EdgeInsets>();
   const { activeServer, targetPath, clearTargetPath } = useAppContext();
   const webViewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
@@ -74,6 +88,10 @@ export default function MainScreen({
   });
   const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
 
+  const tabBar =
+    foldable && isConnected && webTabBar?.tabs.length ? webTabBar : undefined;
+  const webInsets = (tabBar && tabBarInsets) || insets;
+
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
   const loadFade = useRef(new Animated.Value(isConnected ? 0 : 1)).current;
   const loadScale = useRef(new Animated.Value(isConnected ? 1.2 : 1)).current;
@@ -91,8 +109,12 @@ export default function MainScreen({
 
   // injectedJavaScript only runs on load; re-push insets on rotation
   useEffect(() => {
-    webViewRef.current?.injectJavaScript(safeAreaJs(insets));
-  }, [insets]);
+    webViewRef.current?.injectJavaScript(safeAreaJs(webInsets));
+  }, [webInsets]);
+
+  useEffect(() => {
+    if (foldable) webViewRef.current?.injectJavaScript(`${webTabBarJs} true;`);
+  }, [foldable]);
 
   // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
   // it's connected. The web UI handles the actual routing (added separately).
@@ -328,6 +350,9 @@ export default function MainScreen({
         case "settings":
           openSettings();
           break;
+        case "tabBar":
+          setWebTabBar(data);
+          break;
         case "download":
           handleDownload(data);
           break;
@@ -414,6 +439,7 @@ export default function MainScreen({
   const LayoutMemoized = useMemo(
     () => (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
+        {foldRegion}
         <Animated.View style={{ flex: 1, opacity: contFade }}>
           {webViewKey > 0 && (
             <WebView
@@ -422,7 +448,8 @@ export default function MainScreen({
               source={{ uri: activeServer?.url || "" }}
               injectedJavaScript={`
               window.evccAppCapabilities = ["download"];
-              ${safeAreaJs(insets)}
+              ${foldable ? webTabBarJs : ""}
+              ${safeAreaJs(webInsets)}
               if (!navigator.vibrate) {
                 navigator.vibrate = function(pattern) {
                   if (pattern === 0 || (Array.isArray(pattern) && pattern.length === 0)) {
@@ -476,6 +503,33 @@ export default function MainScreen({
             />
           )}
         </Animated.View>
+        {NativeTabBar && tabBar && (
+          <NativeTabBar
+            style={StyleSheet.absoluteFill}
+            tabs={tabBar.tabs.map(({ key, title, badge }) => ({
+              key,
+              title,
+              icon: tabIcon(key),
+              badgeColor:
+                badge === "attention"
+                  ? colors.danger
+                  : badge === "info"
+                    ? colors.primary
+                    : undefined,
+            }))}
+            selected={tabBar.tabs.find((tab) => tab.active)?.key}
+            disabled={tabBar.modalOpen}
+            activeColor={colors.primary}
+            onTabPress={({ nativeEvent }) =>
+              webViewRef.current?.injectJavaScript(
+                pressWebTabJs(nativeEvent.key),
+              )
+            }
+            onInsetsChange={({ nativeEvent: { top, bottom, left, right } }) =>
+              setTabBarInsets({ top, bottom, left, right })
+            }
+          />
+        )}
         <Animated.View
           style={{
             ...styles.overlay,
@@ -487,51 +541,63 @@ export default function MainScreen({
             backgroundColor: colors.background,
           }}
         >
+          {/* clear of the fold: leading half, like system sheets */}
           <View
             style={{
               flex: 1,
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 24,
-              paddingHorizontal: 32,
+              ...(foldedVertically && { maxWidth: fold.x - insets.left }),
             }}
           >
-            {problem ? (
-              <View style={{ gap: 8 }}>
-                <AppText
-                  testID={`connectionProblem-${problem.type}`}
-                  variant="s1"
-                  style={{ textAlign: "center" }}
-                >
-                  {t(`connection.${problem.type}.title`, problem)}
-                </AppText>
-                <AppText color="hint" style={{ textAlign: "center" }}>
-                  {t(`connection.${problem.type}.hint`)}
-                </AppText>
-              </View>
-            ) : (
-              <AppText color="hint">{t("servers.search.searching")}</AppText>
-            )}
-            {/* failed logins aren't retried automatically */}
             <View
-              style={{ opacity: problem?.type === "auth" && !probing ? 0 : 1 }}
+              style={{
+                ...(foldedHorizontally ? { height: fold.y } : { flex: 1 }),
+                justifyContent: "center",
+                alignItems: "center",
+                gap: 24,
+                paddingHorizontal: 32,
+              }}
             >
-              {!overlayHidden && <Spinner />}
+              {problem ? (
+                <View style={{ gap: 8 }}>
+                  <AppText
+                    testID={`connectionProblem-${problem.type}`}
+                    variant="s1"
+                    style={{ textAlign: "center" }}
+                  >
+                    {t(`connection.${problem.type}.title`, problem)}
+                  </AppText>
+                  <AppText color="hint" style={{ textAlign: "center" }}>
+                    {t(`connection.${problem.type}.hint`)}
+                  </AppText>
+                </View>
+              ) : (
+                <AppText color="hint">{t("servers.search.searching")}</AppText>
+              )}
+              {/* failed logins aren't retried automatically */}
+              <View
+                style={{ opacity: problem?.type === "auth" && !probing ? 0 : 1 }}
+              >
+                {!overlayHidden && <Spinner />}
+              </View>
+              {/* retrying early doesn't lift a rate limit */}
+              {problem && problem.type !== "rateLimited" && (
+                <RetryLink probing={probing} onPress={retryManually} />
+              )}
             </View>
-            {/* retrying early doesn't lift a rate limit */}
-            {problem && problem.type !== "rateLimited" && (
-              <RetryLink probing={probing} onPress={retryManually} />
-            )}
-          </View>
-          <View
-            style={{
-              paddingTop: 32,
-              paddingBottom: Math.max(insets.bottom, 32),
-            }}
-          >
-            <TextLink onPress={openSettings} testID="changeServerOffline">
-              {t("servers.changeServer")}
-            </TextLink>
+            <View
+              style={{
+                ...(foldedHorizontally && {
+                  flex: 1,
+                  justifyContent: "flex-end",
+                }),
+                paddingTop: 32,
+                paddingBottom: Math.max(insets.bottom, 32),
+              }}
+            >
+              <TextLink onPress={openSettings} testID="changeServerOffline">
+                {t("servers.changeServer")}
+              </TextLink>
+            </View>
           </View>
         </Animated.View>
       </View>
@@ -560,6 +626,13 @@ export default function MainScreen({
       colors,
       t,
       insets,
+      webInsets,
+      foldable,
+      tabBar,
+      fold,
+      foldRegion,
+      foldedVertically,
+      foldedHorizontally,
     ],
   );
 
