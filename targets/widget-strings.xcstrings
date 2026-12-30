@@ -3133,7 +3133,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cena odběru ze sítě"
+            "value": "Cena elektřiny ze sítě"
           }
         },
         "da": {
@@ -3306,7 +3306,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výkupní cena"
+            "value": "Výkupní cena elektřiny do sítě"
           }
         },
         "da": {
@@ -3652,7 +3652,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Žádná data"
+            "value": "Žádné údaje"
           }
         },
         "da": {
@@ -4171,7 +4171,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instanci {{- appName}} se nepodařilo načíst."
+            "value": "Server {{- appName}} se nepodařilo načíst."
           }
         },
         "da": {
@@ -4690,7 +4690,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "{{- appName}} předpověď"
+            "value": "{{- appName}} prognóza"
           }
         },
         "da": {
@@ -4863,7 +4863,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server pro předpověď."
+            "value": "Server pro prognózu."
           }
         },
         "da": {
@@ -5496,7 +5496,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nabíjací bod"
+            "value": "Nabíjacia stanica"
           }
         },
         "sl": {
@@ -6247,7 +6247,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Výkupní cena"
+            "value": "Výkupní cena elektřiny do sítě"
           }
         },
         "da": {
@@ -6593,7 +6593,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Předpověď ceny odběru ze sítě."
+            "value": "Předpověď ceny odběru elektřiny ze sítě."
           }
         },
         "da": {
@@ -6939,7 +6939,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Předpověď výkupní ceny."
+            "value": "Předpověď výkupní ceny elektřiny."
           }
         },
         "da": {

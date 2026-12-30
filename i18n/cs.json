@@ -17,7 +17,7 @@
       "title": "Příliš mnoho pokusů"
     },
     "remoteOffline": {
-      "hint": "Vaše instance {{- appName}} není připojena.",
+      "hint": "Váš {{- appName}} server není připojen.",
       "title": "{{- appName}} je offline"
     },
     "retry": "Zkusit znovu",
@@ -26,7 +26,7 @@
       "title": "Server neodpovídá"
     },
     "unreachable": {
-      "hint": "Zkontrolujte síť a zda vaše instance {{- appName}} běží.",
+      "hint": "Zkontrolujte síť a zda váš {{- appName}} server běží.",
       "title": "Server není dostupný"
     },
     "websocket": {
@@ -35,11 +35,11 @@
     }
   },
   "main": {
-    "description": "Prohledejte vaši síť, abyste našli instalaci {{- appName}}.",
-    "title": "Nastavit server"
+    "description": "Nyní propojíme Váš server.",
+    "title": "Vítejte"
   },
   "servers": {
-    "changeServer": "Změnit server",
+    "changeServer": "Změnit Server",
     "editServer": "Upravit server",
     "manually": {
       "authenticationRequired": "Vyžaduje se autentifikace",
@@ -65,49 +65,50 @@
       "user": "Uživatel"
     },
     "remove": "Odebrat",
-    "removeConfirm": "Opravdu chcete odebrat {{title}}?",
+    "removeConfirm": "Opravdu chcete odstranit {{title}}?",
     "removeServer": "Odebrat server",
     "search": {
       "cancel": "Zrušit",
       "connect": "Připojit",
-      "foundMany": "Nalezené servery: {{count}}",
+      "foundMany": "{{count}} servery nalezené",
       "foundOne": "Server nalezen",
       "hint": "Obvykle to trvá několik sekund.",
       "inProgress": "Hledání …",
       "notAvailable": "Vyhledávání není na tomto zařízení možné. Použijte ruční zadání.",
-      "nothingFound": "Žádný server {{- appName}} nebyl nalezen.",
+      "nothingFound": "Nebyl nalezen žádný server.",
       "searching": "Hledání připojení ...",
-      "selectHelper": "Vyberte ten, ke kterému se chcete připojit.",
-      "start": "Spustit vyhledávání",
+      "selectHelper": "Vyberte ten, který chcete připojit.",
+      "start": "Vyhledat server",
       "tryAgain": "Hledat znovu"
     },
     "switchServer": {
-      "addServer": "Přidat server",
-      "title": "Přepnout server"
+      "addServer": "Přidat Server",
+      "title": "Změnit Server"
     },
     "useDemo": "Použít ukázkovou instanci"
   },
   "widget": {
     "androidConfig": {
       "chooseLoadpoint": "Zvolte nabíjecí bod",
-      "chooseServer": "Zvolte server",
+      "chooseServer": "Vyberte si server",
       "loading": "Načítání…",
       "loadingPreview": "Načítání náhledu…",
       "noLoadpoints": "Žádné dostupné nabíjecí body",
       "noServers": "Žádné servery. Nejprve jeden přidejte v aplikaci.",
-      "previewError": "Náhled se nepodařilo načíst",
+      "previewError": "Nelze načíst náhled",
       "setupBody": "Klepnutím zvolíte server a nabíjecí bod.",
       "useThisLoadpoint": "Použít tento nabíjecí bod"
     },
     "config": {
-      "desc": "Server pro předpověď.",
+      "desc": "Server pro prognózu.",
       "loadpoint": "Nabíjecí bod",
-      "title": "{{- appName}} předpověď"
+      "server": "Server",
+      "title": "{{- appName}} prognóza"
     },
     "description": {
       "co2": "Předpověď emisí CO₂.",
-      "feedin": "Předpověď výkupní ceny.",
-      "price": "Předpověď ceny odběru ze sítě.",
+      "feedin": "Předpověď výkupní ceny elektřiny.",
+      "price": "Předpověď ceny odběru elektřiny ze sítě.",
       "solar": "Předpověď solární výroby."
     },
     "loadpoint": {
@@ -115,13 +116,14 @@
       "name": "Nabíjecí bod"
     },
     "name": {
-      "feedin": "Výkupní cena",
+      "co2": "CO₂",
+      "feedin": "Výkupní cena elektřiny do sítě",
       "price": "Cena odběru ze sítě",
       "solar": "Solární předpověď"
     },
     "noData": {
       "body": "Tento server nemá data tohoto typu.",
-      "title": "Žádná data"
+      "title": "Žádné údaje"
     },
     "now": "nyní",
     "setup": {
@@ -129,11 +131,11 @@
       "title": "Nastavit {{- appName}}"
     },
     "type": {
-      "feedin": "Výkupní cena",
-      "price": "Cena odběru ze sítě"
+      "feedin": "Výkupní cena elektřiny do sítě",
+      "price": "Cena elektřiny ze sítě"
     },
     "unreachable": {
-      "body": "Instanci {{- appName}} se nepodařilo načíst.",
+      "body": "Server {{- appName}} se nepodařilo načíst.",
       "title": "Server nedostupný"
     }
   }
