@@ -114,19 +114,16 @@ const publisherFonts =
   fontsDir && existsSync(fontsDir) ? readdirSync(fontsDir) : [];
 const FONTS = Object.entries({ Bold: 700, Medium: 500 })
   .map(([name, weight]) => {
-    const files = publisherFonts.filter((file) =>
+    const [font, duplicate] = publisherFonts.filter((file) =>
       new RegExp(`-${name}\\.(ttf|otf)$`, "i").test(file),
     );
-    assert(
-      files.length <= 1,
-      `expected one ${name} screenshot font in ${fontsDir}`,
-    );
-    const file = files[0];
+    assert(!duplicate, `expected one ${name} screenshot font in ${fontsDir}`);
     const path =
-      fontsDir && file
-        ? join(fontsDir, file)
+      fontsDir && font
+        ? join(fontsDir, font)
         : `assets/fonts/Montserrat-${name}.ttf`;
-    return `@font-face { font-family: Screenshot; font-weight: ${weight}; src: url(${dataUrl(`font/${extname(path).slice(1).toLowerCase()}`, path)}); }`;
+    const url = dataUrl(`font/${extname(path).slice(1).toLowerCase()}`, path);
+    return `@font-face { font-family: Screenshot; font-weight: ${weight}; src: url(${url}); }`;
   })
   .join("\n");
 
@@ -212,11 +209,7 @@ await Promise.all(
         });
         assert(titleWidth < width * 0.95, `title too long: ${slide[language]}`);
         for (const folder of target.folders) {
-          const path = join(
-            METADATA,
-            folder.replaceAll("*", LANGUAGES[language]),
-            `${index + 1}.jpg`,
-          );
+          const path = `${METADATA}/${folder.replaceAll("*", LANGUAGES[language])}/${index + 1}.jpg`;
           await page.screenshot({ path, quality: 90 });
           console.log(path);
         }

@@ -32,21 +32,23 @@ const TIMEZONE = "Europe/Berlin";
 const SETTLE_MS = 1500; // charts and transitions
 
 const demoAssets = PUBLISHER && join(PUBLISHER, "custom-assets", "evcc");
-const demoConfig = demoAssets && join(demoAssets, "demo.yaml");
-const demoDatabase = demoAssets && join(demoAssets, "demo.db");
-const customDemo =
-  demoConfig && existsSync(demoConfig) ? demoConfig : undefined;
-const namesPath = demoAssets && join(demoAssets, "demo-names.json");
-const publisherNames: Partial<typeof NAMES> =
-  namesPath && existsSync(namesPath)
-    ? JSON.parse(readFileSync(namesPath, "utf8"))
-    : {};
+function demoAsset(name: string) {
+  const path = demoAssets && join(demoAssets, name);
+  return path && existsSync(path) ? path : undefined;
+}
+
+const customDemo = demoAsset("demo.yaml");
+const namesPath = demoAsset("demo-names.json");
+const publisherNames: Partial<typeof NAMES> = namesPath
+  ? JSON.parse(readFileSync(namesPath, "utf8"))
+  : {};
 
 /** The demo derives everything from the clock, so a fixed time gives the same scenes every run. */
 function startDemo(directory: string) {
   assert.equal(process.platform, "darwin", "the clock shift needs macOS");
   const database = join(directory, "demo.db");
-  if (demoDatabase && existsSync(demoDatabase)) {
+  const demoDatabase = demoAsset("demo.db");
+  if (demoDatabase) {
     assert(customDemo, `${demoDatabase} needs a demo.yaml`);
     copyFileSync(demoDatabase, database);
   }
@@ -104,16 +106,14 @@ async function prepareDemo() {
   const time = Date.parse(headers.get("date") ?? "");
   assert(Math.abs(time - Date.parse(NOW)) < 120_000, "clock not shifted");
 
-  if (!customDemo) {
-    await request("loadpoints/1/limitsoc/80", "POST");
-    const departure = new Date(Date.parse(NOW) + 24 * 3600_000);
-    departure.setUTCHours(5, 0, 0, 0); // 07:00 in Berlin
-    await request(
-      `vehicles/db:16/plan/soc/80/${departure.toISOString()}`,
-      "POST",
-    );
-  }
-  await delay(15_000); // let the charge power settle
+  if (customDemo) return;
+  await request("loadpoints/1/limitsoc/80", "POST");
+  const departure = new Date(Date.parse(NOW) + 24 * 3600_000);
+  departure.setUTCHours(5, 0, 0, 0); // 07:00 in Berlin
+  await request(
+    `vehicles/db:16/plan/soc/80/${departure.toISOString()}`,
+    "POST",
+  );
 }
 
 function localize(json: string, language: Language) {
@@ -208,6 +208,7 @@ try {
   demo = startDemo(directory);
   await once(demo, "spawn");
   await prepareDemo();
+  await delay(15_000); // let the charge power settle
   await Promise.all(
     (Object.keys(LANGUAGES) as Language[]).map(async (language) => {
       // --lang sets the format of native date and time fields
