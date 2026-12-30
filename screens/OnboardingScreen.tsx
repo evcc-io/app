@@ -1,12 +1,12 @@
 import { useCallback } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Alert, ScrollView, View } from "react-native";
+import { Alert, View } from "react-native";
 import Constants from "expo-constants";
 import { SvgXml } from "react-native-svg";
 
 import { useAppContext } from "../components/AppContext";
 import AppText from "components/AppText";
 import Button from "components/Button";
+import FoldLayout from "components/FoldLayout";
 import TextLink from "components/TextLink";
 import { useThemeColors } from "utils/theme";
 import { fetchOrGetTitle, verifyEvccServer } from "../utils/server";
@@ -46,67 +46,51 @@ export default function OnboardingScreen({
   }, [navigation]);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        paddingHorizontal: 24,
-        backgroundColor: colors.background,
-      }}
-    >
-      <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            width: "100%",
-            maxWidth: 480,
-            alignSelf: "center",
-          }}
-          showsVerticalScrollIndicator={false}
-        >
-          <View
-            style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+    <FoldLayout
+      hero={
+        <>
+          <StatusCircle color={colors.primaryTint}>
+            <SvgXml
+              xml={onboardingIconSvg}
+              width={88}
+              height={88}
+              fill={colors.onPrimaryTint}
+            />
+          </StatusCircle>
+          <AppText
+            testID="serverScreenTitle"
+            variant="h2"
+            style={{ textAlign: "center" }}
           >
-            <StatusCircle color={colors.primaryTint}>
-              <SvgXml
-                xml={onboardingIconSvg}
-                width={88}
-                height={88}
-                fill={colors.onPrimaryTint}
-              />
-            </StatusCircle>
-            <AppText
-              testID="serverScreenTitle"
-              variant="h2"
-              style={{ textAlign: "center" }}
-            >
-              {t("main.title")}
-            </AppText>
-            <AppText
-              color="hint"
-              style={{
-                fontSize: 17,
-                lineHeight: 25,
-                textAlign: "center",
-                marginTop: 12,
-              }}
-            >
-              {t("main.description")}
-            </AppText>
-          </View>
-          <View style={{ paddingBottom: 8, gap: 12 }}>
-            <Button onPress={startSearch} testID="serverSearchButton">
-              {t("servers.search.start")}
-            </Button>
-            <ScanQRCodeButton shown="Onboarding" />
-            <TextLink onPress={manualEntry} testID="manualEntry">
-              {t("servers.manually.specify")}
-            </TextLink>
-            <TextLink onPress={selectDemoServer} testID="useDemo">
-              {t("servers.useDemo")}
-            </TextLink>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+            {t("main.title")}
+          </AppText>
+          <AppText
+            color="hint"
+            style={{
+              fontSize: 17,
+              lineHeight: 25,
+              textAlign: "center",
+              marginTop: 12,
+            }}
+          >
+            {t("main.description")}
+          </AppText>
+        </>
+      }
+      actions={
+        <View style={{ paddingBottom: 8, gap: 12 }}>
+          <Button onPress={startSearch} testID="serverSearchButton">
+            {t("servers.search.start")}
+          </Button>
+          <ScanQRCodeButton shown="Onboarding" />
+          <TextLink onPress={manualEntry} testID="manualEntry">
+            {t("servers.manually.specify")}
+          </TextLink>
+          <TextLink onPress={selectDemoServer} testID="useDemo">
+            {t("servers.useDemo")}
+          </TextLink>
+        </View>
+      }
+    />
   );
 }
