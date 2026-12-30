@@ -87,7 +87,7 @@
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "expo": {
     "doctor": {
