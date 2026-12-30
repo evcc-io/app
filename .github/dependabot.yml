@@ -17,6 +17,9 @@ updates:
           - minor
           - patch
       npm-minor-patch:
+        # without patterns Dependabot ranks this group above npm-native
+        patterns:
+          - "*"
         update-types:
           - minor
           - patch
@@ -26,6 +29,12 @@ updates:
       - dependency-name: "expo-*"
       - dependency-name: "@expo/*"
       - dependency-name: "react-native"
+      - dependency-name: "react-native-keyboard-controller"
+      - dependency-name: "react-native-reanimated"
+      - dependency-name: "react-native-safe-area-context"
+      - dependency-name: "react-native-screens"
+      - dependency-name: "react-native-svg"
+      - dependency-name: "react-native-worklets"
       - dependency-name: "react-native-*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "react"
