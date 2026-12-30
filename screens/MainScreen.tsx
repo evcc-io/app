@@ -33,6 +33,9 @@ import { shareFileFromUrl, type SharedFile } from "utils/shareFile";
 import { EdgeInsets, useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
+import NavBar from "components/NavBar";
+import NativeNav, { type NavLayout } from "modules/native-nav";
+import { parseNav, type Nav } from "utils/nav";
 import { testingEnvironment } from "helper/launchArguments";
 import { log } from "utils/log";
 
@@ -44,6 +47,11 @@ const safeAreaJs = (i: EdgeInsets) => `
   document.documentElement.style.setProperty("--safe-area-inset-right", "${i.right}px");
   document.documentElement.classList.toggle("safe-area-side", ${i.left > 0 || i.right > 0});
   true;`;
+
+// features the web UI may use, see its utils/native.ts
+const capabilitiesJs = `window.evccAppCapabilities = ${JSON.stringify(
+  NativeNav ? ["download", "nav"] : ["download"],
+)};`;
 
 export default function MainScreen({
   navigation,
@@ -73,6 +81,10 @@ export default function MainScreen({
     endedAt: 0,
   });
   const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
+  const [nav, setNav] = useState<Nav & { revision: number }>();
+  const [navLayout, setNavLayout] = useState<NavLayout>();
+  const webInsets = navLayout?.insets ?? insets;
+  const navEdge = navLayout?.edge;
 
   const contFade = useRef(new Animated.Value(isConnected ? 1 : 0)).current;
   const loadFade = useRef(new Animated.Value(isConnected ? 0 : 1)).current;
@@ -91,8 +103,22 @@ export default function MainScreen({
 
   // injectedJavaScript only runs on load; re-push insets on rotation
   useEffect(() => {
-    webViewRef.current?.injectJavaScript(safeAreaJs(insets));
-  }, [insets]);
+    webViewRef.current?.injectJavaScript(safeAreaJs(webInsets));
+  }, [webInsets]);
+
+  // The web UI hides its own tab bar once it knows that the native one is there
+  useEffect(() => {
+    if (navEdge === null) return; // only hidden, on behalf of the web UI
+    webViewRef.current?.postMessage(
+      JSON.stringify({ type: "navShown", edge: navEdge ?? null }),
+    );
+  }, [navEdge]);
+
+  const dropNav = useCallback(() => {
+    setNav(undefined);
+    setNavLayout(undefined);
+  }, []);
+  useEffect(dropNav, [webViewKey, dropNav]);
 
   // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
   // it's connected. The web UI handles the actual routing (added separately).
@@ -331,6 +357,21 @@ export default function MainScreen({
         case "download":
           handleDownload(data);
           break;
+        case "nav": {
+          const next = parseNav(data);
+          if (next) {
+            setNav((last) => ({
+              ...next,
+              revision: (last?.revision ?? 0) + 1,
+            }));
+          } else {
+            dropNav();
+          }
+          break;
+        }
+        case "documentStart":
+          dropNav();
+          break;
         case "vibrate": {
           const { Light, Medium, Heavy } = Haptics.ImpactFeedbackStyle;
           const d = Array.isArray(data.pattern)
@@ -341,8 +382,12 @@ export default function MainScreen({
         }
       }
     },
-    [openSettings, handleDownload, setOnline, setOffline],
+    [openSettings, handleDownload, setOnline, setOffline, dropNav],
   );
+
+  const onNavPress = useCallback((id: string) => {
+    webViewRef.current?.postMessage(JSON.stringify({ type: "navPress", id }));
+  }, []);
 
   const isServerUrl = useCallback(
     (url: string) =>
@@ -420,9 +465,17 @@ export default function MainScreen({
               testID="mainWebView"
               basicAuthCredential={basicAuthCredential}
               source={{ uri: activeServer?.url || "" }}
+              // the tab bar belongs to the page that asked for it
+              injectedJavaScriptBeforeContentLoaded={
+                NativeNav
+                  ? `${capabilitiesJs}
+                    window.ReactNativeWebView.postMessage(JSON.stringify({ type: "documentStart" }));
+                    true;`
+                  : undefined
+              }
               injectedJavaScript={`
-              window.evccAppCapabilities = ["download"];
-              ${safeAreaJs(insets)}
+              ${capabilitiesJs}
+              ${safeAreaJs(webInsets)}
               if (!navigator.vibrate) {
                 navigator.vibrate = function(pattern) {
                   if (pattern === 0 || (Array.isArray(pattern) && pattern.length === 0)) {
@@ -476,6 +529,16 @@ export default function MainScreen({
             />
           )}
         </Animated.View>
+        {/* outside of the fading view: UIKit drops the glass of a bar added at opacity 0 */}
+        {nav && (
+          <NavBar
+            nav={nav}
+            hidden={!isConnected || !nav.visible || nav.blocked}
+            edge={navEdge}
+            onPress={onNavPress}
+            onLayout={setNavLayout}
+          />
+        )}
         <Animated.View
           style={{
             ...styles.overlay,
@@ -560,6 +623,10 @@ export default function MainScreen({
       colors,
       t,
       insets,
+      webInsets,
+      nav,
+      navEdge,
+      onNavPress,
     ],
   );
 

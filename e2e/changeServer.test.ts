@@ -5,6 +5,7 @@ import {
   tapAfterWaitFor,
   waitForWebview,
   launchWithDeepLink,
+  openMoreMenu,
 } from "./helper";
 import { expect } from "detox";
 
@@ -17,14 +18,16 @@ describe("Change Server", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await byWebDataTestId("tab-more").tap();
+    await openMoreMenu();
     await byWebDataTestId("tab-more-app").tap();
 
     await tapAfterWaitFor(element(by.id("editServer0Icon")));
     await element(by.id("setingsScreenRemoveServer")).tap();
     await element(by.text("Remove")).tap();
 
-    await expect(element(by.id("serverScreenTitle"))).toExist();
+    await waitFor(element(by.id("serverScreenTitle")))
+      .toExist()
+      .withTimeout(10000);
   });
 
   it("one server: change server url", async () => {
@@ -32,7 +35,7 @@ describe("Change Server", () => {
 
     await waitForWebview();
     await expect(byWebDataTestId("header")).toHaveText("");
-    await byWebDataTestId("tab-more").tap();
+    await openMoreMenu();
     await byWebDataTestId("tab-more-app").tap();
 
     await tapAfterWaitFor(element(by.id("editServer0Icon")));
@@ -51,7 +54,7 @@ describe("Change Server", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await byWebDataTestId("tab-more").tap();
+    await openMoreMenu();
     await byWebDataTestId("tab-more-app").tap();
     await element(by.id("addServerIcon")).tap();
     await element(by.id("serverFormTitle")).replaceText("Demo");

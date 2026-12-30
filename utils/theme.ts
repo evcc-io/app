@@ -13,6 +13,7 @@ export interface ThemeColors {
   // low-opacity primary fill for hero/status circles, with its icon color
   primaryTint: string;
   onPrimaryTint: string;
+  warning: string;
   danger: string;
 }
 
@@ -48,6 +49,7 @@ const palette: Record<"light" | "dark", ThemeColors> = {
     onPrimary: "#FFFFFF",
     primaryTint: tint(lightPrimary),
     onPrimaryTint: lightPrimary,
+    warning: "#FF9000",
     danger: "#FC440F",
   },
   dark: {
@@ -60,12 +62,17 @@ const palette: Record<"light" | "dark", ThemeColors> = {
     onPrimary: "#010322",
     primaryTint: tint(darkPrimary),
     onPrimaryTint: darkPrimary,
+    warning: "#FF9000",
     danger: "#FC440F",
   },
 };
 
 export function useAppColorScheme(): "light" | "dark" {
   return useColorScheme() === "dark" ? "dark" : "light";
+}
+
+export function themeColors(scheme: "light" | "dark"): ThemeColors {
+  return palette[scheme];
 }
 
 export function useThemeColors(): ThemeColors {

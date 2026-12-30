@@ -6,6 +6,7 @@ import {
   tapAfterWaitFor,
   tapWebAfterWaitFor,
   waitForWebview,
+  openMoreMenu,
 } from "./helper";
 
 const TIMEOUT = 20000;
@@ -21,7 +22,7 @@ async function launchWithServersWithoutId() {
 
 async function openServerList() {
   await waitForWebview();
-  await tapWebAfterWaitFor(byWebDataTestId("tab-more"));
+  await openMoreMenu();
   await tapWebAfterWaitFor(byWebDataTestId("tab-more-app"));
 }
 

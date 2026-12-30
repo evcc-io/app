@@ -6,6 +6,7 @@ import {
   tapWebAfterWaitFor,
   waitForWebview,
   launchWithDeepLink,
+  openMoreMenu,
 } from "./helper";
 import { expect } from "detox";
 
@@ -19,7 +20,7 @@ describe("Add Server", () => {
     await waitForWebview();
     await expect(byWebDataTestId("header")).toHaveText("");
 
-    await tapWebAfterWaitFor(byWebDataTestId("tab-more"));
+    await openMoreMenu();
     await tapWebAfterWaitFor(byWebDataTestId("tab-more-app"));
     await tapAfterWaitFor(element(by.id("addServerIcon")));
     // replaceText, not typeText: the CI emulator's IME suggestions mangle typed input
@@ -36,7 +37,7 @@ describe("Add Server", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
 
     await waitForWebview();
-    await tapWebAfterWaitFor(byWebDataTestId("tab-more"));
+    await openMoreMenu();
     await tapWebAfterWaitFor(byWebDataTestId("tab-more-app"));
 
     // without basic auth
@@ -49,7 +50,7 @@ describe("Add Server", () => {
     await tapAfterWaitFor(element(by.id("selectServer1")));
 
     await waitForWebview();
-    await tapWebAfterWaitFor(byWebDataTestId("tab-more"));
+    await openMoreMenu();
     await tapWebAfterWaitFor(byWebDataTestId("tab-more-app"));
 
     // with basic auth

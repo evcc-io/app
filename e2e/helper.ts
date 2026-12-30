@@ -57,12 +57,16 @@ export function byWebCss(selector: string) {
  */
 export async function tapAfterWaitFor(element: NativeElement) {
   await waitFor(element).toExist().withTimeout(TIMEOUT);
+  await retry(() => element.tap());
+}
+
+async function retry(action: () => Promise<unknown>) {
   const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
   const start = Date.now();
   let lastError: unknown;
   while (Date.now() - start < TIMEOUT) {
     try {
-      await element.tap();
+      await action();
       return;
     } catch (e) {
       lastError = e;
@@ -80,19 +84,17 @@ export async function tapAfterWaitFor(element: NativeElement) {
 export async function tapWebAfterWaitFor(
   el: ReturnType<typeof byWebDataTestId>,
 ) {
-  const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
-  const start = Date.now();
-  let lastError: unknown;
-  while (Date.now() - start < TIMEOUT) {
-    try {
-      await el.tap();
-      return;
-    } catch (e) {
-      lastError = e;
-      await sleep(200);
-    }
-  }
-  throw lastError;
+  await retry(() => el.tap());
+}
+
+/**
+ * Opens the "more" menu of the web UI. Clicks by script, because the web tab is
+ * hidden if the app draws the tab bar.
+ */
+export async function openMoreMenu() {
+  await retry(() =>
+    byWebDataTestId("tab-more").runScript("(el) => el.click()"),
+  );
 }
 
 /**

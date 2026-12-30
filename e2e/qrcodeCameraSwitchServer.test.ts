@@ -1,5 +1,5 @@
 import "detox";
-import { byWebDataTestId, waitForWebview, launchWithDeepLink } from "./helper";
+import { byWebDataTestId, waitForWebview, launchWithDeepLink, openMoreMenu } from "./helper";
 import { expect } from "detox";
 
 async function expectServerForm() {
@@ -24,7 +24,7 @@ describe("QRCode (switch server)", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await byWebDataTestId("tab-more").tap();
+    await openMoreMenu();
     await byWebDataTestId("tab-more-app").tap();
 
     await element(by.id("addServerIcon")).tap();
@@ -46,7 +46,7 @@ describe("QRCode (switch server)", () => {
     await element(by.id("serverFormCheckAndSave")).tap();
     await waitForWebview();
 
-    await byWebDataTestId("tab-more").tap();
+    await openMoreMenu();
     await byWebDataTestId("tab-more-app").tap();
 
     await element(by.id("addServerIcon")).tap();

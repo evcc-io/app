@@ -2,10 +2,10 @@ import "detox";
 import { expect } from "detox";
 import {
   byWebCss,
-  byWebDataTestId,
   tapWebAfterWaitFor,
   waitForWebview,
   launchWithDeepLink,
+  openMoreMenu,
 } from "./helper";
 
 describe("External links", () => {
@@ -17,7 +17,7 @@ describe("External links", () => {
     const ios = device.getPlatform() === "ios";
     if (ios) await expect(element(by.type("SFSafariView"))).not.toExist();
 
-    await tapWebAfterWaitFor(byWebDataTestId("tab-more"));
+    await openMoreMenu();
     await tapWebAfterWaitFor(byWebCss(".more-menu .dropdown-item.d-flex"));
     await tapWebAfterWaitFor(byWebCss('#aboutModal a[href="https://evcc.io/"]'));
 
