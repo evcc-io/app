@@ -143,5 +143,13 @@
       "body": "{{- appName}}-Instanz konnte nicht geladen werden.",
       "title": "Server nicht erreichbar"
     }
+  },
+  "watch": {
+    "empty": {
+      "title": "Kein Server",
+      "body": "Füge in der evcc-App auf deinem Smartphone einen Server hinzu."
+    },
+    "modeFailed": "Modus konnte nicht geändert werden.",
+    "legacyHint": "Aktualisiere evcc, um den Modus zu ändern."
   }
 }
