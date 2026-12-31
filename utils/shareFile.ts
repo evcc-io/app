@@ -15,9 +15,8 @@ export async function shareFile(
   return undefined;
 }
 
-// downloads to cache and opens the share sheet; filename from
-// Content-Disposition or URL. Throws on HTTP errors.
-export async function shareFileFromUrl(
+// Expo derives the cached filename from Content-Disposition or the URL.
+export async function downloadFileFromUrl(
   url: string,
   headers: Record<string, string>,
 ) {
@@ -27,6 +26,5 @@ export async function shareFileFromUrl(
   if (d.exists) d.delete();
   d.create();
 
-  const file = await File.downloadFileAsync(url, d, { headers });
-  return shareFile(file);
+  return File.downloadFileAsync(url, d, { headers });
 }

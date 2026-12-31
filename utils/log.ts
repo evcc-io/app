@@ -1,63 +1,69 @@
-type LogFile = {
-  readonly exists: boolean;
-  readonly size: number;
-  create(): void;
-  textSync(): string;
-  writeSync(text: string, options?: { append?: boolean }): void;
-};
+import type { File } from "expo-file-system";
+import { redactLogMessage } from "./logRedaction";
+
+type LogFile = Pick<
+  File,
+  "exists" | "size" | "create" | "textSync" | "writeSync"
+>;
 
 const MAX_LOG_BYTES = 128 * 1024;
+const warning =
+  /failed|offline|disconnected|terminated|crashed|invalid|incompatible|could not|not an evcc|HTTP [45]\d\d|(?:online|connected)=false/i;
+let lastLogId = 0;
 
-function formatLine(event: string, error?: string) {
-  const message = error ? `${event} ${error}` : event;
-  const text = message.replace(/\r/g, "\\r").replace(/\n/g, "\\n");
+export const nextLogId = () => ++lastLogId;
+export const elapsedMs = (start: number) =>
+  Math.round(performance.now() - start);
 
-  return `${new Date().toISOString()} ${text}\n`;
+export function errorDetails(error: unknown) {
+  if (typeof error === "string") return error;
+  const err = error as Error & { code?: string | number; type?: string };
+  const code = err?.code ?? err?.type ?? err?.name;
+  if (code == null) return err?.message ?? "unknown";
+  return err.message ? `${code}: ${err.message}` : String(code);
 }
 
-function byteLength(text: string) {
-  return new TextEncoder().encode(text).byteLength;
-}
+const byteLength = (text: string) => new TextEncoder().encode(text).length;
 
 function recentLines(text: string, budget: number) {
   const lines = text.split("\n");
   lines.pop(); // Discard the trailing empty segment or an incomplete entry
-
-  let start = lines.length;
-
-  while (start > 0) {
-    const size = byteLength(lines[start - 1]) + 1;
-
-    if (size > budget) break;
-
-    budget -= size;
-    start--;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    budget -= byteLength(lines[i]) + 1;
+    if (budget < 0) return lines.slice(i + 1);
   }
-
-  return lines.slice(start);
+  return lines;
 }
 
 export function createLog(getFile: () => LogFile, maxBytes = MAX_LOG_BYTES) {
-  return (event: string, error?: string) => {
-    try {
-      const line = formatLine(event, error);
-      const size = byteLength(line);
+  const sessionId = Date.now();
+  let lastDate = "";
 
-      if (size > maxBytes) return;
+  return (input: string) => {
+    try {
+      const message = redactLogMessage(input);
+      if (!message?.trim()) return;
 
       const file = getFile();
-
-      if (!file.exists) file.create();
-
-      if (file.size + size <= maxBytes) {
-        file.writeSync(line, { append: true });
-        return;
+      const used = file.exists ? file.size : 0;
+      const [date, time] = new Date().toISOString().slice(0, -1).split("T");
+      let line = `${time} ${warning.test(message) ? "!" : " "} ${message}\n`;
+      if (date !== lastDate || !used) {
+        line = `${used ? "\n" : ""}${date} UTC · Session ${sessionId}\n${line}`;
       }
 
-      const budget = Math.min(maxBytes / 2, maxBytes - size);
-      const lines = recentLines(file.textSync(), budget);
+      const size = byteLength(line);
+      if (size > maxBytes) return;
+      if (!file.exists) file.create();
 
-      file.writeSync([...lines, line].join("\n"));
+      if (used + size <= maxBytes) {
+        file.writeSync(line, { append: true });
+      } else {
+        const budget = Math.min(maxBytes / 2, maxBytes - size);
+        const lines = recentLines(file.textSync(), budget);
+        file.writeSync([...lines, line].join("\n"));
+      }
+      lastDate = date;
     } catch {
       // Logging must not interfere with the app if storage fails
     }
@@ -73,3 +79,37 @@ export function getLogFile() {
 }
 
 export const log = createLog(getLogFile);
+
+// Checkpoint persistent failures at 1, 2, 4, 8, ... attempts and on export.
+export function createProblemLog(write = log) {
+  let lastCause = "";
+  let startedAt = 0;
+  let count = 0;
+  let pending = "";
+
+  function flush() {
+    if (pending) write(pending);
+    pending = "";
+  }
+
+  function record(cause: string, attempt: string) {
+    if (cause !== lastCause) {
+      flush();
+      lastCause = cause;
+      startedAt = performance.now();
+      count = 0;
+    }
+    count++;
+    pending = `${cause}, ${attempt} count=${count} elapsedMs=${elapsedMs(startedAt)}`;
+    if (Number.isInteger(Math.log2(count))) flush();
+  }
+
+  function reset() {
+    flush();
+    lastCause = "";
+  }
+
+  return { record, flush, reset };
+}
+
+export const connectionProblems = createProblemLog();

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatLogExport } from "../utils/formatLogExport";
 
-const logs = "2026-01-01T12:00:00.000Z App started\n";
+const legacy = "2026-01-01T11:00:00.000Z Server discovery started";
+const logs = "2026-01-01 UTC · Session 42\n12:00:00.000   App started\n";
 
 for (const [config, device, expected] of [
   [
@@ -18,7 +19,7 @@ for (const [config, device, expected] of [
       model: "Pixel 8",
       screen: { width: 393, height: 852, scale: 2.75 },
     },
-    "App ID: io.evcc.android\nApp version: 1.7.2 (build 54)\nOS: android 15\nDevice: phone (Pixel 8)\nScreen: 393 x 852 dp (2.75x)\n",
+    "io.evcc.android 1.7.2 (build 54)\nandroid 15 · phone (Pixel 8) · 393 × 852 dp @ 2.75x",
   ],
   [
     {
@@ -33,10 +34,18 @@ for (const [config, device, expected] of [
       model: null,
       screen: { width: 1024, height: 768, scale: 2 },
     },
-    "App ID: com.example.ios\nApp version: 2.0.0 (build 7.1)\nOS: ios 18.4\nDevice: tablet\nScreen: 1024 x 768 pt (2x)\n",
+    "com.example.ios 2.0.0 (build 7.1)\nios 18.4 · tablet · 1024 × 768 pt @ 2x",
   ],
 ] as const) {
   test(`includes ${device.platform} app and device details before the log entries`, () => {
-    assert.equal(formatLogExport(config, device, logs), `${expected}\n${logs}`);
+    const raw = `${legacy}
+2026-01-01T11:00:01.000Z Login failed password=example
+
+${logs}12:00:01.000   Download failed Cookie=example
+`;
+    assert.equal(
+      formatLogExport(config, device, raw),
+      `${expected}\n\n${legacy}\n\n${logs}`,
+    );
   });
 }

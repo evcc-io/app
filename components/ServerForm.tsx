@@ -15,6 +15,7 @@ import ScanQRCodeButton from "./ScanQRCodeButton";
 import AppText from "components/AppText";
 import Button from "components/Button";
 import { radius, useThemeColors } from "utils/theme";
+import { log } from "utils/log";
 
 interface ServerFormProps {
   server: NewServer | undefined;
@@ -97,27 +98,22 @@ export default function ServerForm({
     if (!internalServer?.title?.trim()) return;
     if (!internalServer?.url) return;
 
-    const cleanUrl = cleanServerUrl(internalServer?.url || "");
-    setInternalUrl(cleanUrl);
+    const server = {
+      title: internalServer.title,
+      url: cleanServerUrl(internalServer.url),
+      basicAuth: internalServer.basicAuth,
+    };
+    setInternalUrl(server.url);
     setError("");
     setInProgress(true);
 
     try {
-      const finalUrl = await verifyEvccServer({
-        url: cleanUrl,
-        basicAuth: internalServer?.basicAuth || {},
-      });
-
-      const server = {
-        title: internalServer?.title,
-        url: finalUrl,
-        basicAuth: internalServer?.basicAuth || {},
-      };
-
+      server.url = await verifyEvccServer(server, mode);
       const sameServerCount = servers.filter((s) =>
         sameServer(server, s),
       ).length;
       if (sameServerCount > (mode === "create" ? 0 : 1)) {
+        log(`Server already saved at ${server.url}`);
         throw Error(t("servers.manually.serverExistsAlready"));
       }
 

@@ -9,7 +9,7 @@ import AppText from "components/AppText";
 import Button from "components/Button";
 import TextLink from "components/TextLink";
 import { useThemeColors } from "utils/theme";
-import { fetchOrGetTitle, verifyEvccServer } from "../utils/server";
+import { fetchTitle, getTitle, verifyEvccServer } from "../utils/server";
 import { useTranslation } from "react-i18next";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { NewServer, RootStackParamList } from "types";
@@ -27,9 +27,9 @@ export default function OnboardingScreen({
 
   const selectDemoServer = useCallback(async () => {
     const server: NewServer = { url: "https://demo.evcc.io/", basicAuth: {} };
-    server.title = await fetchOrGetTitle(server);
+    server.title = (await fetchTitle(server)) || getTitle(server);
     try {
-      const finalUrl = await verifyEvccServer(server);
+      const finalUrl = await verifyEvccServer(server, "demo");
       const verifiedServer = { ...server, url: finalUrl };
       await setActiveServer(await addServer(verifiedServer));
     } catch (error) {

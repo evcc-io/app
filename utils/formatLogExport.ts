@@ -1,4 +1,5 @@
 import type { ExpoConfig } from "expo/config";
+import { redactLogMessage } from "./logRedaction";
 
 type AppConfig = Pick<ExpoConfig, "version" | "android" | "ios">;
 
@@ -20,14 +21,15 @@ export function formatLogExport(
   const appId = android?.package ?? ios?.bundleIdentifier;
   const build = android?.versionCode ?? ios?.buildNumber;
   const unit = platform === "ios" ? "pt" : "dp";
+  const lines = logs
+    .split("\n")
+    .map(redactLogMessage)
+    .filter((line) => line !== undefined);
 
   return [
-    `App ID: ${appId ?? "unknown"}`,
-    `App version: ${config?.version ?? "unknown"}${build == null ? "" : ` (build ${build})`}`,
-    `OS: ${platform} ${osVersion ?? "unknown"}`,
-    `Device: ${type}${model ? ` (${model})` : ""}`,
-    `Screen: ${screen.width} x ${screen.height} ${unit} (${screen.scale}x)`,
+    `${appId ?? "unknown"} ${config?.version ?? "unknown"}${build == null ? "" : ` (build ${build})`}`,
+    `${platform} ${osVersion ?? "unknown"} · ${type}${model ? ` (${model})` : ""} · ${screen.width} × ${screen.height} ${unit} @ ${screen.scale}x`,
     "",
-    logs,
+    lines.join("\n").trimStart(),
   ].join("\n");
 }

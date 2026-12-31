@@ -3,10 +3,11 @@ import * as Device from "expo-device";
 import { Directory, File, Paths } from "expo-file-system";
 import { Dimensions, Platform } from "react-native";
 import { formatLogExport } from "utils/formatLogExport";
-import { getLogFile } from "utils/log";
+import { connectionProblems, getLogFile } from "utils/log";
 import { shareFile } from "utils/shareFile";
 
 export async function shareLogs() {
+  connectionProblems.flush();
   const logFile = getLogFile();
   const logs = logFile.exists ? logFile.textSync() : "";
   const contents = formatLogExport(

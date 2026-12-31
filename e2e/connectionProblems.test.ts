@@ -141,6 +141,7 @@ describe("Connection problems", () => {
 
     const logButton = element(by.id("shareLogs"));
     const changeServer = element(by.id("changeServerOffline"));
+    await expectProblem("remoteOffline");
     await waitFor(changeServer).toBeVisible().withTimeout(10000);
     await expect(logButton).not.toExist();
 
@@ -154,13 +155,10 @@ describe("Connection problems", () => {
       name: /^evcc-\d{8}-\d{6}-app\.log$/,
       text: new RegExp(
         [
-          `^App ID: io\\.evcc\\.${platform}`,
-          "App version: \\d+\\.\\d+\\.\\d+[^\\n]*",
-          `OS: ${platform} \\d+[^\\n]*`,
-          "Device: (?:phone|tablet)[^\\n]*",
-          `Screen: [\\d.]+ x [\\d.]+ ${platform === "ios" ? "pt" : "dp"} \\([\\d.]+x\\)`,
+          `^io\\.evcc\\.${platform} [^\\n]+`,
+          `${platform} [^\\n]+`,
           "",
-          "\\S+Z App started\n[\\s\\S]*$",
+          String.raw`[\s\S]*! Connection #\d+ failed \(remoteOffline, HTTP 502 requestedAuth=Basic realm="evcc",[\s\S]*$`,
         ].join("\n"),
       ),
     });

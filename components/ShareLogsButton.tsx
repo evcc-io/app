@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, Pressable } from "react-native";
 import AppText from "components/AppText";
 import SharedFileMarker from "components/SharedFileMarker";
-import { log } from "utils/log";
+import { errorDetails, log } from "utils/log";
 import type { SharedFile } from "utils/shareFile";
 import { shareLogs } from "utils/shareLogs";
 
@@ -18,7 +18,7 @@ export default function ShareLogsButton() {
     try {
       setExportedLogs(await shareLogs());
     } catch (error) {
-      log("Could not share logs", String(error));
+      log(`Could not share logs (${errorDetails(error)})`);
       Alert.alert(t("logs.shareFailed"));
     } finally {
       sharing.current = false;
