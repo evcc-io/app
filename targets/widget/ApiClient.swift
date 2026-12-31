@@ -3,12 +3,32 @@ import Foundation
 enum FetchOutcome<T> {
   case success(T)
   case noData   // reachable, but the requested slice is null / empty
+  case loginRequired
   case failure  // network or auth error
 }
 
-/// Minimal evcc API client (GET jq slices of /api/state + POST actions), with
-/// optional basic auth.
+/// A proxy redirect requires interactive login in the app.
+private final class RejectRedirects: NSObject, URLSessionTaskDelegate {
+  func urlSession(_ session: URLSession, task: URLSessionTask,
+                  willPerformHTTPRedirection response: HTTPURLResponse,
+                  newRequest request: URLRequest) async -> URLRequest? {
+    nil
+  }
+}
+
+/// Minimal evcc API client (GET jq slices of /api/state + POST actions).
 enum ApiClient {
+  struct LoginRequired: LocalizedError {
+    var errorDescription: String? { L.t("widget.loginRequired.body") }
+  }
+
+  private static let proxySession: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.httpCookieStorage = HTTPCookieStorage.sharedCookieStorage(
+      forGroupContainerIdentifier: SharedStore.appGroup)
+    return URLSession(configuration: config, delegate: RejectRedirects(), delegateQueue: nil)
+  }()
+
   private static func base(_ server: StoredServer) -> String {
     var b = server.url
     while b.hasSuffix("/") { b.removeLast() }
@@ -37,12 +57,28 @@ enum ApiClient {
     Date().timeIntervalSince1970 < UserDefaults.standard.double(forKey: backoffKey(server))
   }
 
-  private static func status(_ response: URLResponse, _ server: StoredServer) -> Int {
-    let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+  // Some proxies return a login form with HTTP 200, even for POSTs.
+  private static func isHTML(_ response: HTTPURLResponse, data: Data) -> Bool {
+    if response.mimeType == "text/html" || response.mimeType == "application/xhtml+xml" { return true }
+    let prefix = String(decoding: data.prefix(256), as: UTF8.self)
+    return prefix.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("<")
+  }
+
+  private static func send(_ request: URLRequest, to server: StoredServer) async throws -> Data? {
+    let proxy = server.externalAuth == true
+    let session = proxy ? proxySession : URLSession.shared
+    guard !backedOff(server), let (data, response) = try? await session.data(for: request),
+          let http = response as? HTTPURLResponse else { return nil }
+    let code = http.statusCode
+    if proxy && [301, 302, 303, 307, 308, 401, 403].contains(code) {
+      throw LoginRequired()
+    }
     if code == 401 || code == 429 {
       UserDefaults.standard.set(Date().timeIntervalSince1970 + 60, forKey: backoffKey(server))
     }
-    return code
+    guard (200..<300).contains(code) else { return nil }
+    if proxy && isHTML(http, data: data) { throw LoginRequired() }
+    return data
   }
 
   static func request(_ server: StoredServer, jq: String) -> URLRequest? {
@@ -58,10 +94,9 @@ enum ApiClient {
   }
 
   static func fetch<T: Decodable>(_ server: StoredServer, jq: String, as type: T.Type) async -> FetchOutcome<T> {
-    guard !backedOff(server), let req = request(server, jq: jq) else { return .failure }
+    guard let req = request(server, jq: jq) else { return .failure }
     do {
-      let (data, response) = try await URLSession.shared.data(for: req)
-      guard (200..<300).contains(status(response, server)) else { return .failure }
+      guard let data = try await send(req, to: server) else { return .failure }
       if let s = String(data: data, encoding: .utf8)?
         .trimmingCharacters(in: .whitespacesAndNewlines),
         s.isEmpty || s == "null" || s == "[]" || s == "{}" {
@@ -69,6 +104,8 @@ enum ApiClient {
       }
       let decoded = try EvccJSON.decoder.decode(T.self, from: data)
       return .success(decoded)
+    } catch is LoginRequired {
+      return .loginRequired
     } catch {
       return .failure
     }
@@ -76,17 +113,12 @@ enum ApiClient {
 
   /// POST to an API path (e.g. "/api/loadpoints/1/mode/pv"). Returns success.
   @discardableResult
-  static func post(_ server: StoredServer, path: String) async -> Bool {
+  static func post(_ server: StoredServer, path: String) async throws -> Bool {
     let p = path.hasPrefix("/") ? path : "/" + path
-    guard !backedOff(server), let url = URL(string: base(server) + p) else { return false }
+    guard let url = URL(string: base(server) + p) else { return false }
     var req = URLRequest(url: url, timeoutInterval: 15)
     req.httpMethod = "POST"
     applyHeaders(&req, server)
-    do {
-      let (_, response) = try await URLSession.shared.data(for: req)
-      return (200..<300).contains(status(response, server))
-    } catch {
-      return false
-    }
+    return try await send(req, to: server) != nil
   }
 }

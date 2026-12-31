@@ -1,6 +1,7 @@
 package __ANDROID_PACKAGE__.widget
 
 import android.util.Base64
+import android.webkit.CookieManager
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -9,21 +10,21 @@ import java.util.concurrent.ConcurrentHashMap
 
 sealed interface FetchOutcome {
     data class Success(val json: String) : FetchOutcome
+    object LoginRequired : FetchOutcome
     object NoData : FetchOutcome   // reachable, but the jq slice is null / empty
     object Failure : FetchOutcome  // network or auth error
 }
 
 /**
- * Minimal evcc API client: GET jq slices of /api/state and POST actions, with
- * optional basic auth. Android counterpart of ApiClient.swift. Runs on a
- * background thread (call from a coroutine / worker).
+ * GET jq slices of /api/state and POST actions, with optional basic auth and
+ * WebView login. Runs on a background thread (call from a coroutine / worker).
  */
 object ApiClient {
     private const val TIMEOUT_MS = 15_000
 
     private fun base(server: StoredServer): String = server.url.trimEnd('/')
 
-    // evcc blocks remote logins after 10 failures per minute: after a 401/429,
+    // evcc blocks remote logins after 10 failures per minute: after a basic auth 401 or a 429,
     // pause requests to that server for a minute instead of adding to it
     private val backoffUntil = ConcurrentHashMap<String, Long>()
 
@@ -32,19 +33,19 @@ object ApiClient {
     private fun backedOff(server: StoredServer) =
         System.currentTimeMillis() < (backoffUntil[backoffKey(server)] ?: 0L)
 
-    private fun status(conn: HttpURLConnection, server: StoredServer): Int {
-        val code = conn.responseCode
-        if (code == 401 || code == 429) {
-            backoffUntil[backoffKey(server)] = System.currentTimeMillis() + 60_000
-        }
-        return code
-    }
-
     // Same UA suffix as the app's WebView (utils/constants.ts)
     private val USER_AGENT = "evcc/${__ANDROID_PACKAGE__.BuildConfig.VERSION_NAME}"
 
     private fun applyHeaders(conn: HttpURLConnection, server: StoredServer) {
         conn.setRequestProperty("User-Agent", USER_AGENT)
+        if (server.externalAuth) {
+            // Glance runs in the app process. Let WebView select cookies for this exact URL.
+            conn.instanceFollowRedirects = false
+            conn.useCaches = false
+            CookieManager.getInstance().getCookie(conn.url.toString())?.let {
+                conn.setRequestProperty("Cookie", it)
+            }
+        }
         if (server.authRequired && !server.username.isNullOrEmpty() && server.password != null) {
             val token = Base64.encodeToString(
                 "${server.username}:${server.password}".toByteArray(),
@@ -55,20 +56,42 @@ object ApiClient {
     }
 
     /** GET /api/state?jq=<jq>. Returns the raw response body on success. */
-    fun fetch(server: StoredServer, jq: String): FetchOutcome {
+    fun fetch(server: StoredServer, jq: String): FetchOutcome =
+        request(server, "GET", "/api/state?jq=" + URLEncoder.encode(jq, "UTF-8"))
+
+    fun post(server: StoredServer, path: String): FetchOutcome =
+        request(server, "POST", "/" + path.trimStart('/'))
+
+    private fun request(server: StoredServer, method: String, path: String): FetchOutcome {
         if (backedOff(server)) return FetchOutcome.Failure
-        val url = "${base(server)}/api/state?jq=" + URLEncoder.encode(jq, "UTF-8")
         return runCatching {
-            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(base(server) + path).openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
-                requestMethod = "GET"
+                requestMethod = method
                 applyHeaders(this, server)
             }
             try {
-                if (status(conn, server) !in 200..299) return FetchOutcome.Failure
+                val code = conn.responseCode
+                if (server.externalAuth) {
+                    // The proxy can renew or expire the login on an API response.
+                    conn.headerFields["Set-Cookie"]?.forEach {
+                        CookieManager.getInstance().setCookie(conn.url.toString(), it)
+                    }
+                    if (code in 300..399 || code == 401 || code == 403) return FetchOutcome.LoginRequired
+                }
+                if (code == 401 || code == 429) {
+                    backoffUntil[backoffKey(server)] = System.currentTimeMillis() + 60_000
+                }
+                if (code !in 200..299) return FetchOutcome.Failure
+                if (method == "POST" && !server.externalAuth) return FetchOutcome.Success("")
+                // Some proxies return a login form with 200, even on a mode change.
+                if (server.externalAuth && conn.contentType?.startsWith("text/html", ignoreCase = true) == true) {
+                    return FetchOutcome.LoginRequired
+                }
                 val body = conn.inputStream.bufferedReader().use { it.readText() }.trim()
-                if (body.isEmpty() || body == "null" || body == "[]" || body == "{}") {
+                if (server.externalAuth && body.startsWith('<')) return FetchOutcome.LoginRequired
+                if (method == "GET" && (body.isEmpty() || body == "null" || body == "[]" || body == "{}")) {
                     FetchOutcome.NoData
                 } else {
                     FetchOutcome.Success(body)
@@ -80,34 +103,13 @@ object ApiClient {
     }
 
     /** Loadpoint titles for the widget config picker, index-aligned to .loadpoints[]. */
-    fun loadpointTitles(server: StoredServer): List<String> {
-        val out = fetch(server, "[.loadpoints[].title]")
-        if (out !is FetchOutcome.Success) return emptyList()
+    fun loadpointTitles(json: String): List<String> {
         return runCatching {
-            val arr = org.json.JSONArray(out.json)
+            val arr = org.json.JSONArray(json)
             (0 until arr.length()).map { i ->
                 arr.optString(i).takeIf { it.isNotEmpty() && it != "null" } ?: "Loadpoint ${i + 1}"
             }
         }.getOrDefault(emptyList())
-    }
-
-    /** POST to an API path, e.g. "/api/loadpoints/1/mode/pv". Returns success. */
-    fun post(server: StoredServer, path: String): Boolean {
-        if (backedOff(server)) return false
-        val p = if (path.startsWith("/")) path else "/$path"
-        return runCatching {
-            val conn = (URL(base(server) + p).openConnection() as HttpURLConnection).apply {
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                requestMethod = "POST"
-                applyHeaders(this, server)
-            }
-            try {
-                status(conn, server) in 200..299
-            } finally {
-                conn.disconnect()
-            }
-        }.getOrDefault(false)
     }
 }
 

@@ -50,6 +50,8 @@
       "authenticationRequired": "Anmeldung erforderlich",
       "checkAdress": "Der Server scheint keine {{- appName}} Instanz zu sein. Bitte prüfe die Adresse.",
       "checkAndSave": "Prüfen und speichern",
+      "externalAuth": "Anmeldung über Reverse-Proxy",
+      "externalAuthHint": "Für SSO/OAuth-Proxys (z. B. Authentik, Authelia, oauth2-proxy). Die Anmeldeseite öffnet sich in der App. Google-Anmeldung funktioniert in eingebetteten Browsern nicht.",
       "loginRequired": "Server erfordert Anmeldung.",
       "missingOrWrongAuthentication": "Fehlende oder falsche Anmeldung",
       "password": "Passwort",
@@ -119,6 +121,10 @@
     "loadpoint": {
       "description": "Ladepunkt-Status und Lademodus.",
       "name": "Ladepunkt"
+    },
+    "loginRequired": {
+      "body": "In der App anmelden",
+      "title": "Anmeldung erforderlich"
     },
     "name": {
       "co2": "CO₂",

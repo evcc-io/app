@@ -49,6 +49,8 @@ const KEYS: Record<string, { repo: "evcc" | "app"; key: string }> = {
   "widget.noData.body": { repo: "app", key: "widget.noData.body" },
   "widget.unreachable.title": { repo: "app", key: "widget.unreachable.title" },
   "widget.unreachable.body": { repo: "app", key: "widget.unreachable.body" },
+  "widget.loginRequired.title": { repo: "app", key: "widget.loginRequired.title" },
+  "widget.loginRequired.body": { repo: "app", key: "widget.loginRequired.body" },
   "widget.setup.title": { repo: "app", key: "widget.setup.title" },
   "widget.setup.body": { repo: "app", key: "widget.setup.body" },
   "widget.config.title": { repo: "app", key: "widget.config.title" },

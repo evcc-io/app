@@ -9,6 +9,7 @@ struct StoredServer: Codable, Identifiable {
   let username: String?
   let password: String?
   let authRequired: Bool?
+  let externalAuth: Bool?
 
   var displayTitle: String {
     if let t = title, !t.trimmingCharacters(in: .whitespaces).isEmpty { return t }
@@ -57,9 +58,23 @@ enum SharedStore {
     defaults?.set(Date().timeIntervalSince1970, forKey: "lastModeChange")
   }
 
+  // A proxy can require login for writes only. The app clears this flag
+  // when the corresponding server is online again.
+  static func requireModeLogin(_ server: StoredServer) {
+    defaults?.set(server.url, forKey: "modeLogin.\(server.id)")
+  }
+
+  static func needsModeLogin(_ server: StoredServer) -> Bool {
+    server.externalAuth == true && defaults?.string(forKey: "modeLogin.\(server.id)") == server.url
+  }
+
   /// Last successful loadpoint fetch, shown (marked stale) when a fetch fails.
   static func cacheLoadpoint(_ lp: Loadpoint, serverId: String, index: Int) {
     defaults?.set(try? JSONEncoder().encode(lp), forKey: "loadpoint.\(serverId).\(index)")
+  }
+
+  static func clearCachedLoadpoint(serverId: String, index: Int) {
+    defaults?.removeObject(forKey: "loadpoint.\(serverId).\(index)")
   }
 
   static func cachedLoadpoint(serverId: String, index: Int) -> Loadpoint? {

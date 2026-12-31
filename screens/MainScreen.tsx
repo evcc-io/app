@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { USER_AGENT } from "../utils/constants";
 import {
   ShouldStartLoadRequest,
+  WebViewHttpErrorEvent,
   WebViewNavigation,
   WebViewOpenWindowEvent,
 } from "react-native-webview/lib/WebViewTypes";
@@ -35,6 +36,7 @@ import { isIosAppOnMac } from "modules/ios-app-on-mac";
 import Spinner from "components/Spinner";
 import { testingEnvironment } from "helper/launchArguments";
 import { log } from "utils/log";
+import { refreshWidgetsAfterLogin } from "utils/widgetSync";
 
 // env(safe-area-inset-*) reads as 0 inside the WebView, so insets are pushed in as CSS variables
 const safeAreaJs = (i: EdgeInsets) => `
@@ -51,10 +53,18 @@ export default function MainScreen({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { activeServer, targetPath, clearTargetPath } = useAppContext();
+  const { activeServer, targetPath, clearTargetPath, widgetLoginRequest } =
+    useAppContext();
   const webViewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
-  const [isConnected, setIsConnected] = useState(false);
+  // external auth: the proxy's login flow (possibly on another origin) runs in
+  // the WebView until the evcc UI reports in; afterwards foreign links open
+  // externally as usual
+  const evccLoadedRef = useRef(false);
+  const [connection, setConnection] = useState<
+    "connecting" | "login" | "online"
+  >("connecting");
+  const isConnected = connection !== "connecting";
   // the spinner would otherwise animate behind the web UI all session
   const [overlayHidden, setOverlayHidden] = useState(false);
   // 0 = not mounted; the WebView only loads once the server answered a probe
@@ -70,6 +80,7 @@ export default function MainScreen({
   const loadRef = useRef({
     mounted: false,
     loading: false,
+    failed: false,
     endedAt: 0,
   });
   const [downloadedFile, setDownloadedFile] = useState<SharedFile>();
@@ -93,17 +104,6 @@ export default function MainScreen({
   useEffect(() => {
     webViewRef.current?.injectJavaScript(safeAreaJs(insets));
   }, [insets]);
-
-  // Tell the web UI to navigate to a deep-linked path (e.g. "/forecast") once
-  // it's connected. The web UI handles the actual routing (added separately).
-  useEffect(() => {
-    if (targetPath && isConnected && webViewRef.current) {
-      webViewRef.current.postMessage(
-        JSON.stringify({ type: "navigate", path: targetPath }),
-      );
-      clearTargetPath();
-    }
-  }, [targetPath, isConnected, clearTargetPath]);
 
   // Android back button navigates the web UI's history instead of leaving the app
   useEffect(() => {
@@ -139,6 +139,7 @@ export default function MainScreen({
     const load = loadRef.current;
     if (result) {
       // unmounting also stops the web UI's own reconnect attempts
+      evccLoadedRef.current = false;
       load.mounted = false;
       setWebViewKey(0);
     } else if (!load.mounted) {
@@ -148,6 +149,7 @@ export default function MainScreen({
     } else if (!load.loading && Date.now() - load.endedAt > 5000) {
       // page loaded, but its websocket didn't connect
       result = { type: "websocket" };
+      evccLoadedRef.current = false;
       load.loading = true;
       setWebViewKey((k) => k + 1);
     }
@@ -194,28 +196,44 @@ export default function MainScreen({
     generationRef.current++;
     checkingRef.current = false;
     connectedRef.current = false;
+    evccLoadedRef.current = false;
     attemptRef.current = 0;
     lastLoggedProblemRef.current = undefined;
     loadRef.current.mounted = false;
-    setIsConnected(false);
+    setConnection("connecting");
     setProblem(undefined);
     setWebViewKey(0);
     check();
     return () => clearTimeout(checkTimerRef.current);
-  }, [check]);
+  }, [check, widgetLoginRequest]);
 
-  const setOnline = useCallback(() => {
+  // Wait for the new server or login to finish before consuming a widget link.
+  useEffect(() => {
+    if (
+      targetPath &&
+      evccLoadedRef.current &&
+      connection === "online" &&
+      webViewRef.current
+    ) {
+      webViewRef.current.postMessage(
+        JSON.stringify({ type: "navigate", path: targetPath }),
+      );
+      clearTargetPath();
+    }
+  }, [targetPath, connection, clearTargetPath]);
+
+  const setReady = useCallback((phase: "login" | "online") => {
     clearTimeout(checkTimerRef.current);
     if (!connectedRef.current) log("Connected to server");
     connectedRef.current = true;
     attemptRef.current = 0;
     lastLoggedProblemRef.current = undefined;
-    setIsConnected(true);
+    setConnection(phase);
     setProblem(undefined);
   }, []);
 
   const setOffline = useCallback(() => {
-    setIsConnected(false);
+    setConnection("connecting");
     if (!connectedRef.current) return; // check loop already running
     log("Disconnected from server");
     connectedRef.current = false;
@@ -323,7 +341,17 @@ export default function MainScreen({
           setOffline();
           break;
         case "online":
-          setOnline();
+          if (
+            activeServer?.externalAuth &&
+            !evccLoadedRef.current &&
+            event.nativeEvent.url &&
+            new URL(event.nativeEvent.url).origin.toLowerCase() ===
+              new URL(activeServer.url).origin.toLowerCase()
+          ) {
+            refreshWidgetsAfterLogin(activeServer.id);
+          }
+          evccLoadedRef.current = true;
+          setReady("online");
           break;
         case "settings":
           openSettings();
@@ -341,7 +369,7 @@ export default function MainScreen({
         }
       }
     },
-    [openSettings, handleDownload, setOnline, setOffline],
+    [activeServer, openSettings, handleDownload, setReady, setOffline],
   );
 
   const isServerUrl = useCallback(
@@ -374,20 +402,30 @@ export default function MainScreen({
     [colors],
   );
 
+  const shouldStayInWebView = useCallback(
+    (url: string) => {
+      if (isServerUrl(url)) return true;
+      if (!activeServer?.externalAuth || evccLoadedRef.current) return false;
+      const { protocol } = new URL(url);
+      return protocol === "http:" || protocol === "https:";
+    },
+    [activeServer?.externalAuth, isServerUrl],
+  );
+
   const onShouldStartLoadWithRequest = useCallback(
     (event: ShouldStartLoadRequest) => {
-      if (event.isTopFrame === false || isServerUrl(event.url)) return true;
+      if (event.isTopFrame === false || shouldStayInWebView(event.url))
+        return true;
       openExternal(event.url);
       return false;
     },
-    [isServerUrl, openExternal],
+    [shouldStayInWebView, openExternal],
   );
 
-  // target="_blank" links; same-origin ones stay in the WebView to keep its
-  // session cookie (e.g. /providerauth/login redirecting to a vendor login)
+  // target="_blank" navigations that need the WebView session stay in it
   const onOpenWindow = useCallback(
     ({ nativeEvent: { targetUrl } }: WebViewOpenWindowEvent) => {
-      if (isServerUrl(targetUrl)) {
+      if (shouldStayInWebView(targetUrl)) {
         webViewRef.current?.injectJavaScript(
           `window.location.href = ${JSON.stringify(targetUrl)}; true;`,
         );
@@ -395,17 +433,52 @@ export default function MainScreen({
         openExternal(targetUrl);
       }
     },
-    [isServerUrl, openExternal],
+    [shouldStayInWebView, openExternal],
+  );
+
+  const onLoadFailure = useCallback(() => {
+    Object.assign(loadRef.current, {
+      failed: true,
+      loading: false,
+      endedAt: Date.now(),
+    });
+    setOffline();
+  }, [setOffline]);
+
+  const onHttpError = useCallback(
+    (event: WebViewHttpErrorEvent) => {
+      const { statusCode, description } = event.nativeEvent;
+      log(`WebView HTTP error (${statusCode})`, description);
+      // auth proxies serve their login page with 401/403
+      if (
+        activeServer?.externalAuth &&
+        !evccLoadedRef.current &&
+        (statusCode === 401 || statusCode === 403)
+      ) {
+        return;
+      }
+      onLoadFailure();
+    },
+    [activeServer?.externalAuth, onLoadFailure],
   );
 
   const onLoadStart = useCallback(() => {
     log("WebView loading");
-    loadRef.current.loading = true;
+    Object.assign(loadRef.current, { loading: true, failed: false });
   }, []);
 
+  // show the proxy's login page instead of the loading overlay; the evcc UI
+  // reports online by itself once the login went through
   const onLoadEnd = useCallback(() => {
     Object.assign(loadRef.current, { loading: false, endedAt: Date.now() });
-  }, []);
+    if (
+      activeServer?.externalAuth &&
+      !evccLoadedRef.current &&
+      !loadRef.current.failed
+    ) {
+      setReady("login");
+    }
+  }, [activeServer?.externalAuth, setReady]);
 
   const onNavigationStateChange = useCallback((navState: WebViewNavigation) => {
     canGoBackRef.current = navState.canGoBack;
@@ -450,21 +523,18 @@ export default function MainScreen({
               onLoad={() => log("WebView loaded")}
               onError={({ nativeEvent }) => {
                 log("WebView failed to load", nativeEvent.description);
-                setOffline();
+                onLoadFailure();
               }}
-              onHttpError={({ nativeEvent }) => {
-                log(`WebView HTTP error (${nativeEvent.statusCode})`, nativeEvent.description);
-                setOffline();
-              }}
+              onHttpError={onHttpError}
               onContentProcessDidTerminate={() => {
                 log("WebView process terminated");
-                setOffline();
+                onLoadFailure();
               }}
               onRenderProcessGone={() => {
                 log("WebView process terminated");
                 canGoBackRef.current = false;
                 loadRef.current.mounted = false;
-                setOffline();
+                onLoadFailure();
                 retry();
               }}
               onMessage={handleMessage}
@@ -550,7 +620,8 @@ export default function MainScreen({
       retryManually,
       onLoadStart,
       onLoadEnd,
-      setOffline,
+      onLoadFailure,
+      onHttpError,
       retry,
       onShouldStartLoadWithRequest,
       onOpenWindow,

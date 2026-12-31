@@ -23,6 +23,7 @@ struct LoadpointView: View {
     c.host = "loadpoint"
     var items = [URLQueryItem(name: "lp", value: String(entry.lp))]
     if let id = entry.serverId { items.append(URLQueryItem(name: "server", value: id)) }
+    if case .loginRequired = entry.state { items.append(URLQueryItem(name: "login", value: "1")) }
     c.queryItems = items
     return c.url
   }
@@ -34,6 +35,9 @@ struct LoadpointView: View {
     case .noData:
       MessageView(headerTitle: L.t("widget.loadpoint.name"), accent: Color.evccDarkerGreen,
                   symbol: "bolt.slash", title: L.t("widget.noData.title"), message: L.t("widget.noData.body"))
+    case .loginRequired:
+      MessageView(headerTitle: L.t("widget.loadpoint.name"), accent: Color.evccDarkerGreen,
+                  symbol: "lock", title: L.t("widget.loginRequired.title"), message: L.t("widget.loginRequired.body"))
     case .unreachable:
       MessageView(headerTitle: L.t("widget.loadpoint.name"), accent: Color.evccDarkerGreen,
                   symbol: "wifi.slash", title: L.t("widget.unreachable.title"), message: L.t("widget.unreachable.body"))
