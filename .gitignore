@@ -13,4 +13,5 @@ evcc*.*
 
 # @bacons/apple-targets plugin output (regenerated on prebuild)
 targets/*/generated.entitlements
-targets/widget/Localizable.xcstrings
+targets/_shared/Localizable.xcstrings
+targets/watch/Assets.xcassets/AppIcon.appiconset/
