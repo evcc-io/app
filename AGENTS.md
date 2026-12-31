@@ -24,7 +24,7 @@ Paths starting with `../evcc/` refer to a local checkout of the main repository 
 - `npm run lint` — `tsc --noEmit && eslint .` (TypeScript types + ESLint)
 - `npm run format` — Prettier on the whole repo
 - `npm run translations` — regenerate `i18n/index.ts` from the JSON files in `i18n/` (run after adding a locale)
-- `npm run test:ios` / `test:android:emulator` / `test:android:attached` — Detox e2e (requires a local `evcc --demo` on `:7070` and `caddy run` on `:7080` — see `README.md`)
+- `npm run test:ios` / `test:android:emulator` / `test:android:attached` — Detox e2e (requires a local `evcc --demo` on `:7070` and `caddy run` on `:7080` — see [CONTRIBUTING.md](CONTRIBUTING.md#testing))
 - `caddy run` — reverse proxy with basic auth (`admin:secret`) on `:7080` → `:7070`, used for auth-flow tests and manual basic-auth dev
 
 ## Project Layout
@@ -96,7 +96,7 @@ Most folders are self-explanatory (`screens/`, `components/`, `utils/`, `i18n/`,
 ## Native Builds
 
 - `android/` and `ios/` are produced by `npx expo prebuild --platform <ios|android> --clean`. They are gitignored — never hand-edit them; regenerate instead. To inject native-level config, write or extend an Expo config plugin under `scripts/` and register it in `app.config.ts`.
-- F-Droid is a reproducible-build target. The plugins in `scripts/fdroid/` strip non-reproducible bits (DK build IDs, dependency metadata). The README documents the exact F-Droid recipe (`npx expo prebuild` → `sed` out `signingConfig` → `./gradlew :app:assembleRelease`); keep it working.
+- F-Droid is a reproducible-build target. The plugins in `scripts/fdroid/` strip non-reproducible bits (DK build IDs, dependency metadata). The [contributing guide](CONTRIBUTING.md#build-android-apk-without-eas) documents the exact F-Droid recipe (`npx expo prebuild` → `sed` out `signingConfig` → `./gradlew :app:assembleRelease`); keep it working.
 - Never hand-edit versions; run `npm run bump -- <version> <buildNumber>` (keeps `package.json`, `app.config.ts` and the derived constants in `utils/constants.ts` in sync). Release flow: `.claude/skills/release/SKILL.md`.
 - `app.config.ts` sets `NSAllowsArbitraryLoads: true` and Android `usesCleartextTraffic: true` on purpose — users run evcc on plain-HTTP local IPs. Don't tighten these without a migration plan.
 
