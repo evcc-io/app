@@ -1,3 +1,5 @@
+import { join, resolve } from "node:path";
+
 export const LANGUAGES = { en: "en-US", de: "de-DE" } as const;
 export type Language = keyof typeof LANGUAGES;
 
@@ -105,4 +107,11 @@ export const SCREENS = {
 } as const;
 export type Screen = keyof typeof SCREENS;
 
-export const RAW = "e2e/artifacts/store-screenshots";
+const publisher = process.env["EVCC_SCREENSHOTS_PUBLISHER"];
+export const PUBLISHER = publisher ? resolve(publisher) : undefined;
+export const RAW = PUBLISHER
+  ? join(PUBLISHER, "screenshots", "raw")
+  : "e2e/artifacts/store-screenshots";
+export const METADATA = PUBLISHER
+  ? join(PUBLISHER, "screenshots", "metadata")
+  : "fastlane/metadata";
